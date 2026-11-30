@@ -1,4 +1,5 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
       "source": "/login",
@@ -40,5 +41,21 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/olcum.js": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ],
+      "maxDuration": 60
+    }
+  },
+  "schedules": {
+    "olcum": {
+      "schedule": "*/15 * * * *",
+      "function": "api/olcum"
+    }
+  }
 }

@@ -1,7 +1,7 @@
 // /api/sites — GET (tüm projeler + ekip), PUT (proje upsert), DELETE (?id=)
 // Ek uç noktalar (Hobby planda 12 işlev sınırı nedeniyle burada): GET ?kur=usd (TCMB dolar kuru), GET ?ev=1&lat&lon&radius (TomTom çevre şarj istasyonları, anlık),
 // ?evkey=1: TomTom anahtarı (yalnızca sahip hesap) GET durum · POST {key} kaydet · DELETE sil,
-// ?evh=…: Rakip Analizi geçmişi (bkz. lib/evhistory.js)
+// ?evh=…: Rakip Analizi geçmişi (bkz. lib/evhistory.js), ?za=…: Zamanlı Analiz (bkz. lib/monitor.js)
 import { sql, ensureSchema, readJson } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
 import { logActivity, diffSite, summarize } from '../lib/activity.js';
@@ -10,18 +10,12 @@ import { nextCode, backfillCodes } from '../lib/codes.js';
 import { undoSubcodesOnce } from '../lib/undo-subcodes.js';
 import { reorderOnce, swapCodesOnce } from '../lib/reorder.js';
 import { trashPut, rowsOf } from '../lib/trash.js';
-import { analyze, validArea, maxRequests, sealKey, openKey, keyLooksValid, testKey } from '../lib/tomtom.js';
+import { analyze, validArea, maxRequests, sealKey, keyLooksValid, testKey } from '../lib/tomtom.js';
+import { tomtomKey, addUsage, handleMonitor } from '../lib/monitor.js';
 import { saveAnalysis, handleHistory } from '../lib/evhistory.js';
 import { resolveMapsLink } from '../lib/geo.js';
 
 // TCMB günlük kurlar: USD döviz satış kuru, 3 saat önbellekte tutulur.
-// Anahtar: önce Vercel ortam değişkeni, yoksa sistemden girilmiş (şifreli) kayıt.
-async function tomtomKey(s) {
-  if (process.env.TOMTOM_API_KEY) return { key: process.env.TOMTOM_API_KEY, source: 'env' };
-  const r = await s`SELECT data FROM config WHERE key = 'tomtom_key'`;
-  const key = r[0] ? openKey(r[0].data) : '';
-  return { key, source: key ? 'db' : '' };
-}
 let usdCache = null;
 const evCache = new Map();  // TomTom analiz önbelleği (3 dk; sıcak işlev örneğinde)
 async function usdSelling() {
@@ -88,6 +82,9 @@ export default async function handler(req, res) {
       return res.status(405).json({ error: 'Yöntem desteklenmiyor' });
     }
 
+    // Zamanlı Analiz (Aktif Analizler): yalnızca sahip hesap, bkz. lib/monitor.js
+    if (req.query?.za) return await handleMonitor(req, res, user, s, readJson);
+
     // Rakip Analizi geçmişi: liste, yeniden açma, adlandırma, silme
     if (req.query?.evh) { res.setHeader('cache-control', 'no-store'); return await handleHistory(req, res, user, s); }
 
@@ -112,8 +109,7 @@ export default async function handler(req, res) {
       } catch (e) {
         return res.status(e.status === 503 ? 503 : 502).json({ error: e.status === 403 || e.status === 401 ? 'TomTom anahtarı geçersiz veya yetkisiz' : e.status === 429 ? 'TomTom kotası doldu' : 'TomTom verisi alınamadı' });
       }
-      await s`INSERT INTO config (key, data) VALUES ('tomtom_usage', ${JSON.stringify({ day, n: data.requests })}::jsonb)
-        ON CONFLICT (key) DO UPDATE SET data = jsonb_build_object('day', ${day}::text, 'n', (CASE WHEN config.data->>'day' = ${day} THEN (config.data->>'n')::int ELSE 0 END) + ${data.requests}::int)`;
+      await addUsage(s, data.requests);
       data.usage = { used: used + data.requests, limit };
       try { data.analysisId = await saveAnalysis(s, user, data, { label: String(req.query?.label || ''), siteId: String(req.query?.site || '') }); } catch { /* geçmiş kaydedilemese de sonuç gösterilir */ }
       evCache.set(ck, { at: Date.now(), data });
