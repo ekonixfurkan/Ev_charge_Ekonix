@@ -325,7 +325,9 @@ aside .sb-user .lang-sw button{font-size:11.5px}
 /* Projeler'in alt sayfaları: menüden doğrudan açılır */
 .nav-sub{display:grid;gap:1px;margin:2px 8px 4px 25px;padding-left:10px;border-left:1px solid rgba(255,255,255,.16)}
 .nav-sub[hidden]{display:none}
-.nav-sub button{display:block;width:100%;padding:6px 10px;border:0;border-radius:var(--radius);background:transparent;color:var(--side-muted);font-size:12px;font-weight:500;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;min-height:0}
+.nav-sub button{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;border:0;border-radius:var(--radius);background:transparent;color:var(--side-muted);font-size:12px;font-weight:500;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;min-height:0}
+.nav-sub button svg{flex:none;width:14px;height:14px;opacity:.75}.nav-sub button:hover svg,.nav-sub button.on svg{opacity:1}.nav-sub button.on svg{color:var(--teal)}
+.nav-sub button span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .nav-sub button:hover{background:rgba(255,255,255,.08);color:#fff}
 .nav-sub button.on{background:rgba(255,255,255,.14);color:#fff;font-weight:700}
 .nav-sub button:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
@@ -339,7 +341,7 @@ aside .sb-user .lang-sw button{font-size:11.5px}
 aside .brand{padding-top:10px;padding-bottom:10px}
 aside .nav-item{padding-top:5px;padding-bottom:5px;margin-top:1px}
 aside .nav-item .nv-tx{line-height:1.2}
-.nav-sub{margin-top:0;margin-bottom:1px;gap:0}.nav-sub button{padding:2px 10px;font-size:11.5px;line-height:1.5}
+.nav-sub{margin-top:0;margin-bottom:1px;gap:0}.nav-sub button{padding:2px 8px;font-size:11.5px;line-height:1.5}
 aside .sb-user{padding-top:8px;padding-bottom:16px}
 aside .sb-user .lang-sw{margin-bottom:6px}aside .sb-user .lang-sw button{padding:4px 0}
 aside #saveStatus{margin-bottom:5px;padding:4px 10px}aside .whoami{padding-bottom:4px}
@@ -2807,7 +2809,7 @@ function paintNavSubLists(){
     const b=document.querySelector('aside .nav-item[data-nav="hub:'+h+'"]');if(!b)continue;
     let box=$('navSub-'+h);
     if(!box){box=document.createElement('div');box.className='nav-sub';box.id='navSub-'+h;b.after(box);}
-    const html=hubItems(h).filter(x=>x[0]!=='add').map(([k,t])=>`<button type="button" data-navsub="${k}" class="${k===cur_?'on':''}"${k===cur_?' aria-current="page"':''}>${esc(t)}</button>`).join('');
+    const html=hubItems(h).filter(x=>x[0]!=='add').map(([k,t])=>`<button type="button" data-navsub="${k}" class="${k===cur_?'on':''}"${k===cur_?' aria-current="page"':''}>${NAV_ICON[k]||''}<span>${esc(t)}</span></button>`).join('');   // simge, hub kutusundakiyle aynı
     box.hidden=!html||b.hidden;   // görülemeyen bölümün listesi de görünmez
     if(box.dataset.sig!==html){box.dataset.sig=html;box.innerHTML=html;}
   }
