@@ -107,11 +107,13 @@ header{justify-content:flex-start}
 #saveStatus.err::before{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}
 @keyframes pulse{50%{opacity:.35}}
 /* Tasarım %75 tarayıcı yakınlaştırmasına göre hazırlandı (MKT Motors'taki uyarının Ekonix karşılığı). */
-.zoom-note{display:none;align-items:flex-start;gap:8px;margin:10px 12px 12px;padding:9px 12px;border-radius:12px;font-size:10.5px;line-height:1.4;font-weight:600;color:#ffb0a6;background:rgba(236,122,108,.14);border:1px solid rgba(255,176,166,.5);animation:pulse 4.5s ease-in-out infinite}
-.zoom-note svg{flex:none;margin-top:1px}
-@media (min-width:1100px){.zoom-note{display:flex;margin-top:auto}.zoom-note+.sb-user{margin-top:0}}
-.sb-collapsed .zoom-note{display:none}
-@media (prefers-reduced-motion:reduce){.zoom-note{animation:none}}
+/* Yakınlaştırma uyarısı: şifreyle her girişte ekranın tamamını kaplar, "Anladım" ile kapanır */
+dialog.zm{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:24px;border:0;border-radius:0;background:linear-gradient(135deg,#071b33,var(--side) 55%,#0d3a52)}
+dialog.zm[open]{display:flex;align-items:center;justify-content:center}
+.zm-card{width:100%;max-width:520px;padding:34px 32px 28px;text-align:center;background:var(--card);color:var(--ink);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.zm-ic{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:var(--no-soft);color:var(--no)}
+.zm-card h2{margin:0 0 10px;font-size:22px;font-weight:800}.zm-card p{margin:0 0 10px;font-size:15px;line-height:1.55;font-weight:600}.zm-card .zm-how{font-size:12.5px;font-weight:500;color:var(--muted)}
+.zm-card button{width:100%;margin-top:12px;padding:13px;font-size:15px}
 @media (prefers-reduced-motion:reduce){#saveStatus.err::before{animation:none}}
 
 /* ---------- Üst özet: KPI + aşama çubuğu + sekmeler ---------- */
@@ -316,7 +318,6 @@ aside .nav-item.active .nv-tx small{color:#fff;opacity:.85}
 aside .nav-item.active .nv-tx small.warn{color:#ffb0a6;opacity:1}
 .sb-collapsed .nav-item .nv-tx{display:none}
 /* Sol menünün alt bölümü de büyütüldü (küçük yazı kalmasın) */
-aside .zoom-note{font-size:11px;line-height:1.45}
 aside #saveStatus{font-size:11px}
 aside .whoami{font-size:12px;font-weight:600}
 aside .sb-user .install,aside .sb-user .logout{font-size:12.5px;font-weight:700}
@@ -330,7 +331,7 @@ aside .sb-user .lang-sw button{font-size:11.5px}
 .nav-sub button:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
 .sb-collapsed .nav-sub{display:none}
 /* Menü hiçbir yükseklikte üst üste binmez: menü maddeleri kendi içinde kayar, uyarı ve alt bölüm yerinde kalır */
-@media (min-width:901px){body .shell>aside{display:flex;flex-direction:column;overflow:hidden}body .shell>aside>.brand{flex:none}body .shell>aside>.nav{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}body .shell>aside>.zoom-note,body .shell>aside>.sb-user{flex:none}}
+@media (min-width:901px){body .shell>aside{display:flex;flex-direction:column;overflow:hidden}body .shell>aside>.brand{flex:none}body .shell>aside>.nav{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}body .shell>aside>.sb-user{flex:none}}
 /* Daraltılmış menüde kaydırma kapalı: simge ipuçları menünün dışına taşabilsin, yatay çubuk çıkmasın */
 @media (min-width:901px){body.sb-collapsed .shell>aside,body.sb-collapsed .shell>aside>.nav{overflow:visible}}
 /* Kısa ekran: aralıklar sıkılaşır, hepsi kaydırmadan sığar */
@@ -338,8 +339,7 @@ aside .sb-user .lang-sw button{font-size:11.5px}
 aside .brand{padding-top:10px;padding-bottom:10px}
 aside .nav-item{padding-top:5px;padding-bottom:5px;margin-top:1px}
 aside .nav-item .nv-tx{line-height:1.2}
-.nav-sub{margin-top:1px;margin-bottom:2px;gap:0}.nav-sub button{padding:3px 10px;font-size:11.5px}
-aside .zoom-note{margin:4px 12px 6px;padding:6px 10px;line-height:1.3;font-size:10.5px}
+.nav-sub{margin-top:0;margin-bottom:1px;gap:0}.nav-sub button{padding:2px 10px;font-size:11.5px;line-height:1.5}
 aside .sb-user{padding-top:8px;padding-bottom:16px}
 aside .sb-user .lang-sw{margin-bottom:6px}aside .sb-user .lang-sw button{padding:4px 0}
 aside #saveStatus{margin-bottom:5px;padding:4px 10px}aside .whoami{padding-bottom:4px}
@@ -1180,7 +1180,7 @@ dialog .row button:not(.primary):hover{background:var(--soft);color:var(--ink)}
   html,body{background:#fff!important;color:#000}
   body{display:block!important;font-size:10px;line-height:1.35}
   .shell{display:block}
-  aside,.zoom-note,.pipeline,.sitetabs,.edit-actions,.eb-note-line,.no-print,#notesPanel,#toast,dialog,button,.viewbar,.unit-actions,#ddAlerts .alert.warn{display:none!important}
+  aside,.pipeline,.sitetabs,.edit-actions,.eb-note-line,.no-print,#notesPanel,#toast,dialog,button,.viewbar,.unit-actions,#ddAlerts .alert.warn{display:none!important}
   header{background:#fff;border:0;padding:0 0 4px;display:block}
   header h1{font-size:15px}.page-sub{font-size:10px}
   body[data-print="site"] header{display:none}
@@ -1408,7 +1408,6 @@ html.ro #saveStatus::after{content:' · Salt okunur';font-weight:600}
         <div class="nav-body"><button type="button" class="nav-item" data-nav="ovw"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><span>Ana Sayfa</span></button><button type="button" class="nav-item" data-nav="hub:proj"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Projeler</span></button><button type="button" class="nav-item" data-nav="hub:meet"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18M8 14h.01M12 14h.01M16 14h.01"/></svg><span>Toplantılar</span></button><button type="button" class="nav-item" data-nav="hub:market"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>İş Geliştirme</span></button><button type="button" class="nav-item" data-nav="hub:admin" id="adminHubNav" hidden><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Yönetim</span></button></div>
       </section>
     </nav>
-    <p class="zoom-note" role="alert"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Web site yakınlaştırma ayarı %75'e göre tasarlanmıştır. Verimli kullanılabilmek adına ayarlarınızı kontrol ediniz.</span></p>
     <div class="sb-user"><div class="lang-sw" translate="no" role="group" aria-label="Dil / Language"><button type="button" data-lang="tr" aria-pressed="true" title="Türkçe"><svg class="flag" viewBox="0 0 30 20" width="18" height="12" aria-hidden="true"><rect width="30" height="20" fill="#e30a17"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.3" cy="10" r="4" fill="#e30a17"/><polygon points="19.30,10.00 17.49,10.65 17.43,12.57 16.26,11.05 14.42,11.59 15.50,10.00 14.42,8.41 16.26,8.95 17.43,7.43 17.49,9.35" fill="#fff"/></svg><span>TR</span></button><button type="button" data-lang="en" aria-pressed="false" title="English"><svg class="flag" viewBox="0 0 60 30" width="18" height="12" preserveAspectRatio="none" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" stroke="#c8102e" stroke-width="2.5"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#c8102e" stroke-width="6"/></svg><span>EN</span></button><button type="button" data-lang="zh" aria-pressed="false" title="中文"><svg class="flag" viewBox="0 0 30 20" width="18" height="12" aria-hidden="true"><rect width="30" height="20" fill="#de2910"/><g fill="#ffde00"><polygon points="5.00,2.00 5.67,4.07 7.85,4.07 6.09,5.35 6.76,7.43 5.00,6.15 3.24,7.43 3.91,5.35 2.15,4.07 4.33,4.07"/><polygon points="10.50,1.13 10.35,1.84 10.98,2.21 10.26,2.28 10.10,2.99 9.81,2.33 9.09,2.41 9.63,1.92 9.33,1.26 9.96,1.62"/><polygon points="12.77,3.36 12.38,3.97 12.85,4.53 12.14,4.35 11.76,4.97 11.71,4.25 11.00,4.07 11.68,3.80 11.63,3.07 12.09,3.63"/><polygon points="12.00,6.00 12.22,6.69 12.95,6.69 12.36,7.12 12.59,7.81 12.00,7.38 11.41,7.81 11.64,7.12 11.05,6.69 11.78,6.69"/><polygon points="10.50,8.13 10.35,8.84 10.98,9.21 10.26,9.28 10.10,9.99 9.81,9.33 9.09,9.41 9.63,8.92 9.33,8.26 9.96,8.62"/></g></svg><span>中文</span></button></div><div id="saveStatus" role="status">Yükleniyor…</div><span class="whoami" id="whoami" hidden></span><button type="button" class="install" id="installBtn" data-tip="Uygulamayı Yükle" aria-label="Uygulamayı Yükle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Uygulamayı Yükle</span></button><button type="button" class="logout" id="logoutBtn" data-tip="Çıkış Yap" aria-label="Çıkış Yap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Çıkış Yap</span></button></div>
   </aside>
   <main>
@@ -1459,6 +1458,9 @@ html.ro #saveStatus::after{content:' · Salt okunur';font-weight:600}
 <dialog id="szTypeDlg"><h3 style="margin:0 0 6px">Sözleşme Türleri</h3><p class="note" style="margin:0 0 10px">Yeni türü yalnızca sahip hesap ekler. Kullanılan tür kaldırılamaz.</p><ul class="sz-types" id="szTypeList"></ul>
   <label>Yeni Tür<input id="szTypeNew" maxlength="60" autocomplete="off"></label><p class="alert" id="szTypeErr" role="alert" hidden></p>
   <div class="row"><button type="button" id="szTypeClose">Kapat</button><button type="button" class="primary" id="szTypeAdd">Tür Ekle</button></div></dialog>
+<dialog id="zmDlg" class="zm" aria-labelledby="zmTitle"><div class="zm-card"><div class="zm-ic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div>
+  <h2 id="zmTitle">Yakınlaştırma Ayarı</h2><p>Web site yakınlaştırma ayarı %75'e göre tasarlanmıştır. Verimli kullanılabilmek adına ayarlarınızı kontrol ediniz.</p>
+  <p class="zm-how">Ctrl ve eksi (−) tuşlarıyla %75'e ayarlayabilirsiniz. Mac'te Cmd tuşunu kullanın.</p><button type="button" class="primary" id="zmOk">Anladım</button></div></dialog>
 <dialog id="cnDlg"><h3 style="margin:0 0 6px">Yeni Kişi</h3><p class="dsub" style="margin:0 0 10px">Kişi Müşteri Bilgileri'ne kaydedilir ve projeye işlenir.</p>
   <label>Şirket<input id="cnCompany" maxlength="120" autocomplete="off"></label>
   <label>Ad *<input id="cnFirst" maxlength="80" autocomplete="off"></label>
@@ -2759,18 +2761,21 @@ function paintNavSubs(){
     sm.classList.toggle('warn',/Gecikmiş/.test(text));
   });
 }
-// Menüde Projeler'in alt sayfaları: hep açık durur ("Yeni Proje Ekle" menüde yoktur; Projeler sayfasındaki kutudan açılır).
-function paintNavProj(){
-  const b=document.querySelector('aside .nav-item[data-nav="hub:proj"]');if(!b)return;
-  let box=$('navSubProj');
-  if(!box){box=document.createElement('div');box.className='nav-sub';box.id='navSubProj';b.after(box);}
-  const cur_=view==='site'?'list':view==='ship'?'ships':Object.keys(HUB_VIEW).find(k=>HUB_VIEW[k]===view)||'';
-  const html=hubItems('proj').filter(x=>x[0]!=='add').map(([k,t])=>`<button type="button" data-navsub="${k}" class="${k===cur_?'on':''}"${k===cur_?' aria-current="page"':''}>${esc(t)}</button>`).join('');
-  box.hidden=!html;
-  if(box.dataset.sig!==html){box.dataset.sig=html;box.innerHTML=html;}
+// Menüde bölümlerin alt sayfaları: hep açık durur ("Yeni Proje Ekle" menüde yoktur; Projeler sayfasındaki kutudan açılır).
+const NAV_SUBS=['proj','meet','market','admin'];
+function paintNavSubLists(){
+  const cur_=view==='site'?'list':view==='ship'?'ships':view==='contract'?'contracts':Object.keys(HUB_VIEW).find(k=>HUB_VIEW[k]===view)||'';
+  for(const h of NAV_SUBS){
+    const b=document.querySelector('aside .nav-item[data-nav="hub:'+h+'"]');if(!b)continue;
+    let box=$('navSub-'+h);
+    if(!box){box=document.createElement('div');box.className='nav-sub';box.id='navSub-'+h;b.after(box);}
+    const html=hubItems(h).filter(x=>x[0]!=='add').map(([k,t])=>`<button type="button" data-navsub="${k}" class="${k===cur_?'on':''}"${k===cur_?' aria-current="page"':''}>${esc(t)}</button>`).join('');
+    box.hidden=!html||b.hidden;   // görülemeyen bölümün (ör. Yönetim) listesi de görünmez
+    if(box.dataset.sig!==html){box.dataset.sig=html;box.innerHTML=html;}
+  }
 }
 function paintNav(){
-  paintNavProj();
+  paintNavSubLists();
   paintNavSubs();
   const h=view==='hub'?hubKey:(view==='site'||view==='ship')?'proj':view==='contract'?'market':hubOf(view);
   const key=h?'hub:'+h:view==='notifs'?'notifs':view==='portfolio'?sub:'';
@@ -4593,6 +4598,9 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#cnSave')){ctNewSave();return;}
   if(e.target.closest('#dlgPickContact')){openCtPicker(c=>{$('dlgContact').value=ctName(c);const p=$('dlgPhone');p.value=c.phone||'';p._dg=p.value.replace(/\D/g,'').replace(/^90/,'').length;$('dlgCompany').value=c.company||'';clearDlgErr();});return;}
 });
+// Şifreyle girişten sonra (login.html işaret bırakır) yakınlaştırma uyarısı ekranı kaplar; "Anladım" denince o giriş için bir daha çıkmaz.
+(()=>{let f='';try{f=localStorage.getItem('saha-zoom-notice')||'';}catch(e){}if(f!=='1')return;const d=$('zmDlg');d.showModal();$('zmOk').focus();
+  d.addEventListener('close',()=>{try{localStorage.removeItem('saha-zoom-notice');}catch(e){}});$('zmOk').onclick=()=>d.close();})();
 setTimeout(()=>{if(typeof mode!=='undefined'&&mode==='cloud'&&!ct.loaded)loadContacts().catch(()=>{});},4000);
 setTimeout(()=>{if(typeof mode==='undefined'||mode!=='cloud')return;if(!pl.loaded)loadTasks().catch(()=>{});if(!sh.loaded)shLoad();},2500); // menü alt satırlarındaki sayılar için // rehber açılınca sunucu, projelerdeki kişileri bir kez rehbere aktarır
 document.addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('#ctDlgRows [data-ctpick]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const c=ct.rows.find(x=>x.id===r.dataset.ctpick);if(c)ctPickSet(c);}});
@@ -5465,7 +5473,7 @@ const meReady=(async()=>{
     const r=await fetch('/api/auth/me?seen=1',{credentials:'same-origin'});
     if(r.status===401||r.status===503){location.replace('/login.html');return;}
     if(r.ok){const d=await r.json();if(d.email){const w=d.name||d.email;$('whoami').textContent=w;$('whoami').title=d.email;$('whoami').hidden=false;}
-      me={email:d.email,name:d.name||'',role:d.role,owner:!!d.owner};$('adminHubNav').hidden=!d.owner;   // Yönetim yalnızca sahip hesapta
+      me={email:d.email,name:d.name||'',role:d.role,owner:!!d.owner};$('adminHubNav').hidden=!d.owner;paintNavSubLists();   // Yönetim yalnızca sahip hesapta
       document.documentElement.classList.toggle('ro',isRO());if(isRestricted())applyRestricted();
       // İşlem Geçmişi yalnızca sahip hesaba açık (sunucu da 403 verir).
       if(!me.owner&&view==='activity'){view='portfolio';sub='ovw';render();}

@@ -8,7 +8,7 @@ Bu depoda değişiklik yaparken (insan ya da yapay zekâ) şunlara uy.
   Yazı tipi yalnızca `--font` değişkeniyle verilir; satır içi ya da yeni `font-family` yazma.
   Dosyalar `/fonts/` altında (kendi sunucumuz), Google Fonts gibi dış kaynak kullanma.
 - Renk, köşe, gölge, rozet, sekme stilleri `index.html` içindeki `design-v1` CSS jetonlarındandır; yeni renk uydurma.
-- Arayüz %75 tarayıcı yakınlaştırmasına göre tasarlanır; sol menüdeki (dil seçicinin üstündeki çizginin üstü) `.zoom-note` uyarısını ve tablo başlıklarındaki `nowrap`'ı kaldırma. Başlık ile hücre aynı yana hizalı olmalı.
+- Arayüz %75 tarayıcı yakınlaştırmasına göre tasarlanır; şifreyle her girişte ekranı kaplayan yakınlaştırma uyarısını (`#zmDlg`; `login.html` `saha-zoom-notice` işaretini bırakır) ve tablo başlıklarındaki `nowrap`'ı kaldırma. Menüde sabit uyarı kutusu yoktur. Başlık ile hücre aynı yana hizalı olmalı.
 - Başlıklar Türkçe Başlık Düzeni (her kelime büyük; ve/ile/için küçük).
 
 ## Dil (TR / EN / 中文)
@@ -27,6 +27,6 @@ Bu depoda değişiklik yaparken (insan ya da yapay zekâ) şunlara uy.
 
 ## Hub (kutucuklu bölüm seçimi)
 - Kullanıcı bir sayfanın içeriğini "kutucuklar" halinde ister: üstte tıklanabilir kutular (simge + başlık + alt satır), seçilen kutunun içeriği altında açılır. MKT Motors'ta aynı yapıya "hub" (HubCard) denir; burada da bu ad kullanılır: "hub yap" = bölümleri kutucuklara böl.
-- Sol menü de hub'tır: yalnızca ana başlıklar (Ana Sayfa, Projeler, Toplantılar, İş Geliştirme, Yönetim; Bildirimler menü maddesi değil, logonun yanındaki zil simgesidir: `#bellBtn`); alt sayfalar `HUBS` içinde tanımlı `.hub-card` kutucuklarından açılır, menüde ayrı madde olarak yer almaz. Tek istisna Projeler: alt sayfaları (Yeni Proje Ekle hariç) menüde sabit, her zaman açık listede de durur (`paintNavProj`, `.nav-sub`; aç/kapa yok). Yeni sayfa eklenince `HUBS` ve `HUB_VIEW`'a yazılır; görünürlük `hubCan()` ile verilir. Hub sayfasındaki `.hub-card` kutuları ikişerli, yukarıdan aşağıya ve ortalı dizilir; tek kalan kutu ortada aynı genişlikte durur.
+- Sol menü de hub'tır: yalnızca ana başlıklar (Ana Sayfa, Projeler, Toplantılar, İş Geliştirme, Yönetim; Bildirimler menü maddesi değil, logonun yanındaki zil simgesidir: `#bellBtn`); alt sayfalar `HUBS` içinde tanımlıdır ve hem `.hub-card` kutucuklarından hem de menüde başlığın altındaki sabit, her zaman açık listeden açılır (Yeni Proje Ekle menüde yok; `paintNavSubLists`, `.nav-sub`; aç/kapa yok). Yeni sayfa eklenince `HUBS` ve `HUB_VIEW`'a yazılır; görünürlük `hubCan()` ile verilir. Hub sayfasındaki `.hub-card` kutuları ikişerli, yukarıdan aşağıya ve ortalı dizilir; tek kalan kutu ortada aynı genişlikte durur.
 - Uygulama: `.hub-tiles` ızgarası içinde `.comp-tile` kutuları (Rakip Analizi: Analiz Yap / Geçmiş Analizler; Dosyalar: klasörler). Seçili kutu `.on`; içerik sayısı varsa simgenin köşesinde `.ct-n` rozeti ve alt satırda "N dosya" gibi sayı gösterilir. Yeni renk/yazı tipi eklenmez.
 
