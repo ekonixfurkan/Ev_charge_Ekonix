@@ -770,6 +770,26 @@ table.portfolio.comp-hist-tbl{width:100%}
 .comp-hist-tbl{font-size:11.5px}.comp-hist-tbl td{vertical-align:middle}
 .comp-hist-tbl .ch-act{white-space:nowrap}.comp-hist-tbl .ch-act button{min-height:30px;padding:0 10px;font-size:11px;margin-right:4px}
 .comp-hist .scroll{overflow-x:auto}
+@media (min-width:901px){.comp-tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.za-form{margin:14px 0 4px;padding:14px 0 0;border-top:1px solid var(--hair)}
+.za-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}.za-head>b{font-size:14px;font-weight:700}.za-head small{font-size:11.5px;color:var(--muted)}
+@media (min-width:1200px){.grid.infogrid.za-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.za-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:10px}.za-foot button{min-height:38px}
+.za-foot .za-est{flex:1 1 320px;display:flex;flex-wrap:wrap;gap:4px 18px;margin:0}.za-est em{flex-basis:100%;font-style:normal;font-weight:600}
+.za-demo{margin:0 0 12px;padding:9px 12px;border:1px solid var(--hair-strong);border-radius:var(--radius);background:var(--risk-soft);color:var(--risk);font-size:12px;line-height:1.45}
+table.portfolio.za-tbl{width:100%;font-size:12px}.za-tbl td{vertical-align:middle}.za-tbl td small{display:block;font-size:11px;color:var(--muted)}.za-tbl tr.on td{background:var(--teal-soft)}
+.za-tbl .ch-act{white-space:nowrap}.za-tbl .ch-act button{min-height:30px;padding:0 10px;font-size:11px;margin-right:4px}
+.za-prog{min-width:150px}.za-prog i,.za-row i{display:block;height:7px;border-radius:99px;background:var(--soft);overflow:hidden}.za-prog u,.za-row u{display:block;height:100%;background:var(--teal)}
+.za-report{margin-top:18px;padding-top:16px;border-top:2px solid var(--navy)}
+.za-two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.za-card{margin-top:12px;padding:12px 14px;border:1px solid var(--hair);border-radius:var(--radius);min-width:0}.za-card h4{margin:0 0 10px;font-size:12.5px;font-weight:700}
+.za-bars{display:flex;align-items:stretch;gap:3px;height:170px}.za-col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.za-col i{display:block;width:100%;flex:0 0 auto;min-height:2px;background:var(--navy);border-radius:3px 3px 0 0}.za-col.top i{background:var(--teal)}.za-col b{font-size:9.5px;font-weight:600;color:var(--ink2)}.za-col span{font-size:9.5px;color:var(--muted)}
+.za-row{display:grid;grid-template-columns:80px minmax(0,1fr) 38px;align-items:center;gap:8px;margin:0 0 9px;font-size:12px}.za-row b{text-align:right}
+.za-heat{width:100%;min-width:620px;border-collapse:separate;border-spacing:2px;table-layout:fixed;font-size:9.5px}.za-heat th{font-weight:600;color:var(--muted);text-align:center;padding:0}.za-heat tbody th{text-align:left;font-size:11px}.za-heat thead th:first-child{width:78px}
+.za-heat td{height:24px;padding:0;text-align:center;border-radius:3px;background:var(--soft);background:color-mix(in srgb,var(--navy) var(--a),var(--soft));color:var(--ink)}.za-heat td.hi{color:#fff}.za-heat td.nil{background:transparent;border:1px dashed var(--hair)}
+table.portfolio.za-st{width:100%;font-size:12px}
+@media (max-width:900px){.za-two{grid-template-columns:minmax(0,1fr)}.za-bars{gap:1px}.za-col b{display:none}}
 .comp-key{margin:12px 0;padding:10px 12px;border:1px solid var(--hair);border-radius:var(--radius);background:var(--soft)}.comp-key summary{cursor:pointer;font-weight:600;font-size:12.5px;color:var(--ink2)}
 .comp-keyrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.comp-keyrow input{flex:1 1 260px}
 .comp-act{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.comp-act button{min-height:38px}
@@ -2565,7 +2585,7 @@ function renderSite(){
   updateDerived();
   applyEditState();
   paintNotesBadge();if(mode==='cloud'&&notesFor!==activeId)loadNotes(activeId);
-  initFiles();compPaint();compKeyLoad();chLoad(false);
+  initFiles();compPaint();compKeyLoad();chLoad(false);zaEstimate();zaPaint();
 }
 function unitRow(u){
   const cab=u.kind==='CAB',cls=u.kind==='DC'?'kind-dc':cab?'kind-cab':'kind-ac';
@@ -4991,6 +5011,7 @@ function compSectionHtml(standalone){
       <div class="comp-act"><button type="button" class="primary" id="compGo">Analiz Et</button><button type="button" id="compCsv" hidden>Excel'e Aktar (CSV)</button></div>
     </div>
     <p class="note" id="compNote"></p>
+    ${zaFormHtml()}
     ${me.owner&&mode==='cloud'?`<details class="comp-key no-print"><summary>TomTom Anahtarı</summary>
       <p class="note" id="compKeyState">Yükleniyor…</p>
       <div class="comp-keyrow"><input id="compKeyIn" type="password" autocomplete="off" spellcheck="false" placeholder="Yeni TomTom API anahtarı" aria-label="TomTom API anahtarı"><button type="button" class="primary" id="compKeySave">Kaydet</button><button type="button" id="compKeyDel" class="danger" hidden>Sistemden Sil</button></div>
@@ -4998,12 +5019,13 @@ function compSectionHtml(standalone){
     <div id="compOut"></div>
   </section>`;
 }
-const CT_ICON={run:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',hist:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+const CT_ICON={act:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',run:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',hist:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
 function compPageHtml(standalone){
   const tile=(k,title,sub)=>`<button type="button" class="comp-tile${comp.open===k?' on':''}" data-comptile="${k}" aria-expanded="${comp.open===k}"><span class="ct-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CT_ICON[k]}</svg></span><span class="ct-tx"><b>${title}</b><small>${sub}</small></span><svg class="ct-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`;
   return `<div class="comp-wrap"${standalone?'':' data-tab="comp"'}>
-    <div class="comp-tiles no-print">${tile('run','Analiz Yap','Koordinat girin; çevredeki şarj istasyonlarını ve anlık doluluğu görün.')}${tile('hist','Geçmiş Analizler','<span id="ctHistN">…</span> <span>kayıtlı analiz</span>')}</div>
+    <div class="comp-tiles no-print${zaCan()?' three':''}">${tile('run','Analiz Yap','Koordinat girin; çevredeki şarj istasyonlarını ve anlık doluluğu görün.')}${zaCan()?tile('act','Aktif Analizler','<span id="ctActN">…</span> <span>süren analiz</span>'):''}${tile('hist','Geçmiş Analizler','<span id="ctHistN">…</span> <span>kayıtlı analiz</span>')}</div>
     <div class="comp-pane" data-comppane="run" ${comp.open==='run'?'':'hidden'}>${compSectionHtml(standalone)}</div>
+    ${zaCan()?`<div class="comp-pane" data-comppane="act" ${comp.open==='act'?'':'hidden'}>${zaActiveHtml()}</div>`:''}
     <div class="comp-pane" data-comppane="hist" ${comp.open==='hist'?'':'hidden'}>${compHistoryHtml(standalone)}</div>
   </div>`;
 }
@@ -5045,7 +5067,7 @@ function chPaint(){
 function renderRakip(){
   if(comp.site!=='__free'){comp.site='__free';comp.res=null;comp.pick='';}
   $('view').innerHTML=compPageHtml(true);
-  applyEditState();compPaint();compKeyLoad();chLoad(false);
+  applyEditState();compPaint();compKeyLoad();chLoad(false);zaEstimate();zaPaint();
 }
 /* Koordinat okuma: ondalık (41.088204), derece-dakika-saniye (41°00'23.9"N 28°50'29.0"E), tek alanda ikisi birden */
 function dmsTokens(str){
@@ -5221,6 +5243,163 @@ document.addEventListener('change',e=>{
     else{n.textContent='Bu projenin GPS alanında koordinat yok; Altyapı & Güç sekmesine yazın ya da buraya girin.';n.className='note comp-warn';}
   }
 });
+
+/* ---------- Zamanlı Analiz (Aktif Analizler): ÖRNEK VERİ aşaması ----------
+   Sunucu tarafı (zamanlayıcı + TomTom) henüz yok. Planlar yalnızca bu tarayıcıda tutulur, ölçümler TomTom doluluk yanıtının
+   alanlarıyla (soket: dolu / boş / arızalı) burada üretilir. Yalnızca sahip hesap görür; ekranda hep "Örnek Veri" yazar. */
+const ZA_LIMIT=2000,ZA_KEY='saha-za-demo',ZA_DAYS=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+const za={rows:null,open:'',form:{}};
+const zaCan=()=>Boolean(me.owner);
+const zaPad=n=>String(n).padStart(2,'0');
+const zaIso=d=>d.getFullYear()+'-'+zaPad(d.getMonth()+1)+'-'+zaPad(d.getDate());
+const zaDate=v=>{const p=String(v).split('-').map(Number);return new Date(p[0],p[1]-1,p[2]);};
+const zaAdd=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const zaDmy=v=>zaDate(v).toLocaleDateString(LOC,{day:'2-digit',month:'2-digit',year:'numeric'});
+function zaSeeds(){
+  const t=new Date();
+  const mk=(id,label,a,b,every,count)=>({id,label,lat:41.0766,lon:29.0123,radius:3000,every,from:zaIso(zaAdd(t,a)),to:zaIso(zaAdd(t,b)),h1:0,h2:24,count,siteId:'',sample:true,stoppedAt:0});
+  return [mk('ornek-2','Örnek: Otoyol Dinlenme Tesisi',-3,3,30,10),mk('ornek-1','Örnek: AVM Çevresi Haftalık',-8,-2,15,20)];
+}
+function zaLoad(){
+  if(za.rows)return za.rows;
+  let v=null;try{v=JSON.parse(localStorage.getItem(ZA_KEY)||'null');}catch(e){}
+  za.rows=Array.isArray(v)?v:zaSeeds();return za.rows;
+}
+function zaStore(){try{localStorage.setItem(ZA_KEY,JSON.stringify(za.rows));}catch(e){}}
+// Plan hesabı: gün sayısı, günlük ölçüm, toplam ölçüm, günlük TomTom isteği (her ölçümde istasyon başına 1 istek)
+function zaCalc(p){
+  const days=Math.round((zaDate(p.to)-zaDate(p.from))/86400000)+1,perDay=Math.floor((p.h2-p.h1)*60/p.every);
+  return {days,perDay,total:days*perDay,daily:perDay*p.count};
+}
+function zaSlots(p,until){
+  const out=[],c=zaCalc(p),first=zaDate(p.from),end=Math.min(until,p.stoppedAt||until);
+  for(let d=0;d<c.days;d++){const day=zaAdd(first,d);for(let k=0;k<c.perDay;k++){const at=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,p.h1*60+k*p.every);if(at.getTime()>end)return out;out.push(at);}}
+  return out;
+}
+function zaState(p){
+  const now=Date.now(),c=zaCalc(p),done=zaSlots(p,now).length;
+  const key=p.stoppedAt?'stop':done>=c.total?'done':done===0?'wait':'run';
+  return {key,done,total:c.total};
+}
+const ZA_ST={wait:['Planlandı','badge none'],run:['Devam Ediyor','badge mid'],done:['Rapor Hazır','badge hi'],stop:['Durduruldu','badge lo']};
+// Aynı plan her açılışta aynı örnek veriyi üretsin diye tohumlu rastgele sayı
+function zaRng(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+const ZA_CURVE=[.07,.05,.04,.04,.05,.09,.16,.27,.36,.42,.48,.57,.66,.63,.52,.49,.55,.68,.78,.74,.58,.40,.25,.14];
+function zaReport(p){
+  const rnd=zaRng(p.id+p.from+p.count),slots=zaSlots(p,Date.now());
+  const st=Array.from({length:p.count},(_,i)=>{const dc=rnd()<.6,sockets=dc?2+Math.floor(rnd()*3)*2:2+Math.floor(rnd()*3);
+    return {name:'Örnek İstasyon '+(i+1),operator:'Örnek İşletmeci '+(1+Math.floor(rnd()*4)),distance:Math.round(120+rnd()*(p.radius-200)),kind:dc?'DC':'AC',kw:dc?[60,120,180,300][Math.floor(rnd()*4)]:[11,22][Math.floor(rnd()*2)],sockets,pull:.45+rnd()*1.05,occ:0,cap:0,full:0,out:0,n:0};});
+  const hours=Array.from({length:24},()=>[0,0]),heat=ZA_DAYS.map(()=>Array.from({length:24},()=>[0,0]));
+  let ok=0,failed=0,occ=0,cap=0;
+  for(const at of slots){
+    if(rnd()<.008){failed++;continue;}
+    ok++;const h=at.getHours(),wd=(at.getDay()+6)%7,wk=wd>=5?(h>=11&&h<=19?1.18:.85):wd===4?1.08:1;
+    let so=0,sc=0;
+    for(const x of st){
+      const broken=rnd()<.015?1:0,live=x.sockets-broken,pr=Math.max(0,Math.min(.97,ZA_CURVE[h]*wk*x.pull));
+      let b=0;for(let k=0;k<live;k++)if(rnd()<pr)b++;
+      x.n++;x.occ+=b;x.cap+=x.sockets;x.out+=broken;if(live>0&&b===live)x.full++;so+=b;sc+=x.sockets;
+    }
+    occ+=so;cap+=sc;hours[h][0]+=so;hours[h][1]+=sc;heat[wd][h][0]+=so;heat[wd][h][1]+=sc;
+  }
+  const pc=(a,b)=>b?a/b*100:null;
+  const byHour=hours.map((v,h)=>({h,pct:pc(v[0],v[1])}));
+  const byDay=heat.map((row,i)=>({i,pct:pc(row.reduce((a,v)=>a+v[0],0),row.reduce((a,v)=>a+v[1],0))}));
+  const stations=st.map(x=>({...x,pct:pc(x.occ,x.cap),fullPct:pc(x.full,x.n),outPct:pc(x.out,x.cap)})).sort((a,b)=>(b.pct||0)-(a.pct||0));
+  const pick=(list,dir)=>list.filter(v=>v.pct!=null).sort((a,b)=>dir*(b.pct-a.pct))[0]||null;
+  return {ok,failed,sockets:st.reduce((a,x)=>a+x.sockets,0),avg:pc(occ,cap),byHour,byDay,heat:heat.map(row=>row.map(v=>pc(v[0],v[1]))),stations,top:pick(byHour,1),low:pick(byHour,-1),topDay:pick(byDay,1)};
+}
+const zaPct=v=>v==null?'—':'%'+nf.format(v);
+const zaHr=h=>zaPad(h)+':00';
+function zaFormHtml(){
+  if(!zaCan())return '';
+  const t=new Date(),F={every:15,from:zaIso(t),to:zaIso(zaAdd(t,6)),h1:0,h2:24,count:20,...za.form},opt=(list,sel)=>list.map(([v,l])=>`<option value="${v}" ${v===sel?'selected':''}>${l}</option>`).join('');
+  const hrs=(a,b,sel)=>opt(Array.from({length:b-a+1},(_,i)=>[a+i,zaHr(a+i)]),sel);
+  return `<div class="za-form no-print"><div class="za-head"><b>Zamanlı Analiz</b><span class="badge mid">Örnek Veri</span><small>Yukarıdaki konum ve çap, seçtiğiniz tarihler boyunca düzenli olarak ölçülür.</small></div>
+    <div class="grid infogrid za-grid">
+      <label>Ölçüm Sıklığı<select id="zaEvery">${opt([[15,'15 dakikada bir'],[30,'30 dakikada bir'],[60,'Saatte bir']],F.every)}</select></label>
+      <label>Başlangıç Tarihi<input id="zaFrom" type="date" value="${esc(F.from)}"></label>
+      <label>Bitiş Tarihi<input id="zaTo" type="date" value="${esc(F.to)}"></label>
+      <label>Günlük Başlangıç Saati<select id="zaH1">${hrs(0,23,F.h1)}</select></label>
+      <label>Günlük Bitiş Saati<select id="zaH2">${hrs(1,24,F.h2)}</select></label>
+      <label>İzlenecek İstasyon<select id="zaCount">${opt([[10,'En yakın 10'],[20,'En yakın 20'],[40,'En yakın 40'],[60,'En yakın 60']],F.count)}</select></label>
+    </div>
+    <div class="za-foot"><button type="button" class="primary" id="zaStart">Zamanlı Analizi Başlat</button><p class="note" id="zaEst"></p></div></div>`;
+}
+function zaReadForm(){
+  return {every:+$('zaEvery').value,from:$('zaFrom').value,to:$('zaTo').value,h1:+$('zaH1').value,h2:+$('zaH2').value,count:+$('zaCount').value};
+}
+// Girilen plan geçerli mi, kotaya sığıyor mu: [hata metni, hesap]
+function zaCheck(p){
+  if(!p.from||!p.to)return ['Başlangıç ve bitiş tarihini seçin.'];
+  if(p.to<p.from)return ['Bitiş tarihi başlangıçtan önce olamaz.'];
+  if(p.to<zaIso(new Date()))return ['Bitiş tarihi geçmişte olamaz.'];
+  if(p.h2<=p.h1)return ['Günlük bitiş saati başlangıç saatinden sonra olmalı.'];
+  const c=zaCalc(p);
+  if(c.days>31)return ['Bir analiz en fazla 31 gün sürebilir.'];
+  // Aynı günlere denk gelen diğer etkin planlar da aynı günlük kotayı kullanır (hazır örnekler sayılmaz).
+  const other=zaLoad().filter(x=>!x.sample&&['wait','run'].includes(zaState(x).key)&&x.from<=p.to&&x.to>=p.from).reduce((a,x)=>a+zaCalc(x).daily,0);
+  if(c.daily+other>ZA_LIMIT)return ['Günlük TomTom sınırı aşılıyor. Ölçüm sıklığını, saat aralığını ya da istasyon sayısını azaltın.',c,other];
+  return ['',c,other];
+}
+function zaEstimate(){
+  const el=$('zaEst');if(!el)return;
+  const [err,c,other]=zaCheck(zaReadForm()),b=$('zaStart');
+  const facts=c?`<span>Süre: <b>${nf.format(c.days)} gün</b></span><span>Günlük ölçüm: <b>${nf.format(c.perDay)}</b></span><span>Toplam ölçüm: <b>${nf.format(c.total)}</b></span><span>Günlük TomTom isteği: <b>${nf.format(c.daily)} / ${nf.format(ZA_LIMIT)}</b></span>${other?`<span>Diğer planlar: <b>${nf.format(other)}</b></span>`:''}`:'';
+  el.innerHTML=facts+(err?`<em>${err}</em>`:'');el.className='note za-est'+(err?' comp-warn':'');if(b)b.disabled=Boolean(err);
+}
+function zaStartPlan(){
+  const p=zaReadForm(),[err]=zaCheck(p);if(err){zaEstimate();return;}
+  compNormalize();
+  const lat=compNum($('compLat').value),lon=compNum($('compLon').value),note=$('compNote');
+  if(lat===''||lon===''||!(Math.abs(+lat)<=90)||!(Math.abs(+lon)<=180)){note.textContent='Geçerli bir enlem ve boylam girin (ör. 41.088204 ve 29.018024).';note.className='note comp-warn';$('compLat').focus();return;}
+  const sid=view==='site'&&cur()?cur().id:comp.pick||'',label=($('compLabel')||{}).value.trim();
+  zaLoad().unshift({...p,id:'za-'+Date.now().toString(36),label:label||(+lat).toFixed(5)+', '+(+lon).toFixed(5),lat:+lat,lon:+lon,radius:+$('compRad').value,siteId:sid,sample:false,stoppedAt:0});
+  zaStore();za.open='';comp.open='act';compApplyOpen();zaPaint();toast('Zamanlı analiz oluşturuldu (örnek veri).');
+  const box=document.querySelector('.za-box');if(box)box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function zaActiveHtml(){
+  return `<section class="box za-box"><h3>Aktif Analizler<small>Zamanlı ölçümler ve raporları</small></h3>
+    <p class="za-demo"><b>Örnek Veri:</b> <span>TomTom bağlantısı henüz kurulmadı. Buradaki ölçümler ve raporlar gerçek değildir; planlar yalnızca bu tarayıcıda tutulur.</span></p>
+    <div id="zaList"></div><div id="zaRep"></div></section>`;
+}
+const zaRows=()=>{const sid=view==='site'&&cur()?cur().id:'';return zaLoad().filter(p=>!sid||p.siteId===sid);};
+function zaPaint(){
+  if(!zaCan())return;
+  const rows=zaRows(),n=$('ctActN');if(n)n.textContent=nf.format(rows.filter(p=>['wait','run'].includes(zaState(p).key)).length);
+  const out=$('zaList');if(!out)return;
+  out.innerHTML=rows.length?`<div class="scroll"><table class="portfolio za-tbl m-cards"><thead><tr><th>Analiz</th><th>Tarih Aralığı</th><th>Saat Aralığı</th><th>Sıklık</th><th class="num">İstasyon</th><th>İlerleme</th><th>Durum</th><th></th></tr></thead><tbody>${rows.map(p=>{
+    const z=zaState(p),pc=z.total?Math.round(z.done/z.total*100):0,b=ZA_ST[z.key];
+    return `<tr class="${za.open===p.id?'on':''}"><td><b>${esc(p.label)}</b><small>${esc((+p.lat).toFixed(5))}, ${esc((+p.lon).toFixed(5))} · ${nf.format(p.radius/1000)} km</small></td><td>${zaDmy(p.from)} – ${zaDmy(p.to)}</td><td>${zaHr(p.h1)} – ${zaHr(p.h2)}</td><td>${p.every===60?'Saatte bir':p.every+' dakikada bir'}</td><td class="num">${nf.format(p.count)}</td><td class="za-prog"><i><u style="width:${pc}%"></u></i><small>${nf.format(z.done)} / ${nf.format(z.total)} ölçüm</small></td><td><span class="${b[1]}">${b[0]}</span></td>
+    <td class="ch-act">${z.done?`<button type="button" class="primary" data-zarep="${esc(p.id)}">${za.open===p.id?'Raporu Kapat':z.key==='run'?'Ara Rapor':'Raporu Aç'}</button>`:''}${['wait','run'].includes(z.key)?`<button type="button" data-zastop="${esc(p.id)}">Durdur</button>`:''}<button type="button" class="ghost danger" data-zadel="${esc(p.id)}">Sil</button></td></tr>`;}).join('')}</tbody></table></div>`
+    :'<p class="note" style="padding:20px;text-align:center">Aktif analiz yok. Analiz Yap bölümünden zamanlı analiz başlatabilirsiniz.</p>';
+  zaPaintReport();
+}
+function zaPaintReport(){
+  const box=$('zaRep');if(!box)return;
+  const p=zaRows().find(x=>x.id===za.open);if(!p){box.innerHTML='';return;}
+  const R=zaReport(p),z=zaState(p);
+  const k=(l,v,sm)=>`<div class="mk"><span>${l}</span><strong>${v}${sm?`<small>${sm}</small>`:''}</strong></div>`;
+  const max=Math.max(1,...R.byHour.map(v=>v.pct||0)),maxD=Math.max(1,...R.byDay.map(v=>v.pct||0)),maxH=Math.max(1,...R.heat.flat().map(v=>v||0));
+  const bars=R.byHour.map(v=>`<div class="za-col${R.top&&v.h===R.top.h?' top':''}" title="${zaHr(v.h)} · ${zaPct(v.pct)}"><b>${v.pct==null?'':nf.format(v.pct)}</b><i style="height:calc((100% - 34px) * ${v.pct==null?0:(v.pct/max).toFixed(4)})"></i><span>${zaPad(v.h)}</span></div>`).join('');
+  const days=R.byDay.map(v=>`<div class="za-row"><span>${ZA_DAYS[v.i]}</span><i><u style="width:${v.pct==null?0:v.pct/maxD*100}%"></u></i><b>${zaPct(v.pct)}</b></div>`).join('');
+  const heat=`<table class="za-heat"><thead><tr><th></th>${Array.from({length:24},(_,h)=>`<th>${zaPad(h)}</th>`).join('')}</tr></thead><tbody>${R.heat.map((row,i)=>`<tr><th>${ZA_DAYS[i]}</th>${row.map((v,h)=>v==null?'<td class="nil"></td>':`<td style="--a:${Math.round(v/maxH*100)}%" class="${v/maxH>.6?'hi':''}" title="${zaHr(h)} · ${zaPct(v)}">${nf.format(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const rows=R.stations.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.operator)}</td><td class="num">${nf.format(x.distance)} m</td><td>${x.kind}</td><td class="num">${nf.format(x.kw)} kW</td><td class="num">${x.sockets}</td><td class="num"><b>${zaPct(x.pct)}</b></td><td class="num">${zaPct(x.fullPct)}</td><td class="num">${x.outPct==null?'—':'%'+df.format(x.outPct)}</td></tr>`).join('');
+  box.innerHTML=`<div class="za-report"><div class="za-head"><b>${z.key==='done'?'Analiz Raporu':'Ara Rapor'}: <span>${esc(p.label)}</span></b><span class="badge mid">Örnek Veri</span><small>${zaDmy(p.from)} – ${zaDmy(p.to)}</small></div>
+    <div class="comp-sum">${k('Ortalama Doluluk',zaPct(R.avg))}${k('En Yoğun Saat',R.top?zaHr(R.top.h):'—',R.top?' '+zaPct(R.top.pct):'')}${k('En Sakin Saat',R.low?zaHr(R.low.h):'—',R.low?' '+zaPct(R.low.pct):'')}${k('En Yoğun Gün',R.topDay?ZA_DAYS[R.topDay.i]:'—',R.topDay?' '+zaPct(R.topDay.pct):'')}${k('İzlenen Soket',nf.format(R.sockets))}${k('Başarılı Ölçüm',nf.format(R.ok),R.failed?' / '+nf.format(R.ok+R.failed):'')}</div>
+    <div class="za-two"><div class="za-card"><h4>Saatlere Göre Doluluk (%)</h4><div class="za-bars">${bars}</div></div><div class="za-card"><h4>Günlere Göre Doluluk</h4>${days}</div></div>
+    <div class="za-card"><h4>Gün ve Saat Yoğunluk Haritası (%)</h4><div class="scroll">${heat}</div></div>
+    <div class="za-card"><h4>İstasyon Karşılaştırması</h4><div class="scroll"><table class="portfolio za-st m-cards"><thead><tr><th>İstasyon</th><th>İşletmeci</th><th class="num">Mesafe</th><th>Tip</th><th class="num">Güç</th><th class="num">Soket</th><th class="num">Ort. Doluluk</th><th class="num">Tamamen Dolu Süre</th><th class="num">Arıza Oranı</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest&&e.target;if(!t||!zaCan())return;
+  if(t.closest('#zaStart')){zaStartPlan();return;}
+  const rp=t.closest('[data-zarep]'),sp=t.closest('[data-zastop]'),dl=t.closest('[data-zadel]');
+  if(rp){za.open=za.open===rp.dataset.zarep?'':rp.dataset.zarep;zaPaint();if(za.open){const b=$('zaRep');if(b)b.scrollIntoView({behavior:'smooth',block:'start'});}return;}
+  if(sp){if(!await ask('Bu zamanlı analiz durdurulsun mu? O ana kadarki ölçümler kalır.','Durdur'))return;const p=zaLoad().find(x=>x.id===sp.dataset.zastop);if(p){p.stoppedAt=Date.now();zaStore();zaPaint();}return;}
+  if(dl){if(!await ask('Bu zamanlı analiz silinsin mi?','Sil'))return;za.rows=zaLoad().filter(x=>x.id!==dl.dataset.zadel);if(za.open===dl.dataset.zadel)za.open='';zaStore();zaPaint();}
+});
+document.addEventListener('change',e=>{if(/^za(Every|From|To|H1|H2|Count)$/.test(e.target.id||'')){za.form=zaReadForm();zaEstimate();}});
 
 /* ---------- Lead Havuzu (soğuk arama listesi) ---------- */
 const LD_ST=['Aranmadı','Ulaşılamadı','Tekrar Aranacak','İlgilendi','Toplantı Ayarlandı','İstemiyor','Yanlış Numara'];
