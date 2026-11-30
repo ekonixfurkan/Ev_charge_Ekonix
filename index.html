@@ -2761,8 +2761,8 @@ function paintNavSubs(){
     sm.classList.toggle('warn',/Gecikmiş/.test(text));
   });
 }
-// Menüde bölümlerin alt sayfaları: hep açık durur ("Yeni Proje Ekle" menüde yoktur; Projeler sayfasındaki kutudan açılır).
-const NAV_SUBS=['proj','meet','market','admin'];
+// Menüde bölümlerin alt sayfaları: hep açık durur (Toplantılar ve Yönetim listelenmez, kendi sayfalarındaki kutulardan açılır; "Yeni Proje Ekle" menüde yoktur; Projeler sayfasındaki kutudan açılır).
+const NAV_SUBS=['proj','market'];
 function paintNavSubLists(){
   const cur_=view==='site'?'list':view==='ship'?'ships':view==='contract'?'contracts':Object.keys(HUB_VIEW).find(k=>HUB_VIEW[k]===view)||'';
   for(const h of NAV_SUBS){
@@ -2770,7 +2770,7 @@ function paintNavSubLists(){
     let box=$('navSub-'+h);
     if(!box){box=document.createElement('div');box.className='nav-sub';box.id='navSub-'+h;b.after(box);}
     const html=hubItems(h).filter(x=>x[0]!=='add').map(([k,t])=>`<button type="button" data-navsub="${k}" class="${k===cur_?'on':''}"${k===cur_?' aria-current="page"':''}>${esc(t)}</button>`).join('');
-    box.hidden=!html||b.hidden;   // görülemeyen bölümün (ör. Yönetim) listesi de görünmez
+    box.hidden=!html||b.hidden;   // görülemeyen bölümün listesi de görünmez
     if(box.dataset.sig!==html){box.dataset.sig=html;box.innerHTML=html;}
   }
 }
@@ -5473,7 +5473,7 @@ const meReady=(async()=>{
     const r=await fetch('/api/auth/me?seen=1',{credentials:'same-origin'});
     if(r.status===401||r.status===503){location.replace('/login.html');return;}
     if(r.ok){const d=await r.json();if(d.email){const w=d.name||d.email;$('whoami').textContent=w;$('whoami').title=d.email;$('whoami').hidden=false;}
-      me={email:d.email,name:d.name||'',role:d.role,owner:!!d.owner};$('adminHubNav').hidden=!d.owner;paintNavSubLists();   // Yönetim yalnızca sahip hesapta
+      me={email:d.email,name:d.name||'',role:d.role,owner:!!d.owner};$('adminHubNav').hidden=!d.owner;   // Yönetim yalnızca sahip hesapta
       document.documentElement.classList.toggle('ro',isRO());if(isRestricted())applyRestricted();
       // İşlem Geçmişi yalnızca sahip hesaba açık (sunucu da 403 verir).
       if(!me.owner&&view==='activity'){view='portfolio';sub='ovw';render();}
