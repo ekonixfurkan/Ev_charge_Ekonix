@@ -771,6 +771,12 @@ table.portfolio.comp-hist-tbl{width:100%}
 .comp-hist-tbl .ch-act{white-space:nowrap}.comp-hist-tbl .ch-act button{min-height:30px;padding:0 10px;font-size:11px;margin-right:4px}
 .comp-hist .scroll{overflow-x:auto}
 @media (min-width:901px){.comp-tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1500px){.comp-tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tu-bar{display:flex;margin:0 0 4px}.tu-bar label{min-width:200px}
+.tu-card{margin-top:14px}.tu-card h4{margin:0 0 8px;font-size:13px;font-weight:700}.tu-card .scroll{overflow-x:auto}
+table.portfolio.tu-tbl{width:100%}.tu-tbl{font-size:12px}.tu-tbl .num{text-align:right}.tu-tbl tr.tu-dim td{color:var(--muted)}
+.tu-set{margin-top:18px;padding-top:14px;border-top:1px solid var(--hair)}.tu-set>b{display:block;margin-bottom:8px;font-size:13px}
+.tu-setrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}.tu-setrow label{flex:0 1 240px}.tu-setrow button{min-height:38px}
 .za-form{margin:14px 0 4px;padding:14px 0 0;border-top:1px solid var(--hair)}
 .za-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}.za-head>b{font-size:14px;font-weight:700}.za-head small{font-size:11.5px;color:var(--muted)}
 @media (min-width:1200px){.grid.infogrid.za-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
@@ -5031,14 +5037,15 @@ function compSectionHtml(standalone){
     <div id="compOut"></div>
   </section>`;
 }
-const CT_ICON={act:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',run:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',hist:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+const CT_ICON={use:'<path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V7"/><path d="M18 17v-8"/>',act:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',run:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',hist:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
 function compPageHtml(standalone){
   const tile=(k,title,sub)=>`<button type="button" class="comp-tile${comp.open===k?' on':''}" data-comptile="${k}" aria-expanded="${comp.open===k}"><span class="ct-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CT_ICON[k]}</svg></span><span class="ct-tx"><b>${title}</b><small>${sub}</small></span><svg class="ct-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`;
   return `<div class="comp-wrap"${standalone?'':' data-tab="comp"'}>
-    <div class="comp-tiles no-print${zaCan()?' three':''}">${tile('run','Analiz Yap','Koordinat girin; çevredeki şarj istasyonlarını ve anlık doluluğu görün.')}${zaCan()?tile('act','Aktif Analizler','<span id="ctActN">…</span> <span>süren analiz</span>'):''}${tile('hist','Geçmiş Analizler','<span id="ctHistN">…</span> <span>kayıtlı analiz</span>')}</div>
+    <div class="comp-tiles no-print${zaCan()?(standalone?' four':' three'):''}">${tile('run','Analiz Yap','Koordinat girin; çevredeki şarj istasyonlarını ve anlık doluluğu görün.')}${zaCan()?tile('act','Aktif Analizler','<span id="ctActN">…</span> <span>süren analiz</span>'):''}${tile('hist','Geçmiş Analizler','<span id="ctHistN">…</span> <span>kayıtlı analiz</span>')}${zaCan()&&standalone?tile('use','TomTom Kullanımı','<span id="ctUseN">…</span> <span>istek, bu ay</span>'):''}</div>
     <div class="comp-pane" data-comppane="run" ${comp.open==='run'?'':'hidden'}>${compSectionHtml(standalone)}</div>
     ${zaCan()?`<div class="comp-pane" data-comppane="act" ${comp.open==='act'?'':'hidden'}>${zaActiveHtml()}</div>`:''}
     <div class="comp-pane" data-comppane="hist" ${comp.open==='hist'?'':'hidden'}>${compHistoryHtml(standalone)}</div>
+    ${zaCan()&&standalone?`<div class="comp-pane" data-comppane="use" ${comp.open==='use'?'':'hidden'}>${tuHtml()}</div>`:''}
   </div>`;
 }
 function compApplyOpen(){
@@ -5079,7 +5086,7 @@ function chPaint(){
 function renderRakip(){
   if(comp.site!=='__free'){comp.site='__free';comp.res=null;comp.pick='';}
   $('view').innerHTML=compPageHtml(true);
-  applyEditState();compPaint();compKeyLoad();chLoad(false);zaEstimate();zaPaint();zaLoad();
+  applyEditState();compPaint();compKeyLoad();chLoad(false);zaEstimate();zaPaint();zaLoad();tuLoad();
 }
 /* Koordinat okuma: ondalık (41.088204), derece-dakika-saniye (41°00'23.9"N 28°50'29.0"E), tek alanda ikisi birden */
 function dmsTokens(str){
@@ -5456,6 +5463,74 @@ document.addEventListener('click',async e=>{
   }catch(x){toast(x.message);}
 });
 document.addEventListener('change',e=>{if(/^za(Every|From|To|H1|H2)$/.test(e.target.id||'')){za.form=zaReadForm();zaEstimate();}});
+
+/* ---------- TomTom Kullanımı (yalnızca sahip): sistemin kendi saydığı istekler; tutar tahmindir ---------- */
+const tu={month:'',data:null,error:'',seq:0};
+const tuUsd=v=>new Intl.NumberFormat(LOC,{style:'currency',currency:'USD'}).format(v);
+const tuMonthName=m=>{const [y,mo]=String(m).split('-').map(Number);return new Date(Date.UTC(y,mo-1,15)).toLocaleDateString(LOC,{month:'long',year:'numeric',timeZone:'UTC'});};
+// Tahmini tutar: ücretsiz hakkı aşan istek × 1.000 istek fiyatı. Hak ya da fiyat girilmemişse hesaplanmaz.
+function tuCost(d){const {quota,price}=d.billing;return quota==null||price==null?null:Math.max(0,d.total-quota)/1000*price;}
+function tuHtml(){
+  return `<section class="box tu-box"><h3>TomTom Kullanımı<small>İstek sayısı, proje dökümü ve tahmini tutar</small></h3>
+    <div class="tu-bar no-print"><label>Ay<select id="tuMonth"></select></label></div>
+    <p class="note" id="tuNote">Yükleniyor…</p><div id="tuOut"></div>
+    <div class="tu-set no-print"><b>Tutar Hesabı Ayarı</b>
+      <div class="tu-setrow"><label>Aylık Ücretsiz İstek Hakkı<input id="tuQuota" type="text" inputmode="numeric" autocomplete="off" placeholder="TomTom planınızdaki hak"></label><label>1.000 İstek Fiyatı (USD)<input id="tuPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="Fatura ya da fiyat sayfası"></label><button type="button" class="primary" id="tuSave">Kaydet</button></div>
+      <p class="note">Bu değerleri TomTom hesabınızdan alın. İkisi de girilmeden tutar gösterilmez.</p></div>
+    <p class="note">Yalnızca bu sistemin yaptığı istekler sayılır; aynı anahtar başka yerde kullanılırsa burada görünmez. Yarıda kalan anlık analizler sayılmaz. Tutar tahmindir; kesin bilgi TomTom hesabınızdaki Analytics sekmesi ve faturadadır.</p>
+  </section>`;
+}
+async function tuLoad(){
+  if(!zaCan()||mode!=='cloud'||!$('tuOut'))return;
+  const seq=++tu.seq;
+  try{
+    const r=await fetch('/api/sites?za=usage'+(tu.month?'&month='+encodeURIComponent(tu.month):''),{credentials:'same-origin'});
+    if(r.status===401){location.replace('/login.html');return;}
+    const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'HTTP '+r.status);
+    if(seq!==tu.seq)return;tu.data=d;tu.error='';
+  }catch(e){if(seq!==tu.seq)return;tu.error=e.message;tu.data=null;}
+  tuPaint(true);
+}
+function tuProject(id){
+  if(!id)return 'Projesiz';
+  const x=db.sites.find(v=>v.id===id);return x?(x.code?x.code+' · ':'')+x.name:'Silinmiş Proje';
+}
+function tuPaint(fill){
+  const out=$('tuOut'),note=$('tuNote');if(!out)return;
+  if(tu.error){note.textContent=tu.error;note.className='note comp-warn';out.innerHTML='';return;}
+  const d=tu.data;if(!d)return;note.textContent='';note.className='note';
+  const n=$('ctUseN');if(n&&d.current)n.textContent=nf.format(d.total);
+  $('tuMonth').innerHTML=d.months.map(m=>`<option value="${esc(m)}" ${m===d.month?'selected':''}>${esc(tuMonthName(m))}</option>`).join('');
+  if(fill){const q=$('tuQuota'),p=$('tuPrice');if(document.activeElement!==q)q.value=d.billing.quota??'';if(document.activeElement!==p)p.value=d.billing.price??'';}
+  const {quota,price}=d.billing,cost=tuCost(d),k=(l,v,sm)=>`<div class="mk"><span>${l}</span><strong>${v}${sm?`<small>${sm}</small>`:''}</strong></div>`;
+  const tiles=k('Kullanılan İstek',nf.format(d.total))
+    +k('Kalan Ücretsiz Hak',quota==null?'—':nf.format(Math.max(0,quota-d.total)),quota==null?'<span>Hak girilmedi</span>':'/ '+nf.format(quota))
+    +k('Tahmini Tutar',cost==null?'—':tuUsd(cost),cost==null?`<span>${quota==null&&price==null?'Hak ve fiyat girilmedi':quota==null?'Hak girilmedi':'Fiyat girilmedi'}</span>`:'')
+    +(d.current?k('Zamanlı Analiz İçin Kalan',nf.format(Math.max(0,d.cap-d.total)),'/ '+nf.format(d.cap)):'');
+  // Proje ve kişi satırlarındaki tutar, ayın tahmini tutarının istek payına göre bölünmüşüdür.
+  const table=(title,first,list,name)=>{
+    const rows=list.map(g=>({...g,label:name(g)}));
+    if(d.untracked>0)rows.push({label:'Dökümü Olmayan',anlik:null,zamanli:null,other:null,requests:d.untracked,lastAt:0,dim:true});
+    const num=v=>v==null?'—':nf.format(v);
+    return `<div class="tu-card"><h4>${title}</h4>${rows.length?`<div class="scroll"><table class="portfolio tu-tbl m-cards"><thead><tr><th>${first}</th><th class="num">Anlık</th><th class="num">Zamanlı</th><th class="num">Anahtar Testi</th><th class="num">Toplam İstek</th><th class="num">Pay</th><th class="num">Tahmini Tutar</th><th>Son Kullanım</th></tr></thead><tbody>${rows.map(g=>`<tr${g.dim?' class="tu-dim"':''}><td>${esc(g.label)}</td><td class="num">${num(g.anlik)}</td><td class="num">${num(g.zamanli)}</td><td class="num">${num(g.other)}</td><td class="num"><b>${nf.format(g.requests)}</b></td><td class="num">${d.total?'%'+nf.format(Math.round(g.requests/d.total*100)):'—'}</td><td class="num">${cost==null||!d.total?'—':tuUsd(cost*g.requests/d.total)}</td><td>${g.lastAt?esc(fmtTs(g.lastAt)):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note" style="padding:14px;text-align:center">Bu ay kayıtlı istek yok.</p>'}</div>`;
+  };
+  out.innerHTML=`<div class="comp-sum">${tiles}</div>
+    ${table('Proje Dökümü','Proje',d.bySite,g=>tuProject(g.key))}
+    ${table('Kişi Dökümü','Kullanıcı',d.byUser,g=>g.name||g.key||'—')}
+    ${d.untracked>0?'<p class="note">"Dökümü Olmayan": döküm eklenmeden önce yapılan istekler; hangi projeye ait olduğu bilinmiyor.</p>':''}`;
+}
+document.addEventListener('change',e=>{if(e.target.id==='tuMonth'){tu.month=e.target.value;tuLoad();}});
+document.addEventListener('click',async e=>{
+  const t=e.target.closest&&e.target;if(!t||!zaCan())return;
+  if(t.closest('[data-comptile="use"]')){tuLoad();return;}
+  if(!t.closest('#tuSave'))return;
+  const b=$('tuSave');b.disabled=true;
+  try{
+    await zaApi('billing',{body:{quota:$('tuQuota').value.trim().replace(/[.\s]/g,''),price:$('tuPrice').value.trim()}});
+    b.blur();await tuLoad();toast('Tutar ayarı kaydedildi.');
+  }catch(x){toast(x.message);}
+  finally{b.disabled=false;}
+});
 
 /* ---------- Lead Havuzu (soğuk arama listesi) ---------- */
 const LD_ST=['Aranmadı','Ulaşılamadı','Tekrar Aranacak','İlgilendi','Toplantı Ayarlandı','İstemiyor','Yanlış Numara'];

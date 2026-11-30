@@ -67,6 +67,7 @@ export default async function handler(req, res) {
         const key = String(b?.key || '').trim();
         if (!keyLooksValid(key)) return res.status(400).json({ error: 'Anahtar biçimi geçersiz (harf ve rakamlardan oluşan 16-80 karakter)' });
         const chk = await testKey(key).catch(() => 'error');
+        if (chk !== 'error') await addUsage(s, 1, { kind: 'anahtar', user: user.email }).catch(() => {});
         if (chk === 'invalid') return res.status(400).json({ error: 'TomTom bu anahtarı kabul etmedi' });
         if (chk !== 'ok') return res.status(502).json({ error: 'TomTom şu an doğrulanamadı; biraz sonra tekrar deneyin' });
         await s`INSERT INTO config (key, data) VALUES ('tomtom_key', ${JSON.stringify(sealKey(key))}::jsonb) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data`;
@@ -109,7 +110,7 @@ export default async function handler(req, res) {
       } catch (e) {
         return res.status(e.status === 503 ? 503 : 502).json({ error: e.status === 403 || e.status === 401 ? 'TomTom anahtarı geçersiz veya yetkisiz' : e.status === 429 ? 'TomTom kotası doldu' : 'TomTom verisi alınamadı' });
       }
-      await addUsage(s, data.requests);
+      await addUsage(s, data.requests, { kind: 'anlik', user: user.email, siteId: String(req.query?.site || '') });
       data.usage = { used: used + data.requests, limit };
       try { data.analysisId = await saveAnalysis(s, user, data, { label: String(req.query?.label || ''), siteId: String(req.query?.site || '') }); } catch { /* geçmiş kaydedilemese de sonuç gösterilir */ }
       evCache.set(ck, { at: Date.now(), data });
