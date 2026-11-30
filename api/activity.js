@@ -22,7 +22,8 @@ export default async function handler(req, res) {
         const r = await trashRestore(s, String(b.id));
         const siteId = r.tables.sites?.[0]?.id || r.tables.site_files?.[0]?.site_id || r.tables.site_notes?.[0]?.site_id || '';
         const shipId = r.tables.shipments?.[0]?.id || r.tables.shipment_files?.[0]?.ship_id || '';
-        await logActivity({ actor: user.email, action: 'geri-al', entity: shipId ? 'sevkiyat' : 'lokasyon', entityId: shipId || siteId, entityName: r.title, summary: 'Çöp Kutusu\'ndan geri alındı' });
+        const conId = r.tables.contracts?.[0]?.id || r.tables.contract_files?.[0]?.contract_id || '';
+        await logActivity({ actor: user.email, action: 'geri-al', entity: conId ? 'sozlesme' : shipId ? 'sevkiyat' : 'lokasyon', entityId: conId || shipId || siteId, entityName: r.title, summary: 'Çöp Kutusu\'ndan geri alındı' });
         return res.status(200).json({ ok: true, kind: r.kind });
       } catch (e) {
         return res.status(e.status || 500).json({ error: e.status ? e.message : 'Geri alınamadı' });
