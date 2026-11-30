@@ -313,15 +313,13 @@ aside .whoami{font-size:12px;font-weight:600}
 aside .sb-user .install,aside .sb-user .logout{font-size:12.5px;font-weight:700}
 aside .sb-user .lang-sw button{font-size:11.5px}
 /* Projeler'in alt sayfaları: menüden doğrudan açılır */
-.nav-item .nv-chev{margin-left:auto;display:grid;place-items:center;flex:none;width:24px;height:24px;margin-right:-6px;border-radius:6px;transition:transform .15s}
-.nav-item .nv-chev:hover{background:rgba(255,255,255,.14)}.nav-item[aria-expanded=true] .nv-chev{transform:rotate(180deg)}
 .nav-sub{display:grid;gap:1px;margin:2px 8px 4px 25px;padding-left:10px;border-left:1px solid rgba(255,255,255,.16)}
 .nav-sub[hidden]{display:none}
 .nav-sub button{display:block;width:100%;padding:6px 10px;border:0;border-radius:var(--radius);background:transparent;color:var(--side-muted);font-size:12px;font-weight:500;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;min-height:0}
 .nav-sub button:hover{background:rgba(255,255,255,.08);color:#fff}
 .nav-sub button.on{background:rgba(255,255,255,.14);color:#fff;font-weight:700}
 .nav-sub button:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
-.sb-collapsed .nav-sub,.sb-collapsed .nav-item .nv-chev{display:none}
+.sb-collapsed .nav-sub{display:none}
 /* Menü hiçbir yükseklikte üst üste binmez: menü maddeleri kendi içinde kayar, uyarı ve alt bölüm yerinde kalır */
 @media (min-width:901px){body .shell>aside{display:flex;flex-direction:column;overflow:hidden}body .shell>aside>.brand{flex:none}body .shell>aside>.nav{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}body .shell>aside>.zoom-note,body .shell>aside>.sb-user{flex:none}}
 /* Kısa ekran: aralıklar sıkılaşır, hepsi kaydırmadan sığar */
@@ -2688,20 +2686,14 @@ function paintNavSubs(){
     sm.classList.toggle('warn',/Gecikmiş/.test(text));
   });
 }
-// Menüde Projeler'in alt sayfaları. Projeler bölümündeyken kendiliğinden açık; ok ile her yerden açılıp kapatılabilir.
-let navProj=null; // kullanıcının oka basarak seçtiği durum (null: bölüme göre)
+// Menüde Projeler'in alt sayfaları: hep açık durur ("Yeni Proje Ekle" menüde yoktur; Projeler sayfasındaki kutudan açılır).
 function paintNavProj(){
   const b=document.querySelector('aside .nav-item[data-nav="hub:proj"]');if(!b)return;
   let box=$('navSubProj');
-  if(!box){
-    box=document.createElement('div');box.className='nav-sub';box.id='navSubProj';b.after(box);
-    const c=document.createElement('span');c.className='nv-chev';c.title='Alt sayfaları aç / kapat';c.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';b.appendChild(c);
-  }
-  const inProj=view==='site'||view==='ship'||(view==='hub'&&hubKey==='proj')||hubOf(view)==='proj';
-  const open=navProj===null?inProj:navProj;
-  box.hidden=!open;b.setAttribute('aria-expanded',String(open));
+  if(!box){box=document.createElement('div');box.className='nav-sub';box.id='navSubProj';b.after(box);}
   const cur_=view==='site'?'list':view==='ship'?'ships':Object.keys(HUB_VIEW).find(k=>HUB_VIEW[k]===view)||'';
-  const html=hubItems('proj').map(([k,t])=>`<button type="button" data-navsub="${k}" class="${k===cur_?'on':''}"${k===cur_?' aria-current="page"':''}>${esc(t)}</button>`).join('');
+  const html=hubItems('proj').filter(x=>x[0]!=='add').map(([k,t])=>`<button type="button" data-navsub="${k}" class="${k===cur_?'on':''}"${k===cur_?' aria-current="page"':''}>${esc(t)}</button>`).join('');
+  box.hidden=!html;
   if(box.dataset.sig!==html){box.dataset.sig=html;box.innerHTML=html;}
 }
 function paintNav(){
@@ -2722,10 +2714,9 @@ document.querySelector('aside').addEventListener('click',e=>{
   if(head){const g=head.parentElement,c=g.classList.toggle('collapsed');head.setAttribute('aria-expanded',String(!c));
     try{const st=JSON.parse(localStorage.getItem('saha-nav')||'{}');st[g.dataset.group]=c;localStorage.setItem('saha-nav',JSON.stringify(st));}catch(x){}return;}
   const sb=e.target.closest('[data-navsub]');
-  if(sb){dyBack=false;navProj=null;hubGo(sb.dataset.navsub);return;}
-  if(e.target.closest('.nv-chev')){const open=$('navSubProj').hidden;navProj=open;paintNavProj();return;}   // ok: yalnızca aç/kapa, sayfa değişmez
+  if(sb){dyBack=false;hubGo(sb.dataset.navsub);return;}
   const b=e.target.closest('.nav-item[data-nav]');if(!b)return;
-  const k=b.dataset.nav;dyBack=false;navProj=null;
+  const k=b.dataset.nav;dyBack=false;
   if(k.startsWith('hub:')){openHub(k.slice(4));return;}
   if(SITE_SUBS.includes(k)&&view==='site'){sub=k;render();window.scrollTo(0,0);return;}
   guard(()=>{
@@ -2758,7 +2749,7 @@ function setSidebar(c){
 const mobileNav=()=>window.innerWidth<=700;
 function setMNav(o){document.body.classList.toggle('m-nav-open',o);$('sbToggle').setAttribute('aria-expanded',String(o));}
 $('sbToggle').onclick=()=>{if(mobileNav()){setMNav(!document.body.classList.contains('m-nav-open'));return;}setSidebar(!sbPref);};
-document.querySelector('aside').addEventListener('click',e=>{if(mobileNav()&&!e.target.closest('.nv-chev')&&e.target.closest('.nav-item,[data-navsub]'))setMNav(false);});
+document.querySelector('aside').addEventListener('click',e=>{if(mobileNav()&&e.target.closest('.nav-item,[data-navsub]'))setMNav(false);});
 window.addEventListener('resize',()=>{if(!mobileNav()&&document.body.classList.contains('m-nav-open'))setMNav(false);});
 if(mobileNav())$('sbToggle').setAttribute('aria-expanded','false');
 /* Telefonda tablo satırları kart olur: her hücreye sütun başlığı etiket olarak yazılır */
