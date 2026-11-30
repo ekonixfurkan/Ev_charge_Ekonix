@@ -122,19 +122,26 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'GET') {
-      try { await seedOnce(s); } catch { /* başlangıç listesi eklenemezse okuma bozulmasın */ }
-      try { await backfillCodes(s); } catch { /* kod verilemezse okuma bozulmasın */ }
-      try { await reorderOnce(s); } catch { /* sıra değişmezse okuma bozulmasın */ }
-      try { await swapCodesOnce(s); } catch { /* kodlar değişmezse okuma bozulmasın */ }
-      try { await undoSubcodesOnce(s); } catch { /* geri alma olmazsa okuma bozulmasın */ }
-      const rows = await s`SELECT data FROM sites ORDER BY updated_at`;
+      // ?v=<sürüm>: uygulama 4 saniyede bir sorar. Veri değişmediyse liste gönderilmez (Neon veri trafiği koruması).
+      const seen = typeof req.query?.v === 'string' ? req.query.v : '';
+      if (!seen) {   // tek seferlik düzeltmeler yalnızca tam yüklemede denenir
+        try { await seedOnce(s); } catch { /* başlangıç listesi eklenemezse okuma bozulmasın */ }
+        try { await backfillCodes(s); } catch { /* kod verilemezse okuma bozulmasın */ }
+        try { await reorderOnce(s); } catch { /* sıra değişmezse okuma bozulmasın */ }
+        try { await swapCodesOnce(s); } catch { /* kodlar değişmezse okuma bozulmasın */ }
+        try { await undoSubcodesOnce(s); } catch { /* geri alma olmazsa okuma bozulmasın */ }
+      }
       const cfg = await s`SELECT data FROM config WHERE key = 'team'`;
-      const team = cfg[0]?.data?.names;
+      const names = cfg[0]?.data?.names;
+      const team = Array.isArray(names) ? names : [];
+      // Parmak izi veritabanında hesaplanır (yalnızca 32 karakter taşınır); hangi yoldan değişirse değişsin yakalanır.
+      // Liste okunmadan önce alınır: arada bir kayıt olursa sonraki sorguda liste yeniden gönderilir.
+      const sig = await s`SELECT md5(coalesce(string_agg(md5(data::text), ',' ORDER BY updated_at, id), '') || ${JSON.stringify(team)}) AS v FROM sites`;
+      const v = sig[0].v;
       res.setHeader('cache-control', 'no-store');
-      return res.status(200).json({
-        sites: rows.map((r) => r.data),
-        team: Array.isArray(team) ? team : [],
-      });
+      if (seen === v) return res.status(200).json({ same: true, v });
+      const rows = await s`SELECT data FROM sites ORDER BY updated_at`;
+      return res.status(200).json({ sites: rows.map((r) => r.data), team, v });
     }
 
     if (req.method === 'PUT') {

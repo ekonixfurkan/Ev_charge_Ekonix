@@ -1864,18 +1864,27 @@ async function load(){
 }
 function editingNow(){const a=document.activeElement;return a&&$('view').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName);}
 function startPoll(){clearInterval(pollTimer);pollTimer=setInterval(poll,4000);clearInterval(bellT);bellT=setInterval(pollBell,30000);pollBell();loadPeople();}
+let pollV='',pollFullAt=0;
 async function poll(){
+  // Bekleyen kayıt varken sürüm unutulur: kayıt bitince liste bir kez baştan alınır.
+  if(pending.size||flushing)pollV='';
   if(mode!=='cloud'||pending.size||flushing||document.hidden)return;
-  let data;try{data=await api('/sites');}catch(e){return;}
+  // Sunucuya bilinen sürüm gönderilir; veri aynıysa liste inmez. 5 dakikada bir yine de tam liste alınır.
+  if(Date.now()-pollFullAt>5*60e3)pollV='';
+  let data;try{data=await api('/sites?v='+encodeURIComponent(pollV||'0'));}catch(e){return;}
+  if(data.same){status('Sunucuda Kayıtlı · '+clock());return;}
+  if(pending.size||flushing)return;   // yanıt beklerken değişiklik yapıldıysa eski liste uygulanmaz
+  pollFullAt=Date.now();let skipped=false;
   let activeChanged=false;const ids=new Set();
   if(Array.isArray(data.team)&&JSON.stringify(data.team)!==JSON.stringify(team)){team=[...data.team];if(view==='site'&&!editingNow())renderSite();}
-  for(const raw of data.sites||[]){ids.add(raw.id);if(pending.has(raw.id)||(siteEdit&&raw.id===activeId))continue;
+  for(const raw of data.sites||[]){ids.add(raw.id);if(pending.has(raw.id)||(siteEdit&&raw.id===activeId)){skipped=true;continue;}
     const body=migrateSite(JSON.parse(JSON.stringify(raw))),k=db.sites.findIndex(x=>x.id===raw.id);
     if(k<0)db.sites.push(body);
     else if(JSON.stringify(db.sites[k])!==JSON.stringify(body)){db.sites[k]=body;if(raw.id===activeId)activeChanged=true;}}
   db.sites=db.sites.filter(x=>ids.has(x.id)||pending.has(x.id));
   if(activeId&&!db.sites.some(x=>x.id===activeId)){exitEdit();activeId=null;if(view==='site')view='portfolio';activeChanged=true;}
   db.sites.sort(byCreated);
+  pollV=skipped?'':data.v||'';   // atlanan proje varsa liste bir sonraki sorguda yeniden istenir
   if(!pending.size)status('Sunucuda Kayıtlı · '+clock());
   if(view==='site'){if(activeChanged&&!editingNow())renderSite();else renderPipe();}else if(view!=='users'&&view!=='activity'&&view!=='contacts'&&view!=='notifs'&&view!=='planner'&&view!=='meetings'&&view!=='rakip'&&view!=='leads'&&view!=='daily'&&view!=='roi'&&view!=='hub'&&view!=='ships'&&view!=='ship')render();
 }
