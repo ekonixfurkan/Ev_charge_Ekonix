@@ -3305,15 +3305,21 @@ function szOpenForm(x){
   for(const [id,k] of [['szCompany','company'],['szPerson','person'],['szSubject','subject'],['szSigned','signedOn'],['szEnds','endsOn'],['szSecrecy','secrecyEndsOn'],['szSigner','signer'],['szNote','note']])$(id).value=x[k]||'';
   $('szNoEnd').checked=!!x.openEnded;$('szEnds').disabled=!!x.openEnded;
   $('szOwner').innerHTML='<option value="">Seçiniz</option>'+[...new Set([x.owner,...szOwners()].filter(Boolean))].map(v=>`<option value="${esc(v)}" ${v===x.owner?'selected':''}>${esc(v)}</option>`).join('');
-  const names=[...sz.rows.map(v=>v.company),...(ct.loaded?ct.rows.map(v=>v.company):[]),...(pr.loaded?pr.rows.map(v=>v.company):[])];
-  $('szCompanies').innerHTML=[...new Set(names.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr')).map(v=>`<option value="${esc(v)}">`).join('');
+  szFillCompanies();
   const sel=new Set(x.sites||[]);
   $('szSites').innerHTML=[...db.sites].sort((a,b)=>String(a.code).localeCompare(String(b.code))).map(s=>`<option value="${esc(s.id)}" ${sel.has(s.id)?'selected':''}>${esc([s.code,s.name].filter(Boolean).join(' · '))}</option>`).join('');
   // Yeni kayıtta başlangıç aşaması da seçilir (eski sözleşmeler doğrudan "İmzalandı" girilebilir).
   $('szStartBox').hidden=!!sz.edit;
   if(!sz.edit){$('szStart').innerHTML=Object.entries(SZ_ST).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('szStartDate').value=todayStr();$('szStartFile').value='';$('szStartBall').innerHTML=szBallOpts('avukat');}
   $('szErr').hidden=true;$('szSave').disabled=false;$('szFormDlg').showModal();$('szCompany').focus();
-  if(!isRestricted()){if(!ct.loaded)loadContacts().catch(()=>{});if(!pr.loaded)loadProspects();}
+  // Rehber ve aday listesi henüz gelmediyse, gelince öneriler yenilenir.
+  if(!isRestricted()){if(!ct.loaded)loadContacts().then(szFillCompanies).catch(()=>{});if(!pr.loaded)Promise.resolve(loadProspects()).then(szFillCompanies);}
+}
+// Karşı Taraf kutusunun önerileri: kayıtlı sözleşmeler, Müşteri Bilgileri ve Aday Müşteriler'deki firma adları (aynı adın harf farkı tek öneri).
+function szFillCompanies(){
+  const e=$('szCompanies');if(!e)return;
+  const m=new Map();[...sz.rows,...(ct.loaded?ct.rows:[]),...(pr.loaded?pr.rows:[])].forEach(v=>{const n=String(v.company||'').replace(/\s+/g,' ').trim();if(n&&!m.has(fKey(n)))m.set(fKey(n),n);});
+  e.innerHTML=[...m.values()].sort((a,b)=>a.localeCompare(b,'tr')).map(v=>`<option value="${esc(v)}">`).join('');
 }
 const szBallOpts=v=>'<option value="">—</option>'+Object.entries(SZ_BALL).map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('');
 async function szSaveForm(){
