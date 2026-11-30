@@ -395,8 +395,9 @@ aside .sb-user .install{margin-bottom:5px}aside .sb-user .install,aside .sb-user
 .fl-tbl.sz-tbl{table-layout:fixed;width:100%;min-width:1250px}.fl-tbl.sz-tbl th,.fl-tbl.sz-tbl td{text-align:left;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;padding-left:8px;padding-right:8px}.fl-tbl.sz-tbl th{white-space:nowrap;overflow-wrap:normal}
 .fl-tbl.sz-tbl tbody tr{cursor:pointer}.fl-tbl.sz-tbl td .badge{white-space:normal;text-align:left}
 /* Sütunlar sabit genişlikte sola dayalı; kalan boşluk Not sütunundur. Başlık ve hücre aynı soldan hizalıdır. */
-.fl-tbl.sz-tbl th:nth-child(1){width:124px}.fl-tbl.sz-tbl th:nth-child(2){width:176px}.fl-tbl.sz-tbl th:nth-child(3){width:86px}.fl-tbl.sz-tbl th:nth-child(4){width:182px}.fl-tbl.sz-tbl th:nth-child(5){width:150px}.fl-tbl.sz-tbl th:nth-child(6){width:112px}.fl-tbl.sz-tbl th:nth-child(7){width:112px}.fl-tbl.sz-tbl th:nth-child(8){width:98px}.fl-tbl.sz-tbl th:nth-child(9){width:94px}
-table.fl-tbl.sz-tbl thead th{white-space:nowrap;overflow-wrap:normal}.fl-tbl.sz-tbl td:nth-child(3) .badge,.fl-tbl.sz-tbl td:nth-child(1) b{white-space:nowrap;overflow-wrap:normal}
+.fl-tbl.sz-tbl th:nth-child(1){width:120px}.fl-tbl.sz-tbl th:nth-child(2){width:164px}.fl-tbl.sz-tbl th:nth-child(3){width:152px}.fl-tbl.sz-tbl th:nth-child(4){width:176px}.fl-tbl.sz-tbl th:nth-child(5){width:142px}.fl-tbl.sz-tbl th:nth-child(6){width:108px}.fl-tbl.sz-tbl th:nth-child(7){width:108px}.fl-tbl.sz-tbl th:nth-child(8){width:92px}.fl-tbl.sz-tbl th:nth-child(9){width:94px}
+@media (min-width:1900px){.fl-tbl.sz-tbl th:nth-child(1){width:130px}.fl-tbl.sz-tbl th:nth-child(2){width:224px}.fl-tbl.sz-tbl th:nth-child(3){width:196px}.fl-tbl.sz-tbl th:nth-child(4){width:210px}.fl-tbl.sz-tbl th:nth-child(5){width:176px}.fl-tbl.sz-tbl th:nth-child(6){width:116px}.fl-tbl.sz-tbl th:nth-child(7){width:116px}.fl-tbl.sz-tbl th:nth-child(8){width:130px}.fl-tbl.sz-tbl th:nth-child(9){width:100px}}
+table.fl-tbl.sz-tbl thead th{white-space:nowrap;overflow-wrap:normal}.fl-tbl.sz-tbl td:nth-child(1) b{white-space:nowrap;overflow-wrap:normal}.fl-tbl.sz-tbl td .badge.sz-type{max-width:100%;overflow-wrap:break-word;line-height:1.35}
 .fl-tbl.sz-tbl .sz-note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;line-height:1.4;color:var(--muted)}
 .sz-name{display:flex;align-items:center;gap:10px;align-self:center;min-width:0}.sz-name b{font-size:14px;font-weight:700;overflow-wrap:anywhere}
 .box.sz-steps{padding:10px 12px;margin-bottom:12px}
@@ -3231,6 +3232,12 @@ document.addEventListener('click',async e=>{
 });
 /* ---------- Sözleşme Takibi: NDA, MoU ve diğerleri; aşama geçmişi, "top kimde", belgeler, bitiş takibi ---------- */
 const SZ_ST={taslak:['Taslak Hazırlanıyor','var(--s-aday)'],gonderildi:['Karşı Tarafa Gönderildi','var(--s-inceleme)'],inceleme:['Geri Dönüş İncelemede','var(--s-sunuldu)'],onay:['Metin Onaylandı','var(--stg-08)'],imza:['İmza Aşamasında','var(--stg-09)'],imzalandi:['İmzalandı','var(--s-onay)'],vazgecildi:['Vazgeçildi','var(--s-aday)'],fesih:['Feshedildi','var(--s-red)']};
+// Her sözleşme türü ayrı renkte: tür listesindeki sırasına göre (mevcut renk jetonlarından). Listede olmayan eski tür adı, adından renk alır.
+const SZ_TYPE_COLORS=['--navy','--stg-05','--stg-09','--stg-07','--stg-08','--stg-04','--stg-02','--stg-01'];
+function szTypeBadge(t){
+  let i=(sz.types||[]).indexOf(t);if(i<0)i=[...String(t||'')].reduce((a,c)=>a+c.codePointAt(0),0);
+  return `<span class="badge sz-type" style="--c:var(${SZ_TYPE_COLORS[i%SZ_TYPE_COLORS.length]})">${esc(t)}</span>`;
+}
 const SZ_FLOW=['taslak','gonderildi','inceleme','onay','imza','imzalandi'];
 const SZ_BALL={biz:'Biz',avukat:'Avukat',karsi:'Karşı Taraf'};
 const SZ_AT={biz:'Bizde',avukat:'Avukatta',karsi:'Karşı Tarafta'};
@@ -3297,7 +3304,7 @@ function paintContracts(){
   if(sz.err){b.innerHTML=`<p class="alert">${esc(sz.err)}</p>`;return;}
   if(!list.length){b.innerHTML=`<p class="note" style="padding:18px 0">${sz.rows.length?'Bu filtrelere uyan sözleşme yok.':(isRO()?'Henüz sözleşme kaydı yok.':'Henüz sözleşme kaydı yok. "+ Yeni Sözleşme" ile ekleyin.')}</p>`;return;}
   b.innerHTML=`<div class="scroll"><table class="yearly fl-tbl sz-tbl m-cards"><thead><tr><th>Sözleşme No</th><th>Karşı Taraf</th><th>Tür</th><th>Aşama</th><th>Top Kimde</th><th>İmza Tarihi</th><th>Bitiş Tarihi</th><th>Sorumlu</th><th>Belge</th><th>Not</th></tr></thead><tbody>${list.map(x=>`<tr data-szopen="${esc(x.id)}" tabindex="0">
-    <td><b>${esc(x.code)}</b></td><td><b translate="no">${esc(x.company)}</b>${x.subject?`<small class="sz-sub" translate="no">${esc(x.subject)}</small>`:''}</td><td><span class="badge stg">${esc(x.type)}</span></td>
+    <td><b>${esc(x.code)}</b></td><td><b translate="no">${esc(x.company)}</b>${x.subject?`<small class="sz-sub" translate="no">${esc(x.subject)}</small>`:''}</td><td>${szTypeBadge(x.type)}</td>
     <td>${szBadge(x)}${x.round>1&&szOpen(x)?`<small class="sz-sub">${x.round}. kez gönderildi</small>`:''}</td><td>${esc(szWait(x))||'—'}</td><td>${x.signedOn?esc(fmtDate(x.signedOn)):'—'}</td><td>${szEndText(x)}</td><td translate="no">${esc(x.owner||'—')}</td><td>${x.files||'—'}</td><td>${x.note?`<span class="sz-note" translate="no" title="${esc(x.note)}">${esc(x.note)}</span>`:'—'}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function szGo(id){guard(()=>{sz.id=id;sz.one=null;sz.up=[];view='contract';render();window.scrollTo(0,0);});}
@@ -3332,7 +3339,7 @@ function paintContract(){
   const frows=d.files.map(f=>{const u='/api/files?download='+esc(f.id)+'&con=1',v=/^(pdf|jpg|jpeg|png)$/.test(flExt(f.name));return `<tr><td><span class="fl-ico">${flBadge(f.name)}</span><b translate="no">${esc(f.label||f.name)}</b><small class="sz-sub" translate="no">${esc(f.name)} · ${esc(flSize(f.size))}</small></td><td>${stageCell(f)}</td><td><span translate="no">${esc(f.uploadedBy)}</span><small class="sz-sub">${esc(fmtTs(f.uploadedAt))}</small></td>
     <td class="pr-act">${v?`<a class="ic ic-view" href="${u}&inline=1" target="_blank" rel="noopener" title="Önizle" aria-label="Önizle">${SH_I.view}</a>`:''}<a class="ic ic-dl" href="${u}" title="İndir" aria-label="İndir">${SH_I.dl}</a>${sz.owner?`<button type="button" class="ic ic-del" data-szfdel="${esc(f.id)}" title="Sil" aria-label="Sil">${SH_I.del}</button>`:''}</td></tr>`;}).join('');
   const vc=(l,v)=>`<div class="vcell"><span>${l}</span><strong style="font-size:14px">${v}</strong></div>`;
-  w.innerHTML=`<div class="site-bar"><div class="sz-name"><span class="badge stg">${esc(x.type)}</span>${x.subject?`<b translate="no">${esc(x.subject)}</b>`:''}</div>
+  w.innerHTML=`<div class="site-bar"><div class="sz-name">${szTypeBadge(x.type)}${x.subject?`<b translate="no">${esc(x.subject)}</b>`:''}</div>
     <div class="site-head"><div class="verdict">${vc('Aşama',szBadge(x))}${szOpen(x)?vc('Top Kimde',esc(szWait(x))+(x.round>1?`<small class="sz-sub">${x.round}. kez gönderildi</small>`:'')):''}${vc('İmza Tarihi',x.signedOn?esc(fmtDate(x.signedOn)):'—')}${vc('Bitiş Tarihi',szEndText(x))}</div>
     <div class="edit-actions no-print">${ro?'':`<button type="button" class="save" id="szStageBtn">Aşama Güncelle</button><button type="button" class="primary" id="szEditBtn">${ICON_EDIT}Düzenle</button>`}${sz.owner?'<button type="button" class="danger" id="szDelBtn">Sil</button>':''}</div></div></div>
     <section class="box sz-steps${closed?' closed':''}"><ol>${steps}</ol>${closed?`<p class="alert warn">${x.stage==='fesih'?'Bu sözleşme feshedildi.':'Bu sözleşmeden vazgeçildi.'}</p>`:''}</section>
