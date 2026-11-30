@@ -1428,13 +1428,13 @@ html.ro #saveStatus::after{content:' · Salt okunur';font-weight:600}
   <div class="row"><button type="button" id="prCancel">Vazgeç</button><button type="button" class="primary" id="prSave">Kaydet</button></div></dialog>
 <dialog id="szFormDlg" class="pr-dlg"><h3 style="margin:0 0 2px" id="szdTitle">Yeni Sözleşme</h3><p class="note" style="margin:0 0 8px">Yalnızca sözleşme türü ve karşı taraf zorunlu.</p>
   <div class="pr-grid">
-  <label>Sözleşme Türü<select id="szType"></select></label><div class="sz-two sz-party"><label>Karşı Taraf<input id="szCompany" maxlength="160" list="szCompanies" autocomplete="off"></label><button type="button" id="szPickCt">Kişilerden Seç</button></div><label>İlgili Kişi<input id="szPerson" maxlength="120" autocomplete="off"></label>
+  <label>Sözleşme Türü<select id="szType"></select></label><div class="sz-two sz-party"><label>Karşı Taraf<input id="szCompany" maxlength="160" autocomplete="off"></label><button type="button" id="szPickCt">Kişilerden Seç</button></div><label>İlgili Kişi<input id="szPerson" maxlength="120" autocomplete="off"></label>
   <label class="sz-two">Konu<input id="szSubject" maxlength="200" autocomplete="off"></label><label>Bizden Sorumlu<select id="szOwner"></select></label><label>Bizden İmzalayan<input id="szSigner" maxlength="120" autocomplete="off"></label>
   <label>İmza Tarihi<input id="szSigned" type="date"></label><label>Bitiş Tarihi<input id="szEnds" type="date"></label><label class="sz-chk"><span>Süresiz</span><input type="checkbox" id="szNoEnd"></label><label>Gizlilik Yükümlülüğü Bitişi<input id="szSecrecy" type="date"></label>
   <label class="sz-full">Not<textarea id="szNote" rows="3" maxlength="3000"></textarea></label>
   </div>
   <div class="pr-grid sz-start" id="szStartBox"><label>Şu Anki Aşama<select id="szStart"></select></label><label>Top Kimde<select id="szStartBall"></select></label><label>Aşama Tarihi<input id="szStartDate" type="date"></label><label>Bu Aşamanın Belgesi (isteğe bağlı)<input id="szStartFile" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png"></label></div>
-  <datalist id="szCompanies"></datalist><p class="alert" id="szErr" role="alert" hidden></p>
+  <p class="alert" id="szErr" role="alert" hidden></p>
   <div class="row"><button type="button" id="szCancel">Vazgeç</button><button type="button" class="primary" id="szSave">Kaydet</button></div></dialog>
 <dialog id="szStageDlg"><h3 style="margin:0 0 10px">Aşama Güncelle</h3>
   <label>Yeni Aşama<select id="szsStage"></select></label><label>Top Kimde<select id="szsBall"></select></label><label>Tarih<input id="szsDate" type="date"></label>
@@ -3305,19 +3305,11 @@ function szOpenForm(x){
   for(const [id,k] of [['szCompany','company'],['szPerson','person'],['szSubject','subject'],['szSigned','signedOn'],['szEnds','endsOn'],['szSecrecy','secrecyEndsOn'],['szSigner','signer'],['szNote','note']])$(id).value=x[k]||'';
   $('szNoEnd').checked=!!x.openEnded;$('szEnds').disabled=!!x.openEnded;
   $('szOwner').innerHTML='<option value="">Seçiniz</option>'+[...new Set([x.owner,...szOwners()].filter(Boolean))].map(v=>`<option value="${esc(v)}" ${v===x.owner?'selected':''}>${esc(v)}</option>`).join('');
-  szFillCompanies();$('szPickCt').hidden=isRestricted();
+  $('szPickCt').hidden=isRestricted();
   // Yeni kayıtta başlangıç aşaması da seçilir (eski sözleşmeler doğrudan "İmzalandı" girilebilir).
   $('szStartBox').hidden=!!sz.edit;
   if(!sz.edit){$('szStart').innerHTML=Object.entries(SZ_ST).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('szStartDate').value=todayStr();$('szStartFile').value='';$('szStartBall').innerHTML=szBallOpts('avukat');}
   $('szErr').hidden=true;$('szSave').disabled=false;$('szFormDlg').showModal();$('szCompany').focus();
-  // Rehber ve aday listesi henüz gelmediyse, gelince öneriler yenilenir.
-  if(!isRestricted()){if(!ct.loaded)loadContacts().then(szFillCompanies).catch(()=>{});if(!pr.loaded)Promise.resolve(loadProspects()).then(szFillCompanies);}
-}
-// Karşı Taraf kutusunun önerileri: kayıtlı sözleşmeler, Müşteri Bilgileri ve Aday Müşteriler'deki firma adları (aynı adın harf farkı tek öneri).
-function szFillCompanies(){
-  const e=$('szCompanies');if(!e)return;
-  const m=new Map();[...sz.rows,...(ct.loaded?ct.rows:[]),...(pr.loaded?pr.rows:[])].forEach(v=>{const n=String(v.company||'').replace(/\s+/g,' ').trim();if(n&&!m.has(fKey(n)))m.set(fKey(n),n);});
-  e.innerHTML=[...m.values()].sort((a,b)=>a.localeCompare(b,'tr')).map(v=>`<option value="${esc(v)}">`).join('');
 }
 const szBallOpts=v=>'<option value="">—</option>'+Object.entries(SZ_BALL).map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('');
 async function szSaveForm(){
