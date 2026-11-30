@@ -427,6 +427,7 @@
     'Ürün eklemek için sağ üstteki "Düzenle"ye basın.': 'To add products, press "Edit" at the top right.',
     'Henüz hiçbir ürün bir projeye atanmadı.': 'No product has been allocated to a project yet.',
     'Önizle': 'Preview',
+    'Karşı tarafı "Kişilerden Seç" ya da "Yeni Kişi" ile belirleyin.': 'Set the counterparty with "Pick from Contacts" or "New Contact".',
     'Satıra tıklayın; firma ve ilgili kişi sözleşmeye işlenir.': 'Click a row; the company and contact person are filled into the contract.',
     'Sözleşme Takibi': 'Contract Tracking',
     'NDA, MoU ve diğer sözleşmeler: aşaması, kimde beklediği ve bitiş tarihi.': 'NDAs, MoUs and other contracts: stage, who has the ball and end date.',

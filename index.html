@@ -1428,7 +1428,7 @@ html.ro #saveStatus::after{content:' · Salt okunur';font-weight:600}
   <div class="row"><button type="button" id="prCancel">Vazgeç</button><button type="button" class="primary" id="prSave">Kaydet</button></div></dialog>
 <dialog id="szFormDlg" class="pr-dlg"><h3 style="margin:0 0 2px" id="szdTitle">Yeni Sözleşme</h3><p class="note" style="margin:0 0 8px">Yalnızca sözleşme türü ve karşı taraf zorunlu.</p>
   <div class="pr-grid">
-  <label>Sözleşme Türü<select id="szType"></select></label><div class="sz-two sz-party"><label>Karşı Taraf<input id="szCompany" maxlength="160" autocomplete="off"></label><button type="button" id="szPickCt">Kişilerden Seç</button></div><label>İlgili Kişi<input id="szPerson" maxlength="120" autocomplete="off"></label>
+  <label>Sözleşme Türü<select id="szType"></select></label><div class="sz-two sz-party"><label>Karşı Taraf<input id="szCompany" maxlength="160" autocomplete="off" data-locked readonly placeholder="Kişilerden seçin ya da yeni kişi ekleyin"></label><button type="button" id="szPickCt">Kişilerden Seç</button><button type="button" id="szNewCt">Yeni Kişi</button></div><label>İlgili Kişi<input id="szPerson" maxlength="120" autocomplete="off"></label>
   <label class="sz-two">Konu<input id="szSubject" maxlength="200" autocomplete="off"></label><label>Bizden Sorumlu<select id="szOwner"></select></label><label>Bizden İmzalayan<input id="szSigner" maxlength="120" autocomplete="off"></label>
   <label>İmza Tarihi<input id="szSigned" type="date"></label><label>Bitiş Tarihi<input id="szEnds" type="date"></label><label class="sz-chk"><span>Süresiz</span><input type="checkbox" id="szNoEnd"></label><label>Gizlilik Yükümlülüğü Bitişi<input id="szSecrecy" type="date"></label>
   <label class="sz-full">Not<textarea id="szNote" rows="3" maxlength="3000"></textarea></label>
@@ -3305,18 +3305,18 @@ function szOpenForm(x){
   for(const [id,k] of [['szCompany','company'],['szPerson','person'],['szSubject','subject'],['szSigned','signedOn'],['szEnds','endsOn'],['szSecrecy','secrecyEndsOn'],['szSigner','signer'],['szNote','note']])$(id).value=x[k]||'';
   $('szNoEnd').checked=!!x.openEnded;$('szEnds').disabled=!!x.openEnded;
   $('szOwner').innerHTML='<option value="">Seçiniz</option>'+[...new Set([x.owner,...szOwners()].filter(Boolean))].map(v=>`<option value="${esc(v)}" ${v===x.owner?'selected':''}>${esc(v)}</option>`).join('');
-  $('szPickCt').hidden=isRestricted();
+  $('szPickCt').hidden=$('szNewCt').hidden=isRestricted();
   // Yeni kayıtta başlangıç aşaması da seçilir (eski sözleşmeler doğrudan "İmzalandı" girilebilir).
   $('szStartBox').hidden=!!sz.edit;
   if(!sz.edit){$('szStart').innerHTML=Object.entries(SZ_ST).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('szStartDate').value=todayStr();$('szStartFile').value='';$('szStartBall').innerHTML=szBallOpts('avukat');}
-  $('szErr').hidden=true;$('szSave').disabled=false;$('szFormDlg').showModal();$('szCompany').focus();
+  $('szErr').hidden=true;$('szSave').disabled=false;$('szFormDlg').showModal();$('szType').focus();
 }
 const szBallOpts=v=>'<option value="">—</option>'+Object.entries(SZ_BALL).map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('');
 async function szSaveForm(){
   const v=i=>$(i).value.trim(),bad=m=>{$('szErr').textContent=m;$('szErr').hidden=false;$('szSave').disabled=false;};
   const body={type:v('szType'),company:v('szCompany'),person:v('szPerson'),subject:v('szSubject'),signedOn:v('szSigned'),endsOn:v('szEnds'),openEnded:$('szNoEnd').checked,secrecyEndsOn:v('szSecrecy'),owner:v('szOwner'),signer:v('szSigner'),note:v('szNote')};
   if(!body.type)return bad('Sözleşme türünü seçin.');
-  if(!body.company)return bad('Karşı taraf zorunlu.');
+  if(!body.company)return bad('Karşı tarafı "Kişilerden Seç" ya da "Yeni Kişi" ile belirleyin.');
   if(body.endsOn&&body.signedOn&&body.endsOn<body.signedOn&&!body.openEnded)return bad('Bitiş tarihi imza tarihinden önce olamaz.');
   $('szSave').disabled=true;
   try{
@@ -3390,7 +3390,10 @@ document.addEventListener('click',async e=>{
   const t=e.target;if(!t.closest)return;
   if(t.closest('#szCancel')){$('szFormDlg').close();return;}
   // Müşteri Bilgileri'nden seçim: firma ve ilgili kişi birlikte dolar (firma boşsa kişinin adı karşı taraf olur).
-  if(t.closest('#szPickCt')){openCtPicker(c=>{const name=ctName(c);$('szCompany').value=c.company||name;$('szPerson').value=c.company?name:'';$('szErr').hidden=true;},'Satıra tıklayın; firma ve ilgili kişi sözleşmeye işlenir.');return;}
+  // Karşı taraf yalnızca Müşteri Bilgileri'nden gelir (kutu kilitli): seçilir ya da oradan yeni kişi eklenir.
+  const szSetParty=c=>{const name=ctName(c);$('szCompany').value=c.company||name;$('szPerson').value=c.company?name:'';$('szErr').hidden=true;};
+  if(t.closest('#szPickCt')||(t.id==='szCompany'&&!isRestricted())){openCtPicker(szSetParty,'Satıra tıklayın; firma ve ilgili kişi sözleşmeye işlenir.');return;}
+  if(t.closest('#szNewCt')){openCtNew(szSetParty);return;}
   if(t.closest('#szSave')){szSaveForm();return;}
   if(t.closest('#szsCancel')){$('szStageDlg').close();return;}
   if(t.closest('#szsSave')){szSaveStage();return;}

@@ -1214,6 +1214,7 @@ window.I18N_ZH = {
    "Ürün eklemek için sağ üstteki \"Düzenle\"ye basın.": "如需添加产品，请点击右上角“编辑”。",
    "Henüz hiçbir ürün bir projeye atanmadı.": "尚无产品分配到项目。",
    "Önizle": "预览",
+   "Karşı tarafı \"Kişilerden Seç\" ya da \"Yeni Kişi\" ile belirleyin.": "请通过“从联系人选择”或“新建联系人”指定对方。",
    "Satıra tıklayın; firma ve ilgili kişi sözleşmeye işlenir.": "点击某行；公司和联系人将填入合同。",
    "Sözleşme Takibi": "合同跟踪",
    "NDA, MoU ve diğer sözleşmeler: aşaması, kimde beklediği ve bitiş tarihi.": "保密协议、谅解备忘录及其他合同：阶段、待办方与到期日。",
