@@ -392,9 +392,12 @@ aside .sb-user .install{margin-bottom:5px}aside .sb-user .install,aside .sb-user
 @media (max-width:1300px){.sh-tiles.sz-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}@media (max-width:640px){.sh-tiles.sz-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1100px){body .hdr-tools .locbar .lf.sz-lq{flex:1 1 150px;min-width:150px;max-width:260px}}
 .sz-sub{display:block;font-size:11px;color:var(--muted);font-weight:500}.sz-sub.warn{color:var(--risk);font-weight:700}.sz-sub.late{color:var(--no);font-weight:700}
-.fl-tbl.sz-tbl{table-layout:fixed;width:100%;min-width:1100px}.fl-tbl.sz-tbl th,.fl-tbl.sz-tbl td{text-align:left;vertical-align:middle;white-space:normal;overflow-wrap:anywhere}.fl-tbl.sz-tbl th{white-space:nowrap;overflow-wrap:normal;padding-left:8px;padding-right:8px}
-.fl-tbl.sz-tbl .num{text-align:right}.fl-tbl.sz-tbl tbody tr{cursor:pointer}.fl-tbl.sz-tbl td .badge{white-space:normal;text-align:left}
-.fl-tbl.sz-tbl th:nth-child(1){width:11.5%}.fl-tbl.sz-tbl th:nth-child(2){width:19%}.fl-tbl.sz-tbl th:nth-child(3){width:7%}.fl-tbl.sz-tbl th:nth-child(4){width:16%}.fl-tbl.sz-tbl th:nth-child(5){width:14%}.fl-tbl.sz-tbl th:nth-child(6){width:9.5%}.fl-tbl.sz-tbl th:nth-child(7){width:11%}.fl-tbl.sz-tbl th:nth-child(8){width:9%}.fl-tbl.sz-tbl th:nth-child(9){width:56px}
+.fl-tbl.sz-tbl{table-layout:fixed;width:100%;min-width:1250px}.fl-tbl.sz-tbl th,.fl-tbl.sz-tbl td{text-align:left;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;padding-left:8px;padding-right:8px}.fl-tbl.sz-tbl th{white-space:nowrap;overflow-wrap:normal}
+.fl-tbl.sz-tbl tbody tr{cursor:pointer}.fl-tbl.sz-tbl td .badge{white-space:normal;text-align:left}
+/* Sütunlar sabit genişlikte sola dayalı; kalan boşluk Not sütunundur. Başlık ve hücre aynı soldan hizalıdır. */
+.fl-tbl.sz-tbl th:nth-child(1){width:124px}.fl-tbl.sz-tbl th:nth-child(2){width:176px}.fl-tbl.sz-tbl th:nth-child(3){width:86px}.fl-tbl.sz-tbl th:nth-child(4){width:182px}.fl-tbl.sz-tbl th:nth-child(5){width:150px}.fl-tbl.sz-tbl th:nth-child(6){width:112px}.fl-tbl.sz-tbl th:nth-child(7){width:112px}.fl-tbl.sz-tbl th:nth-child(8){width:98px}.fl-tbl.sz-tbl th:nth-child(9){width:94px}
+table.fl-tbl.sz-tbl thead th{white-space:nowrap;overflow-wrap:normal}.fl-tbl.sz-tbl td:nth-child(3) .badge,.fl-tbl.sz-tbl td:nth-child(1) b{white-space:nowrap;overflow-wrap:normal}
+.fl-tbl.sz-tbl .sz-note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;line-height:1.4;color:var(--muted)}
 .sz-name{display:flex;align-items:center;gap:10px;align-self:center;min-width:0}.sz-name b{font-size:14px;font-weight:700;overflow-wrap:anywhere}
 .box.sz-steps{padding:10px 12px;margin-bottom:12px}
 .sz-steps ol{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0;padding:0}
@@ -3293,9 +3296,9 @@ function paintContracts(){
   if(!sz.loaded){b.innerHTML='<p class="note">Yükleniyor…</p>';return;}
   if(sz.err){b.innerHTML=`<p class="alert">${esc(sz.err)}</p>`;return;}
   if(!list.length){b.innerHTML=`<p class="note" style="padding:18px 0">${sz.rows.length?'Bu filtrelere uyan sözleşme yok.':(isRO()?'Henüz sözleşme kaydı yok.':'Henüz sözleşme kaydı yok. "+ Yeni Sözleşme" ile ekleyin.')}</p>`;return;}
-  b.innerHTML=`<div class="scroll"><table class="yearly fl-tbl sz-tbl m-cards"><thead><tr><th>Sözleşme No</th><th>Karşı Taraf</th><th>Tür</th><th>Aşama</th><th>Top Kimde</th><th>İmza Tarihi</th><th>Bitiş Tarihi</th><th>Sorumlu</th><th class="num">Belge</th></tr></thead><tbody>${list.map(x=>`<tr data-szopen="${esc(x.id)}" tabindex="0">
+  b.innerHTML=`<div class="scroll"><table class="yearly fl-tbl sz-tbl m-cards"><thead><tr><th>Sözleşme No</th><th>Karşı Taraf</th><th>Tür</th><th>Aşama</th><th>Top Kimde</th><th>İmza Tarihi</th><th>Bitiş Tarihi</th><th>Sorumlu</th><th>Belge</th><th>Not</th></tr></thead><tbody>${list.map(x=>`<tr data-szopen="${esc(x.id)}" tabindex="0">
     <td><b>${esc(x.code)}</b></td><td><b translate="no">${esc(x.company)}</b>${x.subject?`<small class="sz-sub" translate="no">${esc(x.subject)}</small>`:''}</td><td><span class="badge stg">${esc(x.type)}</span></td>
-    <td>${szBadge(x)}${x.round>1&&szOpen(x)?`<small class="sz-sub">${x.round}. kez gönderildi</small>`:''}</td><td>${esc(szWait(x))||'—'}</td><td>${x.signedOn?esc(fmtDate(x.signedOn)):'—'}</td><td>${szEndText(x)}</td><td translate="no">${esc(x.owner||'—')}</td><td class="num">${x.files||'—'}</td></tr>`).join('')}</tbody></table></div>`;
+    <td>${szBadge(x)}${x.round>1&&szOpen(x)?`<small class="sz-sub">${x.round}. kez gönderildi</small>`:''}</td><td>${esc(szWait(x))||'—'}</td><td>${x.signedOn?esc(fmtDate(x.signedOn)):'—'}</td><td>${szEndText(x)}</td><td translate="no">${esc(x.owner||'—')}</td><td>${x.files||'—'}</td><td>${x.note?`<span class="sz-note" translate="no" title="${esc(x.note)}">${esc(x.note)}</span>`:'—'}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function szGo(id){guard(()=>{sz.id=id;sz.one=null;sz.up=[];view='contract';render();window.scrollTo(0,0);});}
 async function loadContract(){
