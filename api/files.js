@@ -14,6 +14,7 @@ import { logActivity } from '../lib/activity.js';
 import { trashPut, rowsOf } from '../lib/trash.js';
 import { handleShipQuery, registerShipFile, shipFileRow, shipExists } from '../lib/shipments.js';
 import { handleContractQuery, registerContractFile, contractFileRow, contractExists } from '../lib/contracts.js';
+import { handleQuoteQuery, registerQuoteFile, quoteFileRow, quoteExists } from '../lib/quotes.js';
 import { _deps, MAX_BYTES, MAX_VIDEO_BYTES, VIDEO_TYPES, isVideoName, maxBytesFor, ALLOWED_TYPES, DEFAULT_FOLDERS, TYPES, cleanName, cleanFolder, extOf, isAllowedName, signedGetUrl } from '../lib/files.js';
 
 let _ready = null;
@@ -66,11 +67,12 @@ export default async function handler(req, res) {
 
     if (await handleShipQuery(req, res, user, s, q)) return;
     if (await handleContractQuery(req, res, user, s, q)) return;
+    if (await handleQuoteQuery(req, res, user, s, q)) return;
 
     if (req.method === 'GET' && q.download) {
       const id = String(q.download);
       if (!/^\d+$/.test(id)) return res.status(400).json({ error: 'id gerekli' });
-      const r = q.con === '1' ? [await contractFileRow(s, id)].filter(Boolean) : q.ship === '1' ? [await shipFileRow(s, id)].filter(Boolean) : await s`SELECT name, mime, pathname FROM site_files WHERE id = ${id}::bigint`;
+      const r = q.quo === '1' ? [await quoteFileRow(s, id)].filter(Boolean) : q.con === '1' ? [await contractFileRow(s, id)].filter(Boolean) : q.ship === '1' ? [await shipFileRow(s, id)].filter(Boolean) : await s`SELECT name, mime, pathname FROM site_files WHERE id = ${id}::bigint`;
       if (!r.length) return res.status(404).json({ error: 'Dosya bulunamadı' });
       const inline = q.inline === '1';
       // proxy=1: tarayıcı depodaki adrese doğrudan erişemezse (toplu ZIP indirme) dosya sunucu üzerinden akıtılır.
@@ -118,9 +120,10 @@ export default async function handler(req, res) {
             request: req,
             onBeforeGenerateToken: async (pathname) => {
               // yol biçimi: sites/{proje id}/{rastgele}-{dosya adı}  ya da  ships/{sevkiyat id}/{rastgele}-{dosya adı}
-              const m = /^(sites|ships|contracts)\/([^/]+)\/([^/]+)$/.exec(pathname);
+              const m = /^(sites|ships|contracts|quotes)\/([^/]+)\/([^/]+)$/.exec(pathname);
               if (!m || !(isAllowedName(m[3]) || (m[1] === 'sites' && isVideoName(m[3])))) throw new Error('Bu dosya türü desteklenmiyor (Excel, PDF, Word, JPG, PNG, MP4, MOV)');
-              if (m[1] === 'contracts') { if (!(await contractExists(s, m[2]))) throw new Error('Sözleşme bulunamadı'); }
+              if (m[1] === 'quotes') { if (!(await quoteExists(s, m[2]))) throw new Error('Teklif bulunamadı'); }
+              else if (m[1] === 'contracts') { if (!(await contractExists(s, m[2]))) throw new Error('Sözleşme bulunamadı'); }
               else if (m[1] === 'ships') { if (!(await shipExists(s, m[2]))) throw new Error('Sevkiyat bulunamadı'); }
               else if ((await siteName(s, m[2])) == null) throw new Error('Proje bulunamadı');
               return { allowedContentTypes: ALLOWED_TYPES, maximumSizeInBytes: maxBytesFor(m[3]), addRandomSuffix: false, allowOverwrite: false, tokenPayload: JSON.stringify({ by: user.email }) };
@@ -133,6 +136,7 @@ export default async function handler(req, res) {
       }
       if (b.action === 'shipfile') return await registerShipFile(res, user, s, b);
       if (b.action === 'contractfile') return await registerContractFile(res, user, s, b);
+      if (b.action === 'quotefile') return await registerQuoteFile(res, user, s, b);
       const site = typeof b.site === 'string' ? b.site : '';
       const name = await siteName(s, site);
       if (name == null) return res.status(404).json({ error: 'Proje bulunamadı' });

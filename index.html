@@ -391,6 +391,24 @@ aside .sb-user .install{margin-bottom:5px}aside .sb-user .install,aside .sb-user
 .sz-tiles .dk.sz-tile{display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:8px 10px}.sz-tiles .dk.sz-tile span{line-height:1.25;white-space:normal;text-align:left}.sz-tiles .dk.sz-tile strong{text-align:left}
 @media (max-width:1300px){.sh-tiles.sz-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}@media (max-width:640px){.sh-tiles.sz-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1100px){body .hdr-tools .locbar .lf.sz-lq{flex:1 1 150px;min-width:150px;max-width:260px}}
+/* Teklif Takibi: sözleşme sayfalarının düzeni; kutularda adet + para birimi toplamları */
+.sh-tiles.sz-tiles.tq-tiles{grid-template-columns:repeat(6,minmax(0,1fr))}.tq-tiles em{display:grid;gap:1px;font-style:normal;min-height:2.6em;align-content:start}.tq-tiles em i{font-style:normal;font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media (max-width:1300px){.sh-tiles.sz-tiles.tq-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:640px){.sh-tiles.sz-tiles.tq-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tq-lost{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 12px;font-size:12px;color:var(--muted)}.tq-lost b{color:var(--ink)}
+.fl-tbl.sz-tbl.tq-tbl{min-width:1200px}
+.fl-tbl.sz-tbl.tq-tbl th:nth-child(1){width:124px}.fl-tbl.sz-tbl.tq-tbl th:nth-child(2){width:200px}.fl-tbl.sz-tbl.tq-tbl th:nth-child(3){width:172px}.fl-tbl.sz-tbl.tq-tbl th:nth-child(4){width:128px}.fl-tbl.sz-tbl.tq-tbl th:nth-child(5){width:116px}.fl-tbl.sz-tbl.tq-tbl th:nth-child(6){width:124px}.fl-tbl.sz-tbl.tq-tbl th:nth-child(7){width:104px}.fl-tbl.sz-tbl.tq-tbl th:nth-child(8){width:94px}.fl-tbl.sz-tbl.tq-tbl th:nth-child(9){width:auto}
+@media (min-width:1900px){.fl-tbl.sz-tbl.tq-tbl th:nth-child(1){width:140px}.fl-tbl.sz-tbl.tq-tbl th:nth-child(2){width:260px}.fl-tbl.sz-tbl.tq-tbl th:nth-child(3){width:220px}.fl-tbl.sz-tbl.tq-tbl th:nth-child(4){width:150px}.fl-tbl.sz-tbl.tq-tbl th:nth-child(5){width:130px}.fl-tbl.sz-tbl.tq-tbl th:nth-child(6){width:150px}.fl-tbl.sz-tbl.tq-tbl th:nth-child(7){width:140px}.fl-tbl.sz-tbl.tq-tbl th:nth-child(8){width:100px}.fl-tbl.sz-tbl.tq-tbl th:nth-child(9){width:auto}}
+.fl-tbl.tq-rtbl{table-layout:fixed;width:100%;min-width:640px}.fl-tbl.tq-rtbl th,.fl-tbl.tq-rtbl td{text-align:left;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;padding-left:8px;padding-right:8px}.fl-tbl.tq-rtbl thead th{white-space:nowrap;overflow-wrap:normal}
+.fl-tbl.tq-rtbl th:nth-child(1){width:92px}.fl-tbl.tq-rtbl th:nth-child(2){width:92px}.fl-tbl.tq-rtbl th:nth-child(3){width:112px}.fl-tbl.tq-rtbl th:nth-child(4){width:98px}.fl-tbl.tq-rtbl th:nth-child(6){width:96px}.fl-tbl.tq-rtbl th:last-child,.fl-tbl.tq-rtbl td:last-child{text-align:right;white-space:nowrap}
+.tq-rtbl tr.tq-cur td{background:var(--navy-soft)}.tq-rnote{margin:0 0 4px;font-size:12px;white-space:pre-wrap}
+.tq-rtbl .pr-act .ic{display:inline-grid;place-items:center;width:30px;height:30px;min-height:0;margin-left:6px;padding:0;border:1px solid transparent;border-radius:50%;background:color-mix(in srgb,currentColor 11%,transparent);cursor:pointer;vertical-align:middle}.tq-rtbl .pr-act .ic svg{width:15px;height:15px;margin:0}
+.tq-link{color:var(--navy);font-weight:700}
+dialog#tqFormDlg{width:min(1000px,95vw)}#tqFormDlg .pr-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#tqFormDlg .sz-two{grid-column:span 2}#tqFormDlg label{margin-bottom:8px}#tqFormDlg label[hidden]{display:none}#tqFormDlg textarea{height:64px;min-height:0}#tqFormDlg .sz-full{grid-column:1/-1}
+#tqFormDlg .sz-party{display:flex;align-items:flex-end;gap:8px}#tqFormDlg .sz-party label{flex:1;min-width:0}#tqFormDlg .sz-party button{flex:none;height:40px;min-height:0;margin-bottom:8px;padding:0 12px;font-size:12px;white-space:nowrap}#tqFormDlg .sz-party button[hidden]{display:none}#tqFormDlg .sz-start input[type=file]{padding:6px 8px;font-size:11px}
+#tqRevDlg,#tqStatusDlg{width:min(460px,94vw)}#tqsReasonBox[hidden]{display:none}.tq-hint{margin:0 0 8px;font-size:11.5px}.tq-hint:empty{display:none}.tq-hint.bad{color:var(--no);font-weight:700}
+@media (max-width:760px){#tqFormDlg .pr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.verdict .vcell strong .badge{color:var(--c,var(--ink2));font-size:11px;font-weight:600;text-transform:none;letter-spacing:0;margin:0}
+.verdict .vcell strong .sz-sub{text-transform:none;letter-spacing:0}
 .sz-sub{display:block;font-size:11px;color:var(--muted);font-weight:500}.sz-sub.warn{color:var(--risk);font-weight:700}.sz-sub.late{color:var(--no);font-weight:700}
 .fl-tbl.sz-tbl{table-layout:fixed;width:100%;min-width:1250px}.fl-tbl.sz-tbl th,.fl-tbl.sz-tbl td{text-align:left;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;padding-left:8px;padding-right:8px}.fl-tbl.sz-tbl th{white-space:nowrap;overflow-wrap:normal}
 .fl-tbl.sz-tbl tbody tr{cursor:pointer}.fl-tbl.sz-tbl td .badge{white-space:normal;text-align:left}
@@ -1493,6 +1511,27 @@ html.ro #saveStatus::after{content:' · Salt okunur';font-weight:600}
 <dialog id="szTypeDlg"><h3 style="margin:0 0 6px">Sözleşme Türleri</h3><p class="note" style="margin:0 0 10px">Yeni türü yalnızca sahip hesap ekler. Kullanılan tür kaldırılamaz.</p><ul class="sz-types" id="szTypeList"></ul>
   <label>Yeni Tür<input id="szTypeNew" maxlength="60" autocomplete="off"></label><p class="alert" id="szTypeErr" role="alert" hidden></p>
   <div class="row"><button type="button" id="szTypeClose">Kapat</button><button type="button" class="primary" id="szTypeAdd">Tür Ekle</button></div></dialog>
+<dialog id="tqFormDlg" class="pr-dlg"><h3 style="margin:0 0 2px" id="tqdTitle">Yeni Teklif</h3><p class="note" style="margin:0 0 8px" id="tqFormNote"></p>
+  <div class="pr-grid">
+  <div class="sz-two sz-party"><label>Firma<input id="tqCompany" maxlength="160" autocomplete="off" data-locked readonly placeholder="Kişilerden seçin ya da yeni kişi ekleyin"></label><button type="button" id="tqPickCt">Kişilerden Seç</button><button type="button" id="tqNewCt">Yeni Kişi</button></div><label class="sz-two">İlgili Kişi<input id="tqPerson" maxlength="120" autocomplete="off"></label>
+  <label class="sz-two">Konu<input id="tqSubject" maxlength="200" autocomplete="off"></label><label>Sorumlu<select id="tqOwner"></select></label><label>İlgili Proje<select id="tqProject"></select></label>
+  <label class="sz-full">Not<textarea id="tqNote" rows="3" maxlength="3000"></textarea></label>
+  </div>
+  <div class="sz-start" id="tqFirst"><div class="pr-grid"><label>Teklif Tarihi<input id="tqDate" type="date"></label><label>Tutar (KDV Hariç)<input id="tqAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="12.500,00"></label><label>Para Birimi<select id="tqCur"></select></label><label>Geçerlilik Tarihi<input id="tqValid" type="date"></label>
+  <label>Durum<select id="tqStatus"></select></label><label id="tqReasonBox" hidden>Reddedilme Nedeni<select id="tqReason"></select></label><label class="sz-two">Teklif Dosyası<input id="tqFile" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png"></label></div><p class="note tq-hint" id="tqHint"></p></div>
+  <p class="alert" id="tqErr" role="alert" hidden></p>
+  <div class="row"><button type="button" id="tqCancel">Vazgeç</button><button type="button" class="primary" id="tqSave">Kaydet</button></div></dialog>
+<dialog id="tqRevDlg"><h3 style="margin:0 0 10px" id="tqrTitle">Yeni Revizyon</h3>
+  <label>Teklif Tarihi<input id="tqrDate" type="date"></label><label>Tutar (KDV Hariç)<input id="tqrAmount" type="text" inputmode="decimal" autocomplete="off"></label><p class="note tq-hint" id="tqrHint"></p><label>Para Birimi<select id="tqrCur"></select></label><label>Geçerlilik Tarihi<input id="tqrValid" type="date"></label>
+  <label>Revizyon Notu (isteğe bağlı)<textarea id="tqrNote" rows="2" maxlength="1000"></textarea></label>
+  <div id="tqrNewOnly"><label>Durum<select id="tqrStatus"></select></label><label>Teklif Dosyası (isteğe bağlı)<input id="tqrFile" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png"></label></div>
+  <p class="alert" id="tqrErr" role="alert" hidden></p>
+  <div class="row"><button type="button" id="tqrCancel">Vazgeç</button><button type="button" class="primary" id="tqrSave">Kaydet</button></div></dialog>
+<dialog id="tqStatusDlg"><h3 style="margin:0 0 10px">Durum Güncelle</h3>
+  <label>Yeni Durum<select id="tqsStatus"></select></label><label id="tqsReasonBox" hidden>Reddedilme Nedeni<select id="tqsReason"></select></label><label>Tarih<input id="tqsDate" type="date"></label>
+  <label>Not (isteğe bağlı)<textarea id="tqsNote" rows="3" maxlength="1000"></textarea></label>
+  <p class="alert" id="tqsErr" role="alert" hidden></p>
+  <div class="row"><button type="button" id="tqsCancel">Vazgeç</button><button type="button" class="primary" id="tqsSave">Kaydet</button></div></dialog>
 <dialog id="zmDlg" class="zm" aria-labelledby="zmTitle"><div class="zm-card"><div class="zm-ic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div>
   <h2 id="zmTitle">Yakınlaştırma Ayarı</h2><p>Web site yakınlaştırma ayarı %75'e göre tasarlanmıştır. Verimli kullanılabilmek adına ayarlarınızı kontrol ediniz.</p>
   <p class="zm-how">Ctrl ve eksi (−) tuşlarıyla %75'e ayarlayabilirsiniz. Mac'te Cmd tuşunu kullanın.</p><button type="button" class="primary" id="zmOk">Anladım</button></div></dialog>
@@ -1813,13 +1852,14 @@ async function api(path,opts){
 }
 /* ---------- Sayfa adresi: yenileyince aynı sayfada kalmak için #/… ---------- */
 let routeOn=false;
-const ROUTE_VIEWS=['contracts','prospects','trash','locations','users','activity','contacts','notifs','planner','daily','roi','ships'];
-const ROUTE_NAMES={contracts:'contracts',prospects:'prospects',trash:'trash',locations:'list',users:'users',activity:'activity',contacts:'contacts',notifs:'notifs',planner:'planner',meetings:'meetings',rakip:'rakip',leads:'leads',daily:'daily',roi:'roi',ships:'ships'};
+const ROUTE_VIEWS=['quotes','contracts','prospects','trash','locations','users','activity','contacts','notifs','planner','daily','roi','ships'];
+const ROUTE_NAMES={quotes:'quotes',contracts:'contracts',prospects:'prospects',trash:'trash',locations:'list',users:'users',activity:'activity',contacts:'contacts',notifs:'notifs',planner:'planner',meetings:'meetings',rakip:'rakip',leads:'leads',daily:'daily',roi:'roi',ships:'ships'};
 function routeHash(){
   if(view==='portfolio')return '#/'+sub;
   if(view==='site')return '#/site/'+encodeURIComponent(activeId||'')+'/'+sub;
   if(view==='hub')return '#/hub/'+hubKey;
   if(view==='contract')return '#/contract/'+encodeURIComponent(sz.id||'');
+  if(view==='quote')return '#/teklif/'+encodeURIComponent(tq.id||'');
   if(view==='ship')return '#/ship/'+encodeURIComponent(sh.id||'')+'/'+(sh.sub||'genel');
   return '#/'+(ROUTE_NAMES[view]||'ovw');
 }
@@ -1858,6 +1898,7 @@ function restoreRoute(){
   if(a==='ovw'||a==='port'){view='portfolio';sub='ovw';return;}
   if(a==='hub'){if(HUBS[b]){view='hub';hubKey=b;}return;}
   if(a==='contract'&&b){view='contract';sz.id=b;sz.one=null;return;}
+  if(a==='teklif'&&b){view='quote';tq.id=b;tq.one=null;return;}
   if(a==='ship'&&b){view='ship';sh.id=b;sh.sub=['urun','genel','belge'].includes(c)?c:'genel';return;}
   const name=Object.keys(ROUTE_NAMES).find(k=>ROUTE_NAMES[k]===a);
   if(name){view=name;return;}
@@ -1901,7 +1942,7 @@ async function poll(){
   db.sites.sort(byCreated);
   pollV=skipped?'':data.v||'';   // atlanan proje varsa liste bir sonraki sorguda yeniden istenir
   if(!pending.size)status('Sunucuda Kayıtlı · '+clock());
-  if(view==='site'){if(activeChanged&&!editingNow())renderSite();else renderPipe();}else if(view!=='users'&&view!=='activity'&&view!=='contacts'&&view!=='notifs'&&view!=='planner'&&view!=='meetings'&&view!=='rakip'&&view!=='leads'&&view!=='daily'&&view!=='roi'&&view!=='hub'&&view!=='ships'&&view!=='ship')render();
+  if(view==='site'){if(activeChanged&&!editingNow())renderSite();else renderPipe();}else if(view!=='users'&&view!=='activity'&&view!=='contacts'&&view!=='notifs'&&view!=='planner'&&view!=='meetings'&&view!=='rakip'&&view!=='leads'&&view!=='daily'&&view!=='roi'&&view!=='hub'&&view!=='ships'&&view!=='ship'&&view!=='quotes'&&view!=='quote'&&view!=='contracts'&&view!=='contract')render();
 }
 function queue(id,op){pending.set(id,{op,v:++ver});status('Kaydediliyor…');clearTimeout(flushTimer);flushTimer=setTimeout(flush,600);}
 async function flush(){
@@ -2048,15 +2089,16 @@ function legendHtml(){
   return mk('Nitelikli Müşteri',total)+`<div class="mk split">${half('active','Aktif',active)}${half('passive','Pasif',passive)}</div>`;
 }
 // Üst başlık: proje sayfasında proje adı (altında il/ilçe), diğer sayfalarda uygulama adı.
-const PAGE_TITLES={contracts:'Sözleşme Takibi',prospects:'Aday Müşteriler',trash:'Çöp Kutusu',ovw:'Ana Sayfa',port:'Portföy Özeti',locations:'Proje Listesi',users:'Kullanıcı Yönetimi',activity:'İşlem Geçmişi',contacts:'Müşteri Bilgileri',notifs:'Bildirimler',planner:'Proje Görev Listesi',meetings:'Toplantı Notları',rakip:'Rakip Analizi',leads:'Lead Havuzu',daily:'Daily Toplantı Notları',roi:'ROI Hesaplayıcı',ships:'Sevkiyatlar'};
+const PAGE_TITLES={quotes:'Teklif Takibi',contracts:'Sözleşme Takibi',prospects:'Aday Müşteriler',trash:'Çöp Kutusu',ovw:'Ana Sayfa',port:'Portföy Özeti',locations:'Proje Listesi',users:'Kullanıcı Yönetimi',activity:'İşlem Geçmişi',contacts:'Müşteri Bilgileri',notifs:'Bildirimler',planner:'Proje Görev Listesi',meetings:'Toplantı Notları',rakip:'Rakip Analizi',leads:'Lead Havuzu',daily:'Daily Toplantı Notları',roi:'ROI Hesaplayıcı',ships:'Sevkiyatlar'};
 // Üst başlık: proje sayfasında proje adı (altında kod ve il/ilçe), diğer sayfalarda seçilen menü başlığı.
 function setPageTitle(){
   const x=view==='site'?cur():null,sub2=x?[x.code,[x.district,x.city].filter(Boolean).join(', ')].filter(Boolean).join(' · '):'';
   const shx=view==='ship'?shGet(sh.id):null;
   const szx=view==='contract'&&sz.one&&sz.one.contract&&sz.one.contract.id===sz.id?sz.one.contract:null;
-  const pt=x?(x.name||'Adsız Proje'):view==='contract'?(szx?szx.code:'Sözleşme'):view==='ship'?(shx?(shx.code||shx.no||'Sevkiyat'):'Sevkiyat'):view==='hub'?HUBS[hubKey].t:(PAGE_TITLES[view==='portfolio'?sub:view]||'Saha Değerlendirme');
+  const tqx=view==='quote'&&tq.one&&tq.one.quote&&tq.one.quote.id===tq.id?tq.one.quote:null;
+  const pt=x?(x.name||'Adsız Proje'):view==='quote'?(tqx?tqx.code:'Teklif'):view==='contract'?(szx?szx.code:'Sözleşme'):view==='ship'?(shx?(shx.code||shx.no||'Sevkiyat'):'Sevkiyat'):view==='hub'?HUBS[hubKey].t:(PAGE_TITLES[view==='portfolio'?sub:view]||'Saha Değerlendirme');
   $('pageTitle').textContent=pt;
-  const sub3=view==='contract'&&szx?szx.company:view==='ship'&&shx?shx.no||'':sub2;
+  const sub3=view==='quote'&&tqx?tqx.company:view==='contract'&&szx?szx.company:view==='ship'&&shx?shx.no||'':sub2;
   $('pageSub').textContent=sub3;$('pageSub').hidden=!sub3;
   document.title=pt+' · Saha Değerlendirme';
 }
@@ -2215,12 +2257,12 @@ function render(){
   {const t=$('hdrTools');if(t)t.replaceChildren();}
   if(view==='portfolio'&&!PORT_SUBS.includes(sub))sub='ovw';
   if(view==='site'&&!SITE_SUBS.includes(sub))sub='info';
-  $('view').dataset.sub=(view==='contracts'||view==='contract'||view==='prospects'||view==='trash'||view==='locations'||view==='users'||view==='activity'||view==='contacts'||view==='notifs'||view==='planner'||view==='meetings'||view==='rakip'||view==='leads'||view==='daily'||view==='roi'||view==='hub'||view==='ships'||view==='ship')?'':sub;
+  $('view').dataset.sub=(view==='quotes'||view==='quote'||view==='contracts'||view==='contract'||view==='prospects'||view==='trash'||view==='locations'||view==='users'||view==='activity'||view==='contacts'||view==='notifs'||view==='planner'||view==='meetings'||view==='rakip'||view==='leads'||view==='daily'||view==='roi'||view==='hub'||view==='ships'||view==='ship')?'':sub;
   document.body.dataset.page=view==='portfolio'?sub:view;
   $('view').dataset.fsub=fsub;$('view').dataset.psub=psub;
   renderPipe();paintNav();
-  document.querySelector('.pipeline').hidden=view==='contracts'||view==='contract'||view==='prospects'||view==='trash'||view==='locations'||view==='users'||view==='activity'||view==='contacts'||view==='notifs'||view==='planner'||view==='meetings'||view==='rakip'||view==='leads'||view==='daily'||view==='roi'||view==='hub'||view==='ships'||view==='ship'||view==='site'||(view==='portfolio'&&sub==='ovw');
-  if(view==='users')renderUsers();else if(view==='trash')renderTrash();else if(view==='prospects')renderProspects();else if(view==='contracts')renderContracts();else if(view==='contract')renderContract();else if(view==='activity')renderActivity();else if(view==='contacts')renderContacts();else if(view==='notifs')renderNotifs();else if(view==='planner')renderPlanner();else if(view==='meetings')renderMeetings();else if(view==='rakip')renderRakip();else if(view==='leads')renderLeads();else if(view==='daily')renderDaily();else if(view==='roi')renderRoi();else if(view==='hub')renderHub();else if(view==='ships')renderShips();else if(view==='ship')renderShip();
+  document.querySelector('.pipeline').hidden=view==='quotes'||view==='quote'||view==='contracts'||view==='contract'||view==='prospects'||view==='trash'||view==='locations'||view==='users'||view==='activity'||view==='contacts'||view==='notifs'||view==='planner'||view==='meetings'||view==='rakip'||view==='leads'||view==='daily'||view==='roi'||view==='hub'||view==='ships'||view==='ship'||view==='site'||(view==='portfolio'&&sub==='ovw');
+  if(view==='users')renderUsers();else if(view==='trash')renderTrash();else if(view==='prospects')renderProspects();else if(view==='quotes')renderQuotes();else if(view==='quote')renderQuote();else if(view==='contracts')renderContracts();else if(view==='contract')renderContract();else if(view==='activity')renderActivity();else if(view==='contacts')renderContacts();else if(view==='notifs')renderNotifs();else if(view==='planner')renderPlanner();else if(view==='meetings')renderMeetings();else if(view==='rakip')renderRakip();else if(view==='leads')renderLeads();else if(view==='daily')renderDaily();else if(view==='roi')renderRoi();else if(view==='hub')renderHub();else if(view==='ships')renderShips();else if(view==='ship')renderShip();
   else if(view==='locations')renderLocations();else if(view==='site'&&db.sites.find(s=>s.id===activeId))renderSite();else{view='portfolio';renderPortfolio();}
   dockBar();setPageTitle();
   {const b=$('dyBack');if(b){const t=backTarget();b.hidden=!t;if(t)b.querySelector('span').textContent=I18N.t(t.label);}}
@@ -2808,7 +2850,7 @@ function paintNavSubs(){
 // Menüde bölümlerin alt sayfaları: hep açık durur (Toplantılar ve Yönetim listelenmez, kendi sayfalarındaki kutulardan açılır; "Yeni Proje Ekle" menüde yoktur; Projeler sayfasındaki kutudan açılır).
 const NAV_SUBS=['proj','market'];
 function paintNavSubLists(){
-  const cur_=view==='site'?'list':view==='ship'?'ships':view==='contract'?'contracts':Object.keys(HUB_VIEW).find(k=>HUB_VIEW[k]===view)||'';
+  const cur_=view==='site'?'list':view==='ship'?'ships':view==='contract'?'contracts':view==='quote'?'quotes':Object.keys(HUB_VIEW).find(k=>HUB_VIEW[k]===view)||'';
   for(const h of NAV_SUBS){
     const b=document.querySelector('aside .nav-item[data-nav="hub:'+h+'"]');if(!b)continue;
     let box=$('navSub-'+h);
@@ -2821,7 +2863,7 @@ function paintNavSubLists(){
 function paintNav(){
   paintNavSubLists();
   paintNavSubs();
-  const h=view==='hub'?hubKey:(view==='site'||view==='ship')?'proj':view==='contract'?'market':hubOf(view);
+  const h=view==='hub'?hubKey:(view==='site'||view==='ship')?'proj':(view==='contract'||view==='quote')?'market':hubOf(view);
   const key=h?'hub:'+h:view==='notifs'?'notifs':view==='portfolio'?sub:'';
   document.querySelectorAll('.nav-item[data-nav],.brand-bell[data-nav]').forEach(b=>{const on=b.dataset.nav===key;b.classList.toggle('active',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
 }
@@ -3008,7 +3050,7 @@ document.addEventListener('click',async e=>{
 /* ---------- İşlem geçmişi (yalnızca yönetici) ---------- */
 let actOwn=false,actF={q:'',actor:'',entity:'',site:''},actRows=[],actMore=false,actActors=[];
 const ACT_LABEL={'geri-al':['Geri Alındı','hi'],olustur:['Oluşturuldu','hi'],guncelle:['Güncellendi','stg'],sil:['Silindi','lo'],giris:['Giriş','none'],cikis:['Çıkış','none'],'giris-basarisiz':['Başarısız Giriş','lo'],'not-ekle':['Not Eklendi','stg'],'not-sil':['Not Silindi','lo'],goruntule:['Görüntülendi','none'],'dosya-ekle':['Dosya Eklendi','stg'],'dosya-sil':['Dosya Silindi','lo'],'gorev-ekle':['Görev Eklendi','stg'],'gorev-tamam':['Görev Tamamlandı','hi'],'gorev-ata':['Görev Atandı','stg'],'gorev-sil':['Görev Silindi','lo'],'toplanti-ekle':['Toplantı Notu Eklendi','stg'],'toplanti-sil':['Toplantı Notu Silindi','lo']};
-const ENT_LABEL={sozlesme:'Sözleşme',aday:'Aday Müşteri',lokasyon:'Proje',sevkiyat:'Sevkiyat',toplanti:'Toplantı',kisi:'Kişi',kullanici:'Kullanıcı',oturum:'Oturum'};
+const ENT_LABEL={teklif:'Teklif',sozlesme:'Sözleşme',aday:'Aday Müşteri',lokasyon:'Proje',sevkiyat:'Sevkiyat',toplanti:'Toplantı',kisi:'Kişi',kullanici:'Kullanıcı',oturum:'Oturum'};
 // Proje filtresi: proje kodu · ad (kod sırasıyla)
 const siteOptions=sel=>[...db.sites].sort((a,b)=>String(a.code||'~').localeCompare(String(b.code||'~'),'tr',{numeric:true})).map(x=>`<option value="${esc(x.id)}" ${x.id===sel?'selected':''}>${esc((x.code||'—')+' · '+(x.name||'Adsız Proje'))}</option>`).join('');
 const fmtTs=v=>{const d=new Date(v);return isNaN(d)?'':d.toLocaleString(LOC,{dateStyle:'short',timeStyle:'short'});};
@@ -3370,7 +3412,7 @@ async function szUpload(cid,files,eventId){
   return ok;
 }
 function szOpenForm(x){
-  sz.edit=x?x.id:'';x=x||{type:'',openEnded:false,sites:[]};
+  sz.edit=(x&&x.id)||'';sz.fromQuote='';x=x||{type:'',openEnded:false,sites:[]};
   $('szdTitle').textContent=sz.edit?'Sözleşmeyi Düzenle':'Yeni Sözleşme';
   $('szType').innerHTML='<option value="">Seçiniz</option>'+[...new Set([...sz.types,x.type].filter(Boolean))].map(t=>`<option ${t===x.type?'selected':''}>${esc(t)}</option>`).join('');
   for(const [id,k] of [['szCompany','company'],['szPerson','person'],['szSubject','subject'],['szSigned','signedOn'],['szEnds','endsOn'],['szSecrecy','secrecyEndsOn'],['szSigner','signer'],['szNote','note']])$(id).value=x[k]||'';
@@ -3402,6 +3444,7 @@ async function szSaveForm(){
     }
     const d=await szApi('POST','contract=new',{...body,stage:v('szStart'),ball:v('szStartBall'),eventDate:v('szStartDate')});
     const startFiles=[...$('szStartFile').files];
+    if(sz.fromQuote){try{await tqApi('POST','quote='+encodeURIComponent(sz.fromQuote)+'&link=1',{contractId:d.contract.id});}catch(e){toast(e.message);}sz.fromQuote='';}
     $('szFormDlg').close();toast(d.contract.code+' oluşturuldu.');sz.loaded=false;szGo(d.contract.id);
     if(startFiles.length)await szUpload(d.contract.id,startFiles,d.eventId);
   }catch(e){if(!$('szFormDlg').open)$('szFormDlg').showModal();bad(e.message);}
@@ -3491,8 +3534,299 @@ document.addEventListener('click',async e=>{
     const ed=t.closest('[data-szevdel]');if(ed){if(!await ask('Bu aşama kaydı silinsin mi? Yanlış girilen kayıtlar için kullanın; geri alınamaz.','Sil'))return;await szApi('DELETE','cevent='+encodeURIComponent(ed.dataset.szevdel));toast('Aşama kaydı silindi.');sz.loaded=false;await loadContract();}
   }catch(err){toast(err.message);}
 });
+/* ---------- Teklif Takibi: otomatik numara, revizyonlar, durum, tutar, belgeler ---------- */
+const TQ_ST={hazirlaniyor:['Hazırlanıyor','var(--s-aday)'],gonderildi:['Gönderildi','var(--s-inceleme)'],gorusuluyor:['Görüşülüyor','var(--stg-08)'],kabul:['Kabul Edildi','var(--s-onay)'],red:['Reddedildi','var(--s-red)'],doldu:['Süresi Doldu','var(--stg-09)']};
+const TQ_PICK=['hazirlaniyor','gonderildi','gorusuluyor','kabul','red'];
+const TQ_REASON={fiyat:'Fiyat',rakip:'Rakip',ertelendi:'Ertelendi',butce:'Bütçe / Finansman',teknik:'Teknik Uygunluk',yanit:'Yanıt Yok',diger:'Diğer'};
+const TQ_CUR={USD:'USD',EUR:'EUR',TRY:'TL'};
+const TQ_WARN=7,TQ_WAIT=7;
+const tq={rows:[],loaded:false,busy:false,err:'',owner:false,f:{q:'',state:'',owner:''},id:'',one:null,edit:'',revEdit:'',up:[],pickRev:''};
+async function tqApi(method,qs,body){return szApi(method,qs,body);}
+// Süresi dolan: yalnızca yanıt beklenen (gönderildi / görüşülüyor) ve geçerlilik tarihi geçmiş teklif.
+const tqExpired=x=>(x.status==='gonderildi'||x.status==='gorusuluyor')&&!!x.validUntil&&x.validUntil<todayStr();
+const tqState=x=>tqExpired(x)?'doldu':x.status;
+const tqOpen=x=>x.status==='hazirlaniyor'||x.status==='gonderildi'||x.status==='gorusuluyor';
+const tqBadge=k=>`<span class="badge" style="--c:${(TQ_ST[k]||TQ_ST.hazirlaniyor)[1]}">${esc((TQ_ST[k]||TQ_ST.hazirlaniyor)[0])}</span>`;
+const tqRev=n=>n?'R'+n:'';
+const tqMoney=(a,c)=>a==null?'—':new Intl.NumberFormat(LOC,{style:'currency',currency:c||'USD',minimumFractionDigits:Number.isInteger(a)?0:2,maximumFractionDigits:2}).format(a);
+// Tutar yazımı: "12500", "12.500", "12.500,50". Belirsiz yazımlar ("1,500", "12,500.50") kabul edilmez.
+function tqParse(v){
+  const t=String(v||'').replace(/\s/g,'');if(!t)return null;
+  if(/^(\d+|\d{1,3}(\.\d{3})+),\d{1,2}$/.test(t))return Number(t.replace(/\./g,'').replace(',','.'));
+  if(/^\d{1,3}(\.\d{3})+$/.test(t))return Number(t.replace(/\./g,''));
+  if(/^\d+(\.\d{1,2})?$/.test(t))return Number(t);
+  return NaN;
+}
+function tqValidText(x){
+  if(!x.validUntil)return '—';
+  const n=szDays(x.validUntil),live=x.status==='gonderildi'||x.status==='gorusuluyor';
+  return esc(fmtDate(x.validUntil))+(live&&n<0?`<small class="sz-sub late">${-n} gün önce doldu</small>`:live&&n<=TQ_WARN?`<small class="sz-sub warn">${n===0?'Bugün doluyor':n+' gün kaldı'}</small>`:'');
+}
+const tqWaitDays=x=>x.status==='gonderildi'&&x.since?Math.max(0,-szDays(x.since)):0;
+const tqStateSub=x=>x.status==='red'&&x.reason?esc(TQ_REASON[x.reason]||x.reason):tqWaitDays(x)?tqWaitDays(x)+' gündür yanıt bekliyor':'';
+const tqSite=id=>{const v=db.sites.find(p=>p.id===id);return v?(v.code?v.code+' · ':'')+(v.name||''):'';};
+async function loadQuotes(){
+  if(tq.busy)return;tq.busy=true;
+  try{const d=await tqApi('GET','quotes=1');tq.rows=d.quotes||[];tq.owner=!!d.owner;tq.err='';}catch(e){tq.err=e.message;}
+  tq.busy=false;tq.loaded=true;
+  if(view==='quotes')paintQuotes();else if(view==='hub')renderHubStats();
+}
+function tqVisible(){
+  const f=tq.f,q=refFold(f.q),t=q.replace(/ /g,'');
+  return tq.rows.filter(x=>(!f.state||tqState(x)===f.state)&&(!f.owner||fKey(x.owner)===fKey(f.owner))&&(!q||[x.code,x.company,x.person,x.subject,x.owner,x.note,tqSite(x.siteId)].some(v=>{const h=refFold(v);return h&&(h.includes(q)||h.replace(/ /g,'').includes(t));})));
+}
+const tqOwners=()=>[...new Set([...tq.rows.map(x=>x.owner),...people.map(p=>p.name||p.email)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
+function renderQuotes(){
+  setPageTitle();if(!people.length)loadPeople();
+  $('view').innerHTML=`<div class="locbar no-print"><label class="lf lq sz-lq">Ara<input type="search" data-tqf="q" id="tqQ" value="${esc(tq.f.q)}" placeholder="Firma, teklif no, konu, proje…" autocomplete="off"></label>
+      <label class="lf">Durum<select data-tqf="state" id="tqFState"><option value="">Tümü</option>${Object.entries(TQ_ST).map(([k,v])=>`<option value="${k}" ${k===tq.f.state?'selected':''}>${v[0]}</option>`).join('')}</select></label>
+      <label class="lf">Sorumlu<select data-tqf="owner" id="tqFOwner"><option value="">Tümü</option></select></label>
+      <button type="button" id="tqClear" class="ghost" hidden>Filtreleri Temizle</button>
+      ${isRO()?'':'<button type="button" id="tqNew" class="primary">+ Yeni Teklif</button>'}</div>
+    <div id="tqTiles"></div><section class="box"><h3>Teklif Takibi<small id="tqCount"></small></h3><div id="tqBody"></div></section>`;
+  paintQuotes();loadQuotes();
+}
+function paintQuotes(){
+  const b=$('tqBody');if(!b)return;
+  const own=$('tqFOwner');if(own){const vals=tqOwners(),sig=vals.join('|');if(own.dataset.sig!==sig){own.dataset.sig=sig;own.innerHTML='<option value="">Tümü</option>'+vals.map(v=>`<option value="${esc(v)}" ${v===tq.f.owner?'selected':''}>${esc(v)}</option>`).join('');}}
+  const cl=$('tqClear');if(cl)cl.hidden=!Object.values(tq.f).some(Boolean);
+  // Üstteki kutular: her durum için adet ve para birimi başına ayrı toplam (kur çevirisi yapılmaz).
+  const tile=([k,v])=>{
+    const rows=tq.rows.filter(x=>tqState(x)===k),sum={};
+    for(const x of rows)if(x.amount!=null)sum[x.currency]=(sum[x.currency]||0)+x.amount;
+    return `<button type="button" class="dk sz-tile${tq.f.state===k?' on':''}" data-tqstate="${k}" aria-pressed="${tq.f.state===k}" style="border-left-color:${v[1]}"><span>${v[0]}</span><strong>${nf.format(rows.length)}</strong><em>${Object.keys(TQ_CUR).filter(c=>sum[c]!=null).map(c=>`<i>${esc(tqMoney(sum[c],c))}</i>`).join('')||'<i>—</i>'}</em></button>`;
+  };
+  const lost={};for(const x of tq.rows)if(x.status==='red'&&x.reason)lost[x.reason]=(lost[x.reason]||0)+1;
+  const tl=$('tqTiles');if(tl)tl.innerHTML=`<div class="sh-tiles sz-tiles tq-tiles">${Object.entries(TQ_ST).map(tile).join('')}</div>${Object.keys(lost).length?`<p class="tq-lost"><b>Ret Nedenleri:</b> ${Object.entries(lost).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span><span>${TQ_REASON[k]||esc(k)}</span> ${nf.format(n)}</span>`).join('')}</p>`:''}`;
+  const list=tqVisible(),c=$('tqCount');if(c)c.textContent=tq.loaded&&tq.rows.length?(list.length===tq.rows.length?nf.format(list.length)+' teklif':nf.format(list.length)+' / '+nf.format(tq.rows.length)+' teklif'):'';
+  if(!tq.loaded){b.innerHTML='<p class="note">Yükleniyor…</p>';return;}
+  if(tq.err){b.innerHTML=`<p class="alert">${esc(tq.err)}</p>`;return;}
+  if(!list.length){b.innerHTML=`<p class="note" style="padding:18px 0">${tq.rows.length?'Bu filtrelere uyan teklif yok.':(isRO()?'Henüz teklif kaydı yok.':'Henüz teklif kaydı yok. "+ Yeni Teklif" ile ekleyin.')}</p>`;return;}
+  b.innerHTML=`<div class="scroll"><table class="yearly fl-tbl sz-tbl tq-tbl m-cards"><thead><tr><th>Teklif No</th><th>Firma</th><th>Durum</th><th>Tutar</th><th>Teklif Tarihi</th><th>Geçerlilik</th><th>Sorumlu</th><th>Belge</th><th>Not</th></tr></thead><tbody>${list.map(x=>`<tr data-tqopen="${esc(x.id)}" tabindex="0">
+    <td><b>${esc(x.code)}</b>${x.rev?`<small class="sz-sub">${tqRev(x.rev)}</small>`:''}</td><td><b translate="no">${esc(x.company)}</b>${x.subject?`<small class="sz-sub" translate="no">${esc(x.subject)}</small>`:''}</td>
+    <td>${tqBadge(tqState(x))}${tqStateSub(x)?`<small class="sz-sub">${tqStateSub(x)}</small>`:''}</td><td><b>${esc(tqMoney(x.amount,x.currency))}</b></td><td>${x.date?esc(fmtDate(x.date)):'—'}</td><td>${tqValidText(x)}</td><td translate="no">${esc(x.owner||'—')}</td><td>${x.files||'—'}</td><td>${x.note?`<span class="sz-note" translate="no" title="${esc(x.note)}">${esc(x.note)}</span>`:'—'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function tqGo(id){guard(()=>{tq.id=id;tq.one=null;tq.up=[];view='quote';render();window.scrollTo(0,0);});}
+async function loadQuote(){
+  const id=tq.id;
+  try{const d=await tqApi('GET','quote='+encodeURIComponent(id));if(tq.id!==id)return;tq.one=d;tq.owner=!!d.owner;}
+  catch(e){if(tq.id!==id)return;tq.one={error:e.message};}
+  if(view==='quote'){setPageTitle();paintQuote();}
+}
+function renderQuote(){
+  setPageTitle();if(!people.length)loadPeople();
+  $('view').innerHTML='<div id="tqOne"></div>';paintQuote();loadQuote();
+}
+const tqUpsHtml=()=>tq.up.map(u=>`<p class="sz-up${u.err?' err':''}"><span translate="no">${esc(u.name)}</span> ${u.err?esc(u.err):Math.round(u.pct)+'%'}</p>`).join('');
+const tqPaintUps=()=>{const e=$('tqUps');if(e)e.innerHTML=tqUpsHtml();};
+function paintQuote(){
+  const w=$('tqOne');if(!w)return;
+  const d=tq.one;
+  if(!d||(!d.error&&d.quote.id!==tq.id)){w.innerHTML='<section class="box"><p class="note">Yükleniyor…</p></section>';return;}
+  if(d.error){w.innerHTML=`<section class="box"><p class="alert">${esc(d.error)}</p></section>`;return;}
+  const x=d.quote,ro=isRO(),st=tqState(x);
+  const row=(l,v)=>`<div class="sz-row"><span>${l}</span><b>${v||'—'}</b></div>`;
+  const U=v=>v?`<span translate="no">${esc(v)}</span>`:'';
+  const site=tqSite(x.siteId);
+  const info=`<section class="box"><h3>Teklif Bilgileri</h3><div class="sz-info">${row('Firma',U(x.company))}${row('İlgili Kişi',U(x.person))}${row('Konu',U(x.subject))}${row('Sorumlu',U(x.owner))}${row('İlgili Proje',site?`<a class="tq-link" href="#/site/${esc(encodeURIComponent(x.siteId))}/info" data-tqsite="${esc(x.siteId)}" translate="no">${esc(site)}</a>`:'')}${row('Sözleşme',d.contract?`<a class="tq-link" href="#/contract/${esc(encodeURIComponent(d.contract.id))}" data-tqcon="${esc(d.contract.id)}">${esc(d.contract.code)}</a>`:'')}</div>
+    ${x.note?`<div class="sz-row sz-wide"><span>Not</span><p translate="no">${esc(x.note)}</p></div>`:''}</section>`;
+  const revOf=f=>d.revisions.find(r=>r.id===f.revId);
+  const revTitle=r=>r.rev?'R'+r.rev:'İlk Teklif';
+  const fileLink=f=>`<a class="sz-flink" href="/api/files?download=${esc(f.id)}&quo=1&inline=1" target="_blank" rel="noopener" translate="no">${esc(f.label||f.name)}</a>`;
+  const rrows=[...d.revisions].reverse().map((r,i)=>`<tr class="${i?'':'tq-cur'}"><td><b>${revTitle(r)}</b>${i?'':'<small class="sz-sub">Güncel</small>'}</td><td>${esc(fmtDate(r.date))}</td><td><b>${esc(tqMoney(r.amount,r.currency))}</b></td><td>${r.validUntil?esc(fmtDate(r.validUntil)):'—'}</td>
+    <td>${r.note?`<p class="tq-rnote" translate="no">${esc(r.note)}</p>`:''}<div class="sz-ev-f">${d.files.filter(f=>f.revId===r.id).map(fileLink).join('')}${ro?'':`<button type="button" class="sz-add" data-tqrevfile="${esc(r.id)}" title="Bu revizyonun belgesini yükle">+ Belge</button>`}</div></td>
+    <td class="pr-act">${ro?'':`<button type="button" class="ic ic-view" data-tqrevedit="${esc(r.id)}" title="Revizyonu Düzenle" aria-label="Revizyonu Düzenle">${ICON_EDIT}</button>`}${tq.owner&&d.revisions.length>1?`<button type="button" class="ic ic-del" data-tqrevdel="${esc(r.id)}" title="Sil" aria-label="Sil">${SH_I.del}</button>`:''}</td></tr>`).join('');
+  const frows=d.files.map(f=>{const u='/api/files?download='+esc(f.id)+'&quo=1',v=/^(pdf|jpg|jpeg|png)$/.test(flExt(f.name)),r=revOf(f);return `<tr><td><span class="fl-ico">${flBadge(f.name)}</span><b translate="no">${esc(f.label||f.name)}</b><small class="sz-sub" translate="no">${esc(f.name)} · ${esc(flSize(f.size))}</small></td><td>${r?`<span>${revTitle(r)}</span><small class="sz-sub">${esc(fmtDate(r.date))}</small>`:'<span class="sz-sub">Genel</span>'}</td><td><span translate="no">${esc(f.uploadedBy)}</span><small class="sz-sub">${esc(fmtTs(f.uploadedAt))}</small></td>
+    <td class="pr-act">${v?`<a class="ic ic-view" href="${u}&inline=1" target="_blank" rel="noopener" title="Önizle" aria-label="Önizle">${SH_I.view}</a>`:''}<a class="ic ic-dl" href="${u}" title="İndir" aria-label="İndir">${SH_I.dl}</a>${tq.owner?`<button type="button" class="ic ic-del" data-tqfdel="${esc(f.id)}" title="Sil" aria-label="Sil">${SH_I.del}</button>`:''}</td></tr>`;}).join('');
+  const tline=[...d.events].reverse().map(e=>`<li><div class="sz-ev-h">${tqBadge(e.status)}<b>${esc(fmtDate(e.date))}</b>${tq.owner&&d.events.length>1?`<button type="button" class="ghost sz-evdel" data-tqevdel="${esc(e.id)}" title="Yanlış girilen durum kaydını sil">Sil</button>`:''}</div>
+    <small>${e.reason?`<span>${esc(TQ_REASON[e.reason]||e.reason)}</span> · `:''}<span translate="no">${esc(e.by)}</span></small>${e.note?`<p translate="no">${esc(e.note)}</p>`:''}</li>`).join('');
+  const vc=(l,v)=>`<div class="vcell"><span>${l}</span><strong style="font-size:14px">${v}</strong></div>`;
+  w.innerHTML=`<div class="site-bar"><div class="sz-name"><span class="badge stg">${esc(x.code)}${x.rev?' R'+x.rev:''}</span>${x.subject?`<b translate="no">${esc(x.subject)}</b>`:''}</div>
+    <div class="site-head"><div class="verdict">${vc('Durum',tqBadge(st)+(tqStateSub(x)?`<small class="sz-sub">${tqStateSub(x)}</small>`:''))}${vc('Güncel Tutar (KDV Hariç)',esc(tqMoney(x.amount,x.currency)))}${vc('Teklif Tarihi',x.date?esc(fmtDate(x.date)):'—')}${vc('Geçerlilik',tqValidText(x))}</div>
+    <div class="edit-actions no-print">${ro?'':`<button type="button" class="save" id="tqStatusBtn">Durum Güncelle</button><button type="button" id="tqRevBtn">+ Revizyon</button><button type="button" class="primary" id="tqEditBtn">${ICON_EDIT}Düzenle</button>${x.status==='kabul'&&!d.contract?'<button type="button" class="save" id="tqContractBtn">Sözleşme Aç</button>':''}`}${tq.owner?'<button type="button" class="danger" id="tqDelBtn">Sil</button>':''}</div></div></div>
+    <div class="sz-grid"><div>
+      <section class="box"><h3>Revizyonlar<small>${nf.format(d.revisions.length)} kayıt</small></h3><div class="scroll"><table class="yearly fl-tbl tq-rtbl m-cards"><thead><tr><th>Revizyon</th><th>Tarih</th><th>Tutar</th><th>Geçerlilik</th><th>Not ve Belgeler</th><th>İşlemler</th></tr></thead><tbody>${rrows}</tbody></table></div></section>
+      <section class="box"><h3>Belgeler<small>${d.files.length?nf.format(d.files.length)+' dosya':''}</small></h3>${ro?'':'<div class="sz-upbar"><button type="button" id="tqUpBtn">Belge Yükle</button><span class="note">Güncel revizyona eklenir. Eski bir revizyon için tablodaki "+ Belge"yi kullanın. PDF, Word, Excel, JPG, PNG; en fazla 25 MB.</span></div><input type="file" id="tqPick" multiple hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png">'}<div id="tqUps">${tqUpsHtml()}</div>
+      ${d.files.length?`<div class="scroll"><table class="yearly fl-tbl sz-ftbl m-cards"><thead><tr><th>Belge</th><th>Revizyon</th><th>Yükleyen</th><th>İşlemler</th></tr></thead><tbody>${frows}</tbody></table></div>`:'<p class="note">Henüz belge yüklenmedi.</p>'}</section>${info}</div>
+    <section class="box"><h3>Durum Geçmişi<small>${nf.format(d.events.length)} kayıt</small></h3><ol class="sz-line">${tline}</ol></section></div>`;
+}
+async function tqUpload(qid,files,revId){
+  let ok=0;
+  for(const file of [...files]){
+    const ext=flExt(file.name),item={name:file.name,pct:0,err:''};tq.up.push(item);tqPaintUps();
+    try{
+      if(!FL_TYPES[ext]||FL_VIDEO.test(ext))throw new Error('Bu dosya türü desteklenmiyor');
+      if(file.size>FL_MAX)throw new Error('25 MB sınırını aşıyor');
+      if(!window.VercelBlobClient)throw new Error('Yükleme bileşeni yüklenemedi; sayfayı yenileyin');
+      const safe=file.name.normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9._() -]+/g,'_').slice(-120);
+      const blob=await VercelBlobClient.upload(`quotes/${qid}/${uid()}-${safe}`,file,{access:'private',handleUploadUrl:'/api/files',contentType:FL_TYPES[ext],multipart:file.size>8*1048576,onUploadProgress:p=>{item.pct=p.percentage;tqPaintUps();}});
+      await tqApi('POST','',{action:'quotefile',quote:qid,name:file.name,pathname:blob.pathname,rev:revId||''});
+      item.pct=100;ok++;
+    }catch(e){item.err=e.message;tqPaintUps();}
+  }
+  tq.up=tq.up.filter(u=>u.err);
+  if(ok)toast(ok+' belge yüklendi.');
+  if(tq.id===qid&&view==='quote')await loadQuote();
+  return ok;
+}
+const tqErr=(id,m)=>{$(id).textContent=m;$(id).hidden=false;};
+function tqAmountHint(input,cur,hint){
+  const n=tqParse($(input).value),e=$(hint);
+  e.textContent=n===null?'':Number.isNaN(n)?'Tutarı 12500 ya da 12.500,50 biçiminde yazın.':'Okunan tutar: '+tqMoney(n,$(cur).value);
+  e.classList.toggle('bad',Number.isNaN(n));
+}
+const tqCurOpts=v=>Object.entries(TQ_CUR).map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('');
+const tqStOpts=(keys,v)=>keys.map(k=>`<option value="${k}" ${k===v?'selected':''}>${TQ_ST[k][0]}</option>`).join('');
+const tqReasonOpts=()=>'<option value="">Seçiniz</option>'+Object.entries(TQ_REASON).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+// Teklif penceresi: yeni kayıtta ilk tutar ve durum da girilir; düzenlemede yalnızca bilgiler (tutar revizyondan değişir).
+function tqOpenForm(x){
+  tq.edit=x?x.id:'';x=x||{};
+  $('tqdTitle').textContent=tq.edit?'Teklifi Düzenle':'Yeni Teklif';
+  for(const [id,k] of [['tqCompany','company'],['tqPerson','person'],['tqSubject','subject'],['tqNote','note']])$(id).value=x[k]||'';
+  const mine=me.name||'';
+  $('tqOwner').innerHTML='<option value="">Seçiniz</option>'+[...new Set([x.owner,...tqOwners()].filter(Boolean))].map(v=>`<option value="${esc(v)}" ${v===(tq.edit?x.owner:mine)?'selected':''}>${esc(v)}</option>`).join('');
+  $('tqProject').innerHTML='<option value="">Proje Yok</option>'+db.sites.map(p=>`<option value="${esc(p.id)}" ${p.id===x.siteId?'selected':''}>${esc(tqSite(p.id))}</option>`).join('');
+  $('tqPickCt').hidden=$('tqNewCt').hidden=isRestricted();
+  $('tqFirst').hidden=!!tq.edit;$('tqFormNote').textContent=tq.edit?'Tutar ve geçerlilik, revizyon satırından değiştirilir.':'Teklif numarası kayıtta otomatik verilir. Yalnızca firma ve teklif tarihi zorunlu.';
+  if(!tq.edit){$('tqDate').value=todayStr();$('tqValid').value='';$('tqAmount').value='';$('tqCur').innerHTML=tqCurOpts('USD');$('tqStatus').innerHTML=tqStOpts(TQ_PICK,'hazirlaniyor');$('tqReason').innerHTML=tqReasonOpts();$('tqReasonBox').hidden=true;$('tqFile').value='';$('tqHint').textContent='';}
+  $('tqErr').hidden=true;$('tqSave').disabled=false;$('tqFormDlg').showModal();$('tqSubject').focus();
+}
+async function tqSaveForm(){
+  const v=i=>$(i).value.trim(),bad=m=>{tqErr('tqErr',m);$('tqSave').disabled=false;};
+  const body={company:v('tqCompany'),person:v('tqPerson'),subject:v('tqSubject'),owner:v('tqOwner'),siteId:v('tqProject'),note:v('tqNote')};
+  if(!body.company)return bad('Firmayı "Kişilerden Seç" ya da "Yeni Kişi" ile belirleyin.');
+  if(!tq.edit){
+    const amount=tqParse(v('tqAmount'));
+    if(!v('tqDate'))return bad('Teklif tarihini girin.');
+    if(Number.isNaN(amount))return bad('Tutarı 12500 ya da 12.500,50 biçiminde yazın.');
+    if(v('tqValid')&&v('tqValid')<v('tqDate'))return bad('Geçerlilik tarihi teklif tarihinden önce olamaz.');
+    if(v('tqStatus')==='red'&&!v('tqReason'))return bad('Reddedilme nedenini seçin.');
+    Object.assign(body,{date:v('tqDate'),amount,currency:v('tqCur'),validUntil:v('tqValid'),status:v('tqStatus'),reason:v('tqReason')});
+  }
+  $('tqSave').disabled=true;
+  try{
+    if(tq.edit){await tqApi('PUT','quote='+encodeURIComponent(tq.edit),body);$('tqFormDlg').close();toast('Teklif güncellendi.');tq.loaded=false;await loadQuote();return;}
+    const files=[...$('tqFile').files];
+    const d=await tqApi('POST','quote=new',body);
+    $('tqFormDlg').close();toast(d.quote.code+' oluşturuldu.');tq.loaded=false;tqGo(d.quote.id);
+    if(files.length)await tqUpload(d.quote.id,files,d.revId);
+  }catch(e){bad(e.message);}
+}
+// Revizyon penceresi: yeni revizyon (güncel değerler hazır gelir) ya da var olanı düzeltme.
+function tqOpenRev(r){
+  const d=tq.one;if(!d)return;
+  tq.revEdit=r?r.id:'';const last=d.revisions[d.revisions.length-1],base=r||last;
+  $('tqrTitle').textContent=r?'Revizyonu Düzenle':'Yeni Revizyon';
+  $('tqrDate').value=r?r.date:todayStr();$('tqrValid').value=r?r.validUntil:'';
+  $('tqrAmount').value=base.amount==null?'':new Intl.NumberFormat('de-DE',{maximumFractionDigits:2}).format(base.amount);
+  $('tqrCur').innerHTML=tqCurOpts(base.currency);$('tqrNote').value=r?r.note:'';
+  $('tqrNewOnly').hidden=!!r;$('tqrStatus').innerHTML=tqStOpts(['hazirlaniyor','gonderildi'],'gonderildi');$('tqrFile').value='';
+  tqAmountHint('tqrAmount','tqrCur','tqrHint');$('tqrErr').hidden=true;$('tqrSave').disabled=false;$('tqRevDlg').showModal();$('tqrAmount').focus();
+}
+async function tqSaveRev(){
+  const id=tq.id,v=i=>$(i).value.trim(),amount=tqParse(v('tqrAmount'));
+  if(!v('tqrDate'))return tqErr('tqrErr','Teklif tarihini girin.');
+  if(Number.isNaN(amount))return tqErr('tqrErr','Tutarı 12500 ya da 12.500,50 biçiminde yazın.');
+  if(v('tqrValid')&&v('tqrValid')<v('tqrDate'))return tqErr('tqrErr','Geçerlilik tarihi teklif tarihinden önce olamaz.');
+  const body={date:v('tqrDate'),amount,currency:v('tqrCur'),validUntil:v('tqrValid'),revNote:v('tqrNote'),status:v('tqrStatus')};
+  $('tqrSave').disabled=true;
+  try{
+    if(tq.revEdit){await tqApi('PUT','quoterev='+encodeURIComponent(tq.revEdit),body);$('tqRevDlg').close();toast('Revizyon güncellendi.');tq.loaded=false;await loadQuote();return;}
+    const files=[...$('tqrFile').files];
+    const d=await tqApi('POST','quote='+encodeURIComponent(id)+'&rev=1',body);
+    $('tqRevDlg').close();toast('R'+d.quote.rev+' eklendi.');tq.loaded=false;
+    if(files.length)await tqUpload(id,files,d.revId);else await loadQuote();
+  }catch(e){$('tqrSave').disabled=false;tqErr('tqrErr',e.message);}
+}
+function tqOpenStatus(){
+  const x=tq.one&&tq.one.quote;if(!x)return;
+  const next=x.status==='hazirlaniyor'?'gonderildi':x.status==='gonderildi'?'gorusuluyor':x.status==='gorusuluyor'?'kabul':x.status;
+  $('tqsStatus').innerHTML=tqStOpts(TQ_PICK,next);$('tqsReason').innerHTML=tqReasonOpts();$('tqsReasonBox').hidden=next!=='red';
+  $('tqsDate').value=todayStr();$('tqsNote').value='';$('tqsErr').hidden=true;$('tqsSave').disabled=false;$('tqStatusDlg').showModal();$('tqsStatus').focus();
+}
+async function tqSaveStatus(){
+  const status=$('tqsStatus').value,date=$('tqsDate').value,reason=$('tqsReason').value;
+  if(!date)return tqErr('tqsErr','Tarihi girin.');
+  if(status==='red'&&!reason)return tqErr('tqsErr','Reddedilme nedenini seçin.');
+  $('tqsSave').disabled=true;
+  try{await tqApi('POST','quote='+encodeURIComponent(tq.id)+'&status=1',{status,date,reason,note:$('tqsNote').value});$('tqStatusDlg').close();toast('Durum güncellendi.');tq.loaded=false;await loadQuote();}
+  catch(e){$('tqsSave').disabled=false;tqErr('tqsErr',e.message);}
+}
+// Kabul edilen teklif: sözleşme penceresi firma, kişi, konu ve sorumlu dolu açılır; kaydedilince teklife bağlanır.
+async function tqOpenContract(x){
+  if(!sz.loaded)await loadContracts();
+  szOpenForm({company:x.company,person:x.person,subject:[x.code,x.subject].filter(Boolean).join(' · '),owner:x.owner,sites:[]});
+  sz.fromQuote=x.id;
+}
+// Daily Toplantı Notları kutusu: geçerliliği dolmak üzere / yeni dolmuş ve 7 gün ya da daha uzun süredir yanıtsız teklifler.
+function tqDailyRows(){
+  const out=[];
+  for(const x of tq.rows){
+    if(x.status!=='gonderildi'&&x.status!=='gorusuluyor')continue;
+    const n=x.validUntil?szDays(x.validUntil):null;
+    if(n!==null&&n>=0&&n<=TQ_WARN)out.push([0,n,x,`<span class="badge" style="--c:var(--stg-09)">${n===0?'Bugün doluyor':n+' gün kaldı'}</span>`,'Geçerlilik: '+fmtDate(x.validUntil)]);
+    else if(n!==null&&n<0&&n>=-30)out.push([0,n,x,`<span class="badge" style="--c:var(--s-red)">${-n} gün önce doldu</span>`,'Geçerlilik: '+fmtDate(x.validUntil)]);
+    else if(tqWaitDays(x)>=TQ_WAIT)out.push([1,-tqWaitDays(x),x,`<span class="badge" style="--c:var(--s-inceleme)">${tqWaitDays(x)} gündür yanıt bekliyor</span>`,'Gönderildi']);
+  }
+  return out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+}
+function tqDailyHtml(){
+  const r=tqDailyRows();
+  const body=r.length?`<table class="u-tbl dy-tbl"><colgroup><col style="width:36%"><col style="width:38%"><col style="width:26%"></colgroup><thead><tr><th>Teklif</th><th>Ayrıntı</th><th>Zaman</th></tr></thead><tbody>${r.slice(0,10).map(([,,x,when,what])=>`<tr data-tqopen="${esc(x.id)}" tabindex="0" role="button"><td><b>${esc(x.code)}</b> <span translate="no">${esc(x.company)}</span></td><td>${esc(tqMoney(x.amount,x.currency))} · <span>${esc(what)}</span>${x.owner?`<br><small translate="no">${esc(x.owner)}</small>`:''}</td><td>${when}</td></tr>`).join('')}</tbody></table>`:'<p class="note">Süresi yaklaşan ya da yanıt bekleyen teklif yok.</p>';
+  return `<section class="box dcard"><h3>6. Teklif Hatırlatmaları<small>7 gün içinde dolacak ve 7+ gündür yanıtsız · ${r.length}</small></h3><div class="dbody">${body}</div></section>`;
+}
+document.addEventListener('input',e=>{const el=e.target;
+  if(el.id==='tqAmount'){tqAmountHint('tqAmount','tqCur','tqHint');return;}
+  if(el.id==='tqrAmount'){tqAmountHint('tqrAmount','tqrCur','tqrHint');return;}
+  if(view==='quotes'&&el.dataset&&el.dataset.tqf){tq.f[el.dataset.tqf]=el.value;paintQuotes();}
+});
+document.addEventListener('change',e=>{const el=e.target;
+  if(el.id==='tqCur'){tqAmountHint('tqAmount','tqCur','tqHint');return;}
+  if(el.id==='tqrCur'){tqAmountHint('tqrAmount','tqrCur','tqrHint');return;}
+  if(el.id==='tqStatus'){$('tqReasonBox').hidden=el.value!=='red';return;}
+  if(el.id==='tqsStatus'){$('tqsReasonBox').hidden=el.value!=='red';return;}
+  if(el.id==='tqPick'){if(el.files.length)tqUpload(tq.id,el.files,tq.pickRev);return;}
+  if(view==='quotes'&&el.dataset&&el.dataset.tqf){tq.f[el.dataset.tqf]=el.value;paintQuotes();}
+});
+document.addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('tr[data-tqopen]');if(r&&e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tqGo(r.dataset.tqopen);}});
+document.addEventListener('click',async e=>{
+  const t=e.target;if(!t.closest)return;
+  const setParty=c=>{const name=ctName(c);$('tqCompany').value=c.company||name;$('tqPerson').value=c.company?name:'';$('tqErr').hidden=true;};
+  if(t.closest('#tqPickCt')||(t.id==='tqCompany'&&!isRestricted())){openCtPicker(setParty,'Satıra tıklayın; firma ve ilgili kişi teklife işlenir.');return;}
+  if(t.closest('#tqNewCt')){openCtNew(setParty);return;}
+  if(t.closest('#tqCancel')){$('tqFormDlg').close();return;}
+  if(t.closest('#tqSave')){tqSaveForm();return;}
+  if(t.closest('#tqrCancel')){$('tqRevDlg').close();return;}
+  if(t.closest('#tqrSave')){tqSaveRev();return;}
+  if(t.closest('#tqsCancel')){$('tqStatusDlg').close();return;}
+  if(t.closest('#tqsSave')){tqSaveStatus();return;}
+  const row=t.closest('tr[data-tqopen]');if(row&&(view==='quotes'||view==='daily')){tqGo(row.dataset.tqopen);return;}
+  if(view==='quotes'){
+    if(t.closest('#tqNew')){tqOpenForm(null);return;}
+    if(t.closest('#tqClear')){tq.f={q:'',state:'',owner:''};renderQuotes();return;}
+    const st=t.closest('[data-tqstate]');if(st){tq.f.state=tq.f.state===st.dataset.tqstate?'':st.dataset.tqstate;const s=$('tqFState');if(s)s.value=tq.f.state;paintQuotes();}
+    return;
+  }
+  if(view!=='quote'||!tq.one||!tq.one.quote)return;
+  const x=tq.one.quote;
+  const toSite=t.closest('[data-tqsite]');if(toSite){e.preventDefault();openSite(toSite.dataset.tqsite);return;}
+  const toCon=t.closest('[data-tqcon]');if(toCon){e.preventDefault();szGo(toCon.dataset.tqcon);return;}
+  if(t.closest('#tqStatusBtn')){tqOpenStatus();return;}
+  if(t.closest('#tqRevBtn')){tqOpenRev(null);return;}
+  if(t.closest('#tqEditBtn')){if(!tq.loaded)await loadQuotes();tqOpenForm(x);return;}
+  if(t.closest('#tqUpBtn')){const rv=tq.one.revisions;tq.pickRev=rv.length?rv[rv.length-1].id:'';$('tqPick').value='';$('tqPick').click();return;}   // üstteki düğme: güncel revizyona yükler
+  const rf=t.closest('[data-tqrevfile]');if(rf){tq.pickRev=rf.dataset.tqrevfile;$('tqPick').value='';$('tqPick').click();return;}
+  const re_=t.closest('[data-tqrevedit]');if(re_){const r=tq.one.revisions.find(v=>v.id===re_.dataset.tqrevedit);if(r)tqOpenRev(r);return;}
+  try{
+    if(t.closest('#tqContractBtn')){await tqOpenContract(x);return;}
+    if(t.closest('#tqDelBtn')){if(!await ask(x.code+' silinsin mi? Çöp Kutusu\'na taşınır; sahip hesap 30 gün içinde geri alabilir.','Teklifi Sil'))return;await tqApi('DELETE','quote='+encodeURIComponent(x.id));toast('Teklif silindi.');tq.loaded=false;view='quotes';render();return;}
+    const fd=t.closest('[data-tqfdel]');if(fd){const f=tq.one.files.find(v=>v.id===fd.dataset.tqfdel);if(!await ask((f?f.label||f.name:'Bu belge')+' silinsin mi? Çöp Kutusu\'na taşınır; sahip hesap 30 gün içinde geri alabilir.','Belgeyi Sil'))return;await tqApi('DELETE','quotefile='+encodeURIComponent(fd.dataset.tqfdel));toast('Belge silindi.');await loadQuote();return;}
+    const rd=t.closest('[data-tqrevdel]');if(rd){if(!await ask('Bu revizyon ve belgeleri silinsin mi? Çöp Kutusu\'na taşınır; sahip hesap 30 gün içinde geri alabilir.','Revizyonu Sil'))return;await tqApi('DELETE','quoterev='+encodeURIComponent(rd.dataset.tqrevdel));toast('Revizyon silindi.');tq.loaded=false;await loadQuote();return;}
+    const ed=t.closest('[data-tqevdel]');if(ed){if(!await ask('Bu durum kaydı silinsin mi? Yanlış girilen kayıtlar için kullanın; geri alınamaz.','Sil'))return;await tqApi('DELETE','quoteevent='+encodeURIComponent(ed.dataset.tqevdel));toast('Durum kaydı silindi.');tq.loaded=false;await loadQuote();}
+  }catch(err){toast(err.message);}
+});
 /* ---------- Çöp Kutusu (yalnızca sahip hesap): silinen proje, dosya, not ve sevkiyatlar 30 gün bekler ---------- */
-const TR_KIND={contract:'Sözleşme',contractfile:'Sözleşme Belgesi',prospect:'Aday Müşteri',site:'Proje',sitefile:'Proje Dosyası',note:'Şirket İçi Not',ship:'Sevkiyat',shipfile:'Sevkiyat Belgesi'};
+const TR_KIND={quote:'Teklif',quotefile:'Teklif Belgesi',quoterev:'Teklif Revizyonu',contract:'Sözleşme',contractfile:'Sözleşme Belgesi',prospect:'Aday Müşteri',site:'Proje',sitefile:'Proje Dosyası',note:'Şirket İçi Not',ship:'Sevkiyat',shipfile:'Sevkiyat Belgesi'};
 const trs={items:[],loaded:false,busy:false,err:'',days:30};
 async function trashApi(method,body){
   const r=await fetch('/api/activity?trash=1',{method,credentials:'same-origin',headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
@@ -3511,7 +3845,7 @@ function renderTrash(){
 function paintTrash(){
   const body=!trs.loaded?'<p class="note">Yükleniyor…</p>':trs.err?`<p class="alert">${esc(trs.err)}</p>`:!trs.items.length?'<p class="note" style="padding:18px 0">Çöp kutusu boş.</p>'
     :`<div class="scroll"><table class="yearly fl-tbl trash-tbl m-cards"><colgroup><col style="width:14%"><col style="width:36%"><col style="width:15%"><col style="width:15%"><col style="width:10%"><col style="width:10%"></colgroup><thead><tr><th>Tür</th><th>Silinen Kayıt</th><th>Silen</th><th>Silinme Tarihi</th><th class="num">Kalan Süre</th><th>İşlem</th></tr></thead><tbody>${trs.items.map(x=>`<tr><td><span class="badge stg">${esc(TR_KIND[x.kind]||x.kind)}</span></td><td><b translate="no">${esc(x.title)}</b>${x.context?`<span class="sub">${esc(x.context)}</span>`:''}</td><td translate="no">${esc(x.deletedBy||'—')}</td><td>${esc(fmtTs(x.deletedAt))}</td><td class="num">${nf.format(x.daysLeft)} gün</td><td><button type="button" class="primary" data-trres="${esc(x.id)}">Geri Al</button></td></tr>`).join('')}</tbody></table></div>`;
-  $('view').innerHTML=`<section class="box"><h3>Çöp Kutusu<small>${trs.items.length?nf.format(trs.items.length)+' kayıt':''}</small></h3><p class="note" style="margin:0 0 12px">Silinen proje, proje dosyası, şirket içi not, sevkiyat, sevkiyat belgesi, aday müşteri, sözleşme ve sözleşme belgesi 30 gün burada bekler, sonra kalıcı olarak silinir. Görev, kişi, toplantı notu, lead ve kayıtlı saha kartı silmeleri buraya gelmez.</p>${body}</section>`;
+  $('view').innerHTML=`<section class="box"><h3>Çöp Kutusu<small>${trs.items.length?nf.format(trs.items.length)+' kayıt':''}</small></h3><p class="note" style="margin:0 0 12px">Silinen proje, proje dosyası, şirket içi not, sevkiyat, sevkiyat belgesi, aday müşteri, sözleşme, sözleşme belgesi ve teklif (belge ve revizyonlarıyla) 30 gün burada bekler, sonra kalıcı olarak silinir. Görev, kişi, toplantı notu, lead ve kayıtlı saha kartı silmeleri buraya gelmez.</p>${body}</section>`;
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest&&e.target.closest('[data-trres]');if(!b||view!=='trash')return;
@@ -3972,14 +4306,15 @@ const NAV_ICON={"ovw": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"curren
 NAV_ICON.ships='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.4 17.5 21 12H3l1.6 5.5"/><path d="M12 12V6M7 12V8h10v4"/></svg>';
 NAV_ICON.trash='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 NAV_ICON.prospects='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>';
+NAV_ICON.quotes='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>';
 NAV_ICON.contracts='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h6"/><path d="m8 18 2-2 2 2 4-4"/></svg>';
 const HUBS={
   proj:{t:'Projeler',items:[['add','Yeni Proje Ekle','Yeni bir saha projesi kaydı açın.'],['list','Proje Listesi','Tüm projeler: aşama, durum, güç ve skor.'],['planner','Proje Görev Listesi','Projelere bağlı görevler, sorumlular ve terminler.'],['ships','Sevkiyatlar','Çin\'den gelen konteynerler, içindeki ürünler ve hangi projeye gidecekleri.']]},
   meet:{t:'Toplantılar',items:[['daily','Daily Toplantı Notları','Bugün konuşulacaklar: gecikmiş görevler, yeni notlar, güncellenmeyen projeler.'],['meetings','Toplantı Notları','Yapılan toplantıların kayıtları.']]},
-  market:{t:'İş Geliştirme',items:[['leads','Lead Havuzu','Aranacak firma listesi ve arama notları.'],['prospects','Aday Müşteriler','Henüz temas etmediğiniz, kendi seçtiğiniz firma ve kişiler.'],['contacts','Müşteri Bilgileri','Şirketler ve iletişim kişileri.'],['contracts','Sözleşme Takibi','NDA, MoU ve diğer sözleşmeler: aşaması, kimde beklediği ve bitiş tarihi.'],['rakip','Rakip Analizi','Çevredeki şarj istasyonları ve anlık doluluk.'],['roi','ROI Hesaplayıcı','Gelir paylaşımı ve geri dönüş senaryoları.']]},
+  market:{t:'İş Geliştirme',items:[['leads','Lead Havuzu','Aranacak firma listesi ve arama notları.'],['prospects','Aday Müşteriler','Henüz temas etmediğiniz, kendi seçtiğiniz firma ve kişiler.'],['contacts','Müşteri Bilgileri','Şirketler ve iletişim kişileri.'],['quotes','Teklif Takibi','Firmalara gönderilen teklifler: numara, revizyon, tutar, durum ve belgeler.'],['contracts','Sözleşme Takibi','NDA, MoU ve diğer sözleşmeler: aşaması, kimde beklediği ve bitiş tarihi.'],['rakip','Rakip Analizi','Çevredeki şarj istasyonları ve anlık doluluk.'],['roi','ROI Hesaplayıcı','Gelir paylaşımı ve geri dönüş senaryoları.']]},
   admin:{t:'Yönetim',items:[['users','Kullanıcı Yönetimi','Hesaplar, roller ve şifreler.'],['trash','Çöp Kutusu','Silinen proje, dosya ve notlar 30 gün burada bekler.'],['activity','İşlem Geçmişi','Sistemde yapılan işlemlerin kaydı.']]}
 };
-const HUB_VIEW={contracts:'contracts',prospects:'prospects',list:'locations',planner:'planner',ships:'ships',daily:'daily',meetings:'meetings',leads:'leads',contacts:'contacts',rakip:'rakip',roi:'roi',users:'users',activity:'activity',trash:'trash'};
+const HUB_VIEW={quotes:'quotes',contracts:'contracts',prospects:'prospects',list:'locations',planner:'planner',ships:'ships',daily:'daily',meetings:'meetings',leads:'leads',contacts:'contacts',rakip:'rakip',roi:'roi',users:'users',activity:'activity',trash:'trash'};
 let hubKey='proj';
 // Hesabın görebildiği kutucuklar (Kısıtlı Kullanıcı Kayıtlar sayfalarını ve yazma işlemlerini görmez).
 const hubCan=k=>k==='users'||k==='activity'||k==='trash'?!!me.owner:k==='add'?!isRO():REC_NAV.includes(k)?!isRestricted():true;
@@ -3995,6 +4330,7 @@ function openHub(h){
   guard(()=>{view='hub';hubKey=h;render();window.scrollTo(0,0);});
 }
 function hubStat(k){
+  if(k==='quotes'&&tq.loaded){const w=tq.rows.filter(x=>tqState(x)==='gonderildi'||tqState(x)==='gorusuluyor').length;return tq.rows.length?nf.format(tq.rows.length)+' teklif'+(w?' · '+nf.format(w)+' yanıt bekliyor':''):'';}
   if(k==='contracts'&&sz.loaded){const a=sz.rows.filter(szOpen).length,w=sz.rows.filter(x=>szExpiry(x)==='yakin').length;return sz.rows.length?nf.format(sz.rows.length)+' sözleşme'+(a?' · '+nf.format(a)+' süreçte':'')+(w?' · '+nf.format(w)+' bitiyor':''):'';}
   if(k==='prospects'&&pr.loaded){const n=pr.rows.length,w=pr.rows.filter(x=>x.status==='Temas Edilmedi').length;return n?nf.format(n)+' aday'+(w?' · '+nf.format(w)+' temas edilmedi':''):'';}
   if(k==='ships'&&sh.loaded){const n=sh.list.filter(x=>x.status!=='teslim').length,free=sh.list.reduce((a,x)=>a+Math.max(0,shTot(x).free),0);return sh.list.length?nf.format(n)+' açık sevkiyat'+(free?' · '+nf.format(free)+' ürün atanmamış':''):'';}
@@ -4012,6 +4348,7 @@ function renderHub(){
   // Görev sayıları sunucudan gelince kutucuklara yazılır.
   if(mode==='cloud'&&!pr.loaded&&it.some(x=>x[0]==='prospects'))loadProspects();
   if(mode==='cloud'&&!sz.loaded&&it.some(x=>x[0]==='contracts'))loadContracts();
+  if(mode==='cloud'&&!tq.loaded&&it.some(x=>x[0]==='quotes'))loadQuotes();
   if(mode==='cloud'&&!pl.loaded&&it.some(x=>x[0]==='planner'||x[0]==='daily'))loadTasks().then(()=>{if(view==='hub')document.querySelectorAll('[data-hubstat]').forEach(e=>{e.textContent=hubStat(e.dataset.hubstat);});}).catch(()=>{});
 }
 function renderHubStats(){document.querySelectorAll('[data-hubstat]').forEach(e=>{e.textContent=hubStat(e.dataset.hubstat);});}
@@ -4348,6 +4685,7 @@ function backTarget(){
   if(dyBack&&view!=='daily')return {label:'Daily Toplantı Notları',go:()=>{dyBack=false;view='daily';}};
   if(view==='site')return {label:'Proje Listesi',go:()=>{view='locations';}};
   if(view==='contract')return {label:'Sözleşme Takibi',go:()=>{view='contracts';}};
+  if(view==='quote')return {label:'Teklif Takibi',go:()=>{view='quotes';}};
   if(view==='ship')return {label:'Sevkiyatlar',go:()=>{view='ships';}};
   const h=hubOf(view);
   if(h&&hubItems(h).length>1)return {label:HUBS[h].t,go:()=>{view='hub';hubKey=h;}};
@@ -4370,6 +4708,7 @@ async function renderDaily(){
     try{await loadTasks();tasks=pl.tasks||[];}catch(e){tasks=[];}
     try{const r=await fetch('/api/notes?recent='+DY_NOTE_DAYS,{credentials:'same-origin'});if(r.ok)notes=(await r.json()).notes||[];}catch(e){notes=[];}
     await loadContracts();
+    await loadQuotes();
   }
   if(view!=='daily')return;
   const d0=new Date(),today=d0.getFullYear()+'-'+String(d0.getMonth()+1).padStart(2,'0')+'-'+String(d0.getDate()).padStart(2,'0');
@@ -4393,7 +4732,7 @@ async function renderDaily(){
   $('view').innerHTML='<div class="dash">'+sec('1. Gecikmiş ve Bugün Biten Görevler','Önce bunlar',due.length,dyRows(due,'Görev','Durum',mode==='cloud'?'Gecikmiş ya da bugün biten görev yok.':'Görevler için sunucu bağlantısı gerekli.'))
     +sec('2. Şirket İçi Bilgilendirme','Son '+DY_NOTE_DAYS+' gün',noteRows.length,dyRows(noteRows,'Not','Zaman','Son günlerde eklenen şirket içi not yok.'))
     +sec('3. Güncellenmeyen Projeler',DY_QUIET+'+ gündür',quiet.length,dyRows(quiet,'İl','Güncelleme','Bütün açık projeler güncel.'))
-    +sec('4. Son 24 Saatte Güncellenenler','Dünden beri',fresh.length,dyRows(fresh,'İl','Güncelleme','Son 24 saatte güncellenen proje yok.'))+(sz.loaded&&!sz.err?szDailyHtml():'')+'</div>';
+    +sec('4. Son 24 Saatte Güncellenenler','Dünden beri',fresh.length,dyRows(fresh,'İl','Güncelleme','Son 24 saatte güncellenen proje yok.'))+(sz.loaded&&!sz.err?szDailyHtml():'')+(tq.loaded&&!tq.err?tqDailyHtml():'')+'</div>';
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('#ovwFlt')){ovwNoPassive=!ovwNoPassive;try{localStorage.setItem('saha-ovw-nopassive',ovwNoPassive?'1':'0');}catch(x){}renderPortfolio();return;}
