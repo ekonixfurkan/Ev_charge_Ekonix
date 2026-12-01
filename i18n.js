@@ -427,6 +427,7 @@
     'Ürün eklemek için sağ üstteki "Düzenle"ye basın.': 'To add products, press "Edit" at the top right.',
     'Henüz hiçbir ürün bir projeye atanmadı.': 'No product has been allocated to a project yet.',
     'Önizle': 'Preview',
+    'Fotoğraf Çek': 'Take Photo',
     'Öne Çıkan Başlıklar': 'Key Highlights',
     'Tamamını Göster': 'Show All',
     'Teklifi Aç': 'Open Quote',

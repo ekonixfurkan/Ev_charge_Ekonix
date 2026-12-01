@@ -1214,6 +1214,7 @@ window.I18N_ZH = {
    "Ürün eklemek için sağ üstteki \"Düzenle\"ye basın.": "如需添加产品，请点击右上角“编辑”。",
    "Henüz hiçbir ürün bir projeye atanmadı.": "尚无产品分配到项目。",
    "Önizle": "预览",
+   "Fotoğraf Çek": "拍照",
    "Öne Çıkan Başlıklar": "重点事项",
    "Tamamını Göster": "显示全部",
    "Teklifi Aç": "打开报价",

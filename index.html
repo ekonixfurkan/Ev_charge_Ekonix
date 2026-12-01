@@ -412,6 +412,12 @@ dialog#tqFormDlg{width:min(1000px,95vw)}#tqFormDlg .pr-grid{grid-template-column
 @media (max-width:760px){#tqFormDlg .pr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .verdict .vcell strong .badge{color:var(--c,var(--ink2));font-size:11px;font-weight:600;text-transform:none;letter-spacing:0;margin:0}
 .verdict .vcell strong .sz-sub{text-transform:none;letter-spacing:0}
+/* Altyapı ve Güç: başlık altında fotoğraf çekme düğmesi ve o başlığın fotoğrafları */
+.shot-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}.shot-bar:not(:has(button)):not(:has(.shot-list>*)){display:none}
+.shot-btn{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;font-size:12px;font-weight:600}
+.shot-list{display:contents}.shot-list a{display:block;width:52px;height:52px;border:1px solid var(--hair-strong);border-radius:var(--radius);overflow:hidden;background:var(--soft)}.shot-list img{display:block;width:100%;height:100%;object-fit:cover}
+.shot-up{font-size:12px;color:var(--muted)}.shot-up.err{color:var(--no);font-weight:700}
+@media (max-width:700px){.shot-btn{flex:1 1 100%;justify-content:center;min-height:46px;font-size:14px}.shot-list a{width:64px;height:64px}}
 .sz-sub{display:block;font-size:11px;color:var(--muted);font-weight:500}.sz-sub.warn{color:var(--risk);font-weight:700}.sz-sub.late{color:var(--no);font-weight:700}
 .fl-tbl.sz-tbl{table-layout:fixed;width:100%;min-width:1250px}.fl-tbl.sz-tbl th,.fl-tbl.sz-tbl td{text-align:left;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;padding-left:8px;padding-right:8px}.fl-tbl.sz-tbl th{white-space:nowrap;overflow-wrap:normal}
 .fl-tbl.sz-tbl tbody tr{cursor:pointer}.fl-tbl.sz-tbl td .badge{white-space:normal;text-align:left}
@@ -1356,6 +1362,8 @@ body.sk-open{overflow:hidden}
   body.sk-open .sk-doc{padding:0!important}
   body.sk-open .sk-page{margin:0!important;box-shadow:none!important;width:auto!important;min-height:0!important;height:273mm;padding:0!important;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body.sk-open .sk-page:last-child{break-after:auto;page-break-after:auto}
+  /* Telefon ve tablet: yazıcı kendi kenar boşluklarını koyar, sayfaya daha az yer kalır. Sabit 273 mm taşar (alt bilgi boş sayfaya düşer). */
+  body.sk-open.sk-mob .sk-page{height:auto!important;min-height:212mm!important;overflow:hidden}
   body.sk-open .sk-page table{font-size:11.5px!important}
   body.sk-open .sk-tbl th,body.sk-open .sk-tbl td,body.sk-open .sk-meta th,body.sk-open .sk-meta td{padding:8px 10px!important}
   body.sk-open .sk-page [contenteditable]:empty::before{content:""}
@@ -2477,7 +2485,26 @@ function guard(fn){
   if(!siteEdit||!editDirty){if(siteEdit)exitEdit();fn();return;}
   ask('Kaydedilmemiş değişiklikler var. Vazgeçip çıkılsın mı?','Değişiklikleri At').then(ok=>{if(!ok)return;cancelEdit(true);fn();});
 }
+// Telefon/tablette her kart sayfası tek kâğıda sığdırılır: doğal yüksekliği sınırı aşan sayfa o oranda küçültülür.
+const SK_SAFE_MM=220;
+const skTouch=()=>/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia('(pointer:coarse)').matches);
+function skFitPrint(){
+  const v=$('skView');if(!v||v.hidden||!skTouch())return;
+  document.body.classList.add('sk-mob');
+  v.querySelectorAll('.sk-page').forEach(p=>{
+    skPlain(p);
+    // Ölçüm: kâğıttaki genişlikte, kenar boşluksuz bir kopyanın yüksekliği.
+    const c=p.cloneNode(true);c.removeAttribute('id');c.style.cssText='position:absolute;left:-9999px;top:0;width:188mm;height:auto;min-height:0;margin:0;padding:0;box-shadow:none';
+    p.parentNode.appendChild(c);const mm=c.offsetHeight/(96/25.4);c.remove();
+    // Genişlik sabit tutulur: böylece yükseklik tam küçültme oranında azalır (fotoğraf kareleri genişliğe göre büyümez); sayfa ortalanır.
+    if(mm>SK_SAFE_MM){p.style.zoom=String(Math.floor(SK_SAFE_MM/mm*1000)/1000);p.style.setProperty('width','188mm','important');p.style.setProperty('margin','0 auto','important');}
+  });
+}
+const skPlain=p=>{p.style.zoom='';p.style.removeProperty('width');p.style.removeProperty('margin');};
+function skUnfitPrint(){document.body.classList.remove('sk-mob');document.querySelectorAll('#skView .sk-page').forEach(skPlain);}
+window.addEventListener('afterprint',skUnfitPrint);
 window.addEventListener('beforeprint',()=>{
+  skFitPrint();
   document.body.dataset.print=view;
   const x=view==='site'?cur():null;
   if(x){$('phTitle').textContent=(x.name||'Proje')+' · Proje Raporu';$('phMeta').textContent=new Date().toLocaleString(LOC,{dateStyle:'long',timeStyle:'short'})+(me.email?' · '+(me.name||me.email):'');}
@@ -2490,6 +2517,39 @@ document.addEventListener('click',e=>{
   if(b.id==='editStart')startEdit();else if(b.id==='editSave')saveEdit();else cancelEdit();
 });
 
+// Keşif fotoğrafı: başlığın altındaki düğme telefonda kamerayı açar. Fotoğraf projenin "Saha Fotoğrafları" klasörüne,
+// başlık adıyla kaydedilir; hangi başlığa ait olduğu dosya adından anlaşılır (ayrı tablo yoktur). Düzenle moduna gerek yoktur.
+const SHOT_FOLDER='Saha Fotoğrafları';
+let shotFor=null;
+const SHOT_ICON='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>';
+function shotBar(title){
+  const ro=isRO()||mode!=='cloud';
+  return `<div class="shot-bar no-print" data-shotbar="${esc(title)}">${ro?'':`<button type="button" class="shot-btn" data-shot="${esc(title)}">${SHOT_ICON}<span>Fotoğraf Çek</span></button>`}<div class="shot-list"></div></div>`;
+}
+function paintShots(){
+  if(view!=='site')return;
+  document.querySelectorAll('#view [data-shotbar]').forEach(bar=>{
+    const pre=bar.dataset.shotbar+' - ',mineSite=fl.site===activeId;
+    const pics=mineSite?fl.files.filter(f=>f.folder===SHOT_FOLDER&&String(f.name).startsWith(pre)):[];
+    const ups=mineSite?fl.uploading.filter(u=>String(u.name).startsWith(pre)):[];
+    const html=pics.map(f=>`<a href="/api/files?download=${esc(f.id)}&inline=1" target="_blank" rel="noopener" title="${esc(f.name)}"><img src="/api/files?download=${esc(f.id)}&inline=1" alt="" loading="lazy"></a>`).join('')
+      +ups.map(u=>`<span class="shot-up${u.err?' err':''}">${u.err?esc(u.err):'<span>Yükleniyor…</span> '+Math.round(u.pct||0)+'%'}</span>`).join('');
+    const box=bar.querySelector('.shot-list');if(box.dataset.sig!==html){box.dataset.sig=html;box.innerHTML=html;}
+  });
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-shot]');if(!b||isRO())return;
+  const s=cur();if(!s)return;
+  shotFor={site:s.id,title:b.dataset.shot};$('shotPick').value='';$('shotPick').click();
+});
+document.addEventListener('change',e=>{
+  if(e.target.id!=='shotPick'||!e.target.files.length||!shotFor)return;
+  const s=cur();if(!s||s.id!==shotFor.site)return;   // kamera açıkken başka projeye geçildiyse yanlış projeye yazılmaz
+  const file=e.target.files[0],ext=flExt(file.name)||(file.type==='image/png'?'png':'jpg');
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const name=`${shotFor.title} - ${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}.${p(d.getMinutes())}.${p(d.getSeconds())}.${ext}`;
+  flUploadFiles(SHOT_FOLDER,[new File([file],name,{type:file.type||'image/jpeg'})]);
+});
 function renderSite(){
   const s=cur();compPrime(s);
   let h=`<div class="site-bar ${siteEdit?'editing':''}">
@@ -2543,28 +2603,28 @@ function renderSite(){
 
   <div class="info-pair stretch" data-tab="infra">
   <div class="info-col">
-  <section class="box"><h3>Keşif Bilgileri</h3>
+  <section class="box"><h3>Keşif Bilgileri</h3>${shotBar('Keşif Bilgileri')}
   <div class="grid infogrid">
     ${sv('date','Keşif tarihi','date')}${sv('biz','Keşif Yapan Firma-Kişi İsmi')}
     ${sv('gps','GPS / harita bağlantısı','text',' class="span4"')}
     ${chk('scope','Ana kapsam',' class="span4"')}
   </div></section>
 
-  <section class="box"><h3>Otopark Bilgileri</h3>
+  <section class="box"><h3>Otopark Bilgileri</h3>${shotBar('Otopark Bilgileri')}
   <div class="grid infogrid">
     ${sv('parkTotal','Park yeri, toplam','number')}${sv('parkDed','Park yeri, ayrılmış','number')}
     ${sv('parkShared','Park yeri, ortak','number')}${sel('parkType','Otopark türü',[['closed','Kapalı'],['open','Açık'],['mixed','Açık-Kapalı']])}
     ${sv('parkFee','Park ücreti kuralı')}${sv('rentTl','Aylık araç başı kiralama bedeli (₺) (KDV dahildir)','number')}
   </div></section>
 
-  <section class="box"><h3>Yol Bilgileri</h3>
+  <section class="box"><h3>Yol Bilgileri</h3>${shotBar('Yol Bilgileri')}
   <div class="grid infogrid">
     ${sel('roadCross','Yol geçişi var mı?',[['street','Sokak'],['main','Anayol'],['onsite','Saha İçi Yol']])}<label>Yol geçişi detayı<input data-sv="roadNote" type="text" value="${esc(s.survey.roadNote??'')}" placeholder="Geçiş güzergâhı, mülk sahibi, Karayolları"></label>
     ${chk('access','Erişim ve yol durumu',' class="span4"')}
   </div></section>
   </div>
 
-  <section class="box"><h3>Saha Koşulları ve Teknik Yapılabilirlik</h3>
+  <section class="box"><h3>Saha Koşulları ve Teknik Yapılabilirlik</h3>${shotBar('Saha Koşulları ve Teknik Yapılabilirlik')}
   <div class="grid infogrid">
     ${sel('trafoInvest','Trafo yatırımı gerekiyor mu?',[['y','Evet'],['n','Hayır']])}${sel('connType','Bağlantı şekli',[['AG','AG'],['OG','OG'],['OG-AG','OG-AG']])}
     ${field('gridKva','Trafo gücü (kVA)','number')}${sv('availKw','Kullanılabilir güç (kW/kVA)','number')}
@@ -4173,6 +4233,7 @@ function skAuto(s){
   };
 }
 const skBlank=()=>({rows:{},roles:null,steps:null,note:null,photos:[],caption:'',date:'',cust:''});
+document.addEventListener('pointerdown',e=>{if(document.body.classList.contains('sk-mob')&&e.target.closest&&e.target.closest('#skView')&&!e.target.closest('#skPrint'))skUnfitPrint();});
 function skOpen(){
   const s=cur();if(!s)return;
   sk.id=s.id;sk.snap=null;sk.d=Object.assign(skBlank(),JSON.parse(JSON.stringify(s.card||{})));sk.dirty=false;sk.files=[];sk.filesLoaded=mode!=='cloud';sk.pick=false;
@@ -4274,7 +4335,7 @@ document.addEventListener('input',e=>{if(!e.target.closest||!e.target.closest('#
 document.addEventListener('click',e=>{
   if(!sk.id||!e.target.closest('#skView'))return;
   if(e.target.closest('#skClose')){skClose();return;}
-  if(e.target.closest('#skPrint')){window.print();return;}
+  if(e.target.closest('#skPrint')){skFitPrint();window.print();return;}
   if(e.target.closest('#skSave')){skRead();skSave();return;}
   if(e.target.closest('#skFile')){skRead();skToFiles();return;}
   if(e.target.closest('#skPick')){skRead();sk.pick=!sk.pick;skPaint();return;}
@@ -5099,12 +5160,13 @@ function flRowHtml(f){
     <td class="num">${esc(flSize(f.size))}</td><td>${esc(f.uploadedByName||f.uploadedBy||'—')}</td><td class="num">${esc(fmtTs(f.uploadedAt))}</td>
     <td class="fl-act"><a class="btn-link" href="/api/files?download=${esc(f.id)}">İndir</a><button type="button" class="ghost" data-fldel="${esc(f.id)}" ${can?'':'disabled'} aria-label="Dosyayı sil">Sil</button></td></tr>`;
 }
-function paintUploads(){
+function paintUploads(){paintShots();
   const u=$('flUploads');if(!u)return;
   u.innerHTML=fl.uploading.map(x=>`<div class="fl-up${x.err?' bad':''}"><span>${esc(x.name)}</span><span class="fl-bar"><i style="width:${Math.round(x.pct||0)}%"></i></span><small>${x.err?esc(x.err):Math.round(x.pct||0)+'%'}</small></div>`).join('');
 }
 function paintFiles(){
   const b=$('flBody');if(!b||view!=='site')return;
+  paintShots();
   const n=fl.files.length;$('flSummary').textContent=n?n+' dosya':'';
   if(fl.err&&!fl.loaded){b.innerHTML='<p class="note">'+esc(fl.err)+'</p>';return;}
   const by={};fl.files.forEach(f=>{(by[f.folder]=by[f.folder]||[]).push(f);});
@@ -6160,6 +6222,7 @@ render();load();
 
 <button type="button" id="dyBack" class="dy-back no-print" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg><span>Daily Toplantı Notları</span></button>
 <div id="skView" hidden></div>
+<input type="file" id="shotPick" accept="image/*" capture="environment" hidden aria-hidden="true">
 <!-- DENEME: İş Takibi ekranı (kaldırmak için bu satırı ve dosyayı silin) -->
 <script src="/prototip-is-takibi.js"></script>
 </body></html>
