@@ -4,83 +4,170 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Referans Projeleri · Ekonix</title>
-<link rel="icon" href="/icons/icon-192.png">
-<style>
-@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:200 800;font-display:swap;src:url(/fonts/plus-jakarta-sans-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-
-:root{--font:"Plus Jakarta Sans",system-ui,sans-serif;--navy:#0b2e57;--navy-soft:#e6edf6;--side:#0b2440;--teal:#13a08a;--ink:#10202e;--muted:#5b6a7a;--hair:#dde4eb;--hair-strong:#c3ced9;--bg:#f2f5f8;--card:#fff;--soft:#edf1f5;--ok:#1f7a4d;--no:#a33327;--radius:6px}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 13px/1.5 var(--font)}
-header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 24px;background:var(--side);color:#fff}
-header .logo{display:inline-flex;padding:6px 10px;background:#fff;border-radius:var(--radius)}header .logo img{display:block;height:30px;width:auto}
-header h1{margin:0;font-size:18px;font-weight:800}header p{margin:0;font-size:12px;opacity:.75}
-header .who{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:12px}
-button{font:600 12.5px var(--font);min-height:36px;padding:0 14px;border-radius:var(--radius);cursor:pointer}
-#out{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff}
-main{max-width:1600px;margin:0 auto;padding:18px 24px 40px}
-.preview{margin:0 0 14px;padding:10px 12px;border:1px solid var(--hair-strong);border-radius:var(--radius);background:#f8eed9;color:#8a5a12;font-weight:600}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
-.tile{background:var(--card);border:1px solid var(--hair);border-left:3px solid var(--navy);border-radius:var(--radius);padding:12px 16px}
-.tile span{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.tile strong{display:block;margin-top:3px;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
-section{background:var(--card);border:1px solid var(--hair);border-radius:var(--radius);padding:16px 20px}
-.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-input,select{font:500 13px var(--font);height:38px;padding:0 12px;border:1px solid var(--hair-strong);border-radius:var(--radius);background:#fff;color:var(--ink)}
-#q{flex:1 1 260px}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-th{padding:9px 10px;background:var(--soft);text-align:left;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap;border-bottom:2px solid var(--hair-strong)}
-td{padding:11px 10px;border-bottom:1px solid var(--hair);vertical-align:middle}
-.n{text-align:right;font-variant-numeric:tabular-nums}
-.badge{display:inline-block;padding:2px 10px;border:1.5px solid currentColor;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;color:var(--navy);background:var(--navy-soft)}
-.note{margin:0;padding:24px;text-align:center;color:var(--muted)}
-.foot{margin:14px 0 0;font-size:11.5px;color:var(--muted)}
-@media (max-width:900px){
-  header,main{padding-left:16px;padding-right:16px}header .who{margin-left:0;width:100%;justify-content:space-between}
-  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:12px}
-  table,tbody,tr,td{display:block;width:100%}thead{display:none}
-  tr{border:1px solid var(--hair-strong);border-radius:var(--radius);margin-bottom:10px;padding:8px 12px}
-  td{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border:0;text-align:right}
-  td::before{content:attr(data-l);color:var(--muted);font-size:10.5px;font-weight:700;text-transform:uppercase;text-align:left;white-space:nowrap}
-}
-</style>
+<title>Saha Değerlendirme</title>
+<link rel="icon" type="image/jpeg" href="/ekonix-logo.jpeg">
+<meta name="theme-color" content="#0a2440">
+<script src="/i18n.js"></script>
+<style id="boot">body{visibility:hidden}</style>
 </head>
 <body>
-<header>
-  <span class="logo"><img src="/ekonix-logo.jpeg" alt="Ekonix"></span>
-  <div><h1 id="title">Referans Projeleri</h1><p>Ekonix saha projeleri · salt okunur</p></div>
-  <div class="who"><span id="who"></span><button type="button" id="out">Çıkış Yap</button></div>
-</header>
-<main>
-  <p class="preview" id="preview" hidden></p>
-  <div class="tiles" id="tiles"></div>
-  <section>
-    <div class="bar"><input type="search" id="q" placeholder="Proje, kod, il veya ilçe ara…" aria-label="Ara"><select id="fStage" aria-label="Aşama"><option value="">Tüm aşamalar</option></select><select id="fStatus" aria-label="Durum"><option value="">Tüm durumlar</option></select></div>
-    <div id="list"><p class="note">Yükleniyor…</p></div>
-    <p class="foot">Bu sayfada yalnızca referansınızla gelen projelerin genel ilerleme bilgisi yer alır. Bilgiler gizlidir; üçüncü kişilerle paylaşmayınız.</p>
-  </section>
-</main>
+<!--
+  Referans Ortağı (dış kurum) sayfası. Görünüm ana uygulamanın AYNISIDIR: stiller ve sol menünün işaretlemesi çalışma anında
+  /index.html'den alınır (kopya tutulmaz, tasarım değişince burası da değişir). index.html'in KODU ÇALIŞTIRILMAZ.
+  Veri yalnızca GET /api/sites?partner=1'den gelir (lib/partner.js beyaz listesi); bu sayfa başka veri ucu çağırmaz.
+-->
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const nf = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
-  const day = (v) => (v ? new Date(v).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—');
-  const low = (v) => String(v || '').toLocaleLowerCase('tr-TR');
-  let rows = [];
+  const LOC = (window.I18N && I18N.loc) || 'tr-TR';
+  const nf = new Intl.NumberFormat(LOC, { maximumFractionDigits: 0 }), df = new Intl.NumberFormat(LOC, { maximumFractionDigits: 1 });
+  const STAGES = [['01', 'Proje Önerisi'], ['02', 'Ön Değerlendirme'], ['03', 'Fizibilite'], ['04', 'StarCharge Değerlendirmesi'], ['05', 'Sözleşme Süreci'], ['06', 'Sözleşme İmzalandı'], ['07', 'Proje Geliştirme ve İzinler'], ['08', 'Kurulum'], ['09', 'Devreye Alma'], ['10', 'İşletme']];
+  const STATUSES = [['Aktif', 'var(--s-onay)', true], ['Beklemede', 'var(--s-sunuldu)', true], ['Kuruldu', 'var(--s-inceleme)', true], ['Uygun Değil', 'var(--s-red)', false], ['Kaybedildi', 'var(--s-aday)', false], ['İptal', 'var(--s-aday)', false]];
+  const stOf = (t) => STATUSES.find((x) => x[0] === t) || STATUSES[0];
+  const isOpen = (r) => stOf(r.status)[2];
+  const stageNo = (r) => String(r.stage || '').slice(0, 2);
+  const PAGE_SIZE = 15;
+  let rows = [], view = 'ovw', noPassive = false, page = 1, ref = '';
+  const F = { q: '', act: '', stage: '', status: '', city: '', type: '', sort: 'code' };
   const toLogin = () => location.replace('/login.html');
-  function paint() {
-    const q = low($('q').value.trim()), st = $('fStage').value, du = $('fStatus').value;
-    const list = rows.filter((r) => (!st || r.stage === st) && (!du || r.status === du) && (!q || [r.code, r.name, r.city, r.district].some((v) => low(v).includes(q))));
-    const sum = (k) => list.reduce((a, r) => a + (r[k] || 0), 0);
-    $('tiles').innerHTML = [['Proje', list.length], ['DC Ünite', sum('dcUnits')], ['AC Ünite', sum('acUnits')], ['Toplam Güç (kW)', sum('kw')]]
-      .map(([l, v]) => `<div class="tile"><span>${l}</span><strong>${nf.format(v)}</strong></div>`).join('');
-    const cell = (label, value, cls = '') => `<td data-l="${label}"${cls ? ` class="${cls}"` : ''}><span>${value}</span></td>`;
-    $('list').innerHTML = list.length ? `<div class="scroll"><table><thead><tr><th>Proje Kodu</th><th>Proje</th><th>İl / İlçe</th><th>Saha Tipi</th><th>Aşama</th><th>Durum</th><th class="n">DC</th><th class="n">AC</th><th class="n">Soket</th><th class="n">Güç (kW)</th><th>Kayıt Tarihi</th><th>Son Güncelleme</th></tr></thead><tbody>${list.map((r) => `<tr>${cell('Proje Kodu', `<b>${esc(r.code) || '—'}</b>`)}${cell('Proje', `<b>${esc(r.name)}</b>`)}${cell('İl / İlçe', esc([r.city, r.district].filter(Boolean).join(' / ')) || '—')}${cell('Saha Tipi', esc(r.type))}${cell('Aşama', esc(r.stage) || '—')}${cell('Durum', r.status ? `<span class="badge">${esc(r.status)}</span>` : '—')}${cell('DC', nf.format(r.dcUnits), 'n')}${cell('AC', nf.format(r.acUnits), 'n')}${cell('Soket', nf.format(r.sockets), 'n')}${cell('Güç (kW)', nf.format(r.kw), 'n')}${cell('Kayıt Tarihi', day(r.recordDate))}${cell('Son Güncelleme', day(r.updatedAt))}</tr>`).join('')}</tbody></table></div>`
-      : `<p class="note">${rows.length ? 'Filtreye uyan proje yok.' : 'Henüz referansınızla kayıtlı proje yok.'}</p>`;
+
+  const sumOf = (list) => list.reduce((T, r) => { T.dcU += r.dcUnits; T.acU += r.acUnits; T.dcKw += r.dcKw; T.acKw += r.acKw; T.sock += r.sockets; return T; }, { dcU: 0, acU: 0, dcKw: 0, acKw: 0, sock: 0 });
+  const mkTile = (l, v, u) => `<div class="mk"><span>${l}</span><strong>${v}${u ? `<small>${u}</small>` : ''}</strong></div>`;
+  const barRow = (l, v, max, c, sub, go) => `<div class="hb"${go ? ` data-dgo="${esc(go)}" role="button" tabindex="0"` : ''}><span class="hb-l">${l}</span><span class="hb-t"><i style="width:${max ? Math.max(v ? 2 : 0, v / max * 100) : 0}%;background:${c}"></i></span><span class="hb-v">${v}${sub ? `<small>${sub}</small>` : ''}</span></div>`;
+
+  // ---------- Ana Sayfa: ana uygulamadaki dört kart ----------
+  function paintHome() {
+    const all = noPassive ? rows.filter(isOpen) : rows, T = sumOf(all), n = all.length, act = all.filter(isOpen).length, kw = T.dcKw + T.acKw;
+    const card = (t, sm, body, extra = '') => `<section class="box dcard"><h3>${t}${sm ? `<small>${sm}</small>` : ''}${extra}</h3><div class="dbody">${body}</div></section>`;
+    const part = (l, v, u, sub, c) => `<div class="dk-part"${c ? ` style="--dkc:${c}"` : ''}><span>${l}</span><strong>${v}${u ? `<small>${u}</small>` : ''}</strong>${sub ? `<em>${sub}</em>` : ''}</div>`;
+    const c1 = `<div class="dk-grid"><div class="dk dk-split s4" style="--dkc:var(--navy)">${part('Toplam Proje', n)}${part('Aktif', act, '', '', 'var(--ok)')}${part('Pasif', n - act, '', '', 'var(--no)')}${part('Toplam Güç', nf.format(kw), 'kW')}</div><div class="dk dk-split s4" style="--dkc:var(--dc)">${part('DC Ünite', T.dcU, '', `${nf.format(T.dcKw)} kW`, 'var(--dc)')}${part('AC Ünite', T.acU, '', `${nf.format(T.acKw)} kW`, 'var(--ac)')}${part('Toplam Ünite', T.dcU + T.acU)}${part('Toplam Soket', T.sock)}</div></div>`;
+    const byStage = STAGES.map(([k, t]) => { const l = all.filter((r) => stageNo(r) === k), s = sumOf(l); return { k, t, n: l.length, ...s }; });
+    const stRow = (x) => `<div class="sr${x.n ? '' : ' z'}"${x.n ? ` data-dgo="stage:${x.k}" role="button" tabindex="0"` : ''}><span class="sr-l"><b>${x.k}</b> <span>${x.t}</span></span><span class="num">${x.n || '—'}</span><span class="num">${x.dcU || '—'}</span><span class="num">${x.acU || '—'}</span><span class="num">${x.dcKw + x.acKw ? nf.format(x.dcKw + x.acKw) : '—'}</span></div>`;
+    const stHalf = (l) => `<div class="sr-half"><div class="sr sr-h"><span>Aşama</span><span class="num">Proje</span><span class="num">DC</span><span class="num">AC</span><span class="num">kW</span></div><div class="sr-body">${l.map(stRow).join('')}</div></div>`;
+    const c2 = `<div class="sr-wrap"><div class="sr-halves">${stHalf(byStage.slice(0, 5))}${stHalf(byStage.slice(5))}</div><div class="sr-f2"><span>Toplam</span><span><b>${n}</b> proje</span><span><b>${T.dcU}</b> DC ünite</span><span><b>${T.acU}</b> AC ünite</span><span><b>${nf.format(kw)}</b> kW</span></div></div>`;
+    const byStat = STATUSES.map(([t, c]) => { const l = all.filter((r) => stOf(r.status)[0] === t); return { t, c, n: l.length, kw: l.reduce((a, r) => a + r.kw, 0) }; });
+    const maxSt = Math.max(...byStat.map((x) => x.n), 1);
+    const c3 = `<div class="vcols">${byStat.map((x) => `<div class="vc" data-dgo="status:${x.t}" role="button" tabindex="0" title="${x.t}: ${x.n}"><span class="vc-n">${x.n}</span><span class="vc-kw">${x.n ? nf.format(x.kw) + ' kW' : '—'}</span><span class="vc-bar"><i style="height:${x.n ? Math.max(4, x.n / maxSt * 100) : 0}%;background:${x.c}"></i></span><span class="vc-l">${x.t}</span></div>`).join('')}</div>`;
+    const cm = new Map();
+    all.forEach((r) => { const c = r.city || 'Belirtilmemiş', o = cm.get(c) || { n: 0, kw: 0 }; o.n++; o.kw += r.kw; cm.set(c, o); });
+    const cities = [...cm].sort((a, b) => b[1].n - a[1].n || b[1].kw - a[1].kw).slice(0, 8), maxC = Math.max(...cities.map((c) => c[1].n), 1);
+    const c5 = `<div class="hbars">${cities.map(([c, o]) => barRow(esc(c), o.n, maxC, 'var(--navy)', `${nf.format(o.kw)} kW`, c === 'Belirtilmemiş' ? '' : 'city:' + c)).join('')}</div>`;
+    const flt = `<button type="button" class="ovw-flt no-print" id="ovwFlt" aria-pressed="${noPassive}">Pasif Projeleri Filtrele</button>`;
+    $('view').innerHTML = `<div class="dash" data-tab="ovw">${card('Genel Özet', '', c1, flt)}${card('Aşamalara Göre Projeler', 'Satıra tıklayınca liste açılır', c2)}${card('Durum Dağılımı', '', c3)}${card('İllere Göre Projeler', `İlk ${cities.length} il`, c5)}</div>`;
   }
-  const options = (id, key) => { $(id).insertAdjacentHTML('beforeend', [...new Set(rows.map((r) => r[key]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr')).map((v) => `<option>${esc(v)}</option>`).join('')); };
+
+  // ---------- Proje Listesi ----------
+  const hasFilter = () => Boolean(F.q || F.act || F.stage || F.status || F.city || F.type);
+  const SORTS = { code: ['Liste Sırası', (a, b) => String(a.code).localeCompare(String(b.code), 'tr', { numeric: true })], updated: ['Son Güncelleme', (a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))], name: ['Ada Göre (A–Z)', (a, b) => String(a.name).localeCompare(String(b.name), 'tr')], stage: ['Aşamaya Göre', (a, b) => String(b.stage).localeCompare(String(a.stage))] };
+  function visible() {
+    const low = (v) => String(v || '').toLocaleLowerCase('tr-TR'), q = low(F.q.trim());
+    return rows.filter((r) => (!F.stage || stageNo(r) === F.stage) && (!F.status || r.status === F.status) && (!F.city || r.city === F.city) && (!F.type || r.type === F.type)
+      && (!F.act || (F.act === 'active') === isOpen(r)) && (!q || [r.code, r.name, r.city, r.district].some((v) => low(v).includes(q)))).sort(SORTS[F.sort][1]);
+  }
+  function agoText(v) {
+    const t = new Date(v);
+    if (!v || isNaN(t)) return '—';
+    const a = new Date(), n = Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+    return n <= 0 ? 'Bugün' : n === 1 ? 'Dün' : n < 30 ? n + ' gün önce' : t.toLocaleDateString(LOC);
+  }
+  function paintRows() {
+    const list = visible(), pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    page = Math.min(page, pages);
+    const cut = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), T = sumOf(list);
+    $('locRows').innerHTML = cut.length ? cut.map((r) => `<tr class="${isOpen(r) ? '' : 'closed'}"><td class="c-code">${esc(r.code || '—')}</td><td class="c-name"><span class="p1" translate="no">${esc(r.name)}</span></td><td><span class="badge stg">${esc(r.stage || '—')}</span></td><td>${esc([r.city, r.district].filter(Boolean).join(' / ')) || '—'}</td><td>${esc(r.type)}</td><td class="sp"></td>
+      <td class="num"><span class="p1">${r.dcUnits}</span></td><td class="num">${df.format(r.dcKw)}</td><td class="num"><span class="p1">${r.acUnits}</span></td><td class="num">${df.format(r.acKw)}</td><td class="num">${r.sockets}</td>
+      <td><span class="badge" style="--c:${stOf(r.status)[1]}">${esc(r.status || '—')}</span></td><td class="num"><span class="p1">${df.format(r.kw)}</span></td><td>${agoText(r.updatedAt)}</td></tr>`).join('')
+      : `<tr><td colspan="14" class="note" style="padding:24px;text-align:center">${rows.length ? 'Bu filtrelere uyan proje yok.' : 'Henüz referansınızla kayıtlı proje yok.'}</td></tr>`;
+    $('locFoot').innerHTML = `<tr><td colspan="3">Toplam</td><td></td><td></td><td class="sp"></td><td class="num">${T.dcU}</td><td class="num">${df.format(T.dcKw)}</td><td class="num">${T.acU}</td><td class="num">${df.format(T.acKw)}</td><td class="num">${T.sock}</td><td></td><td class="num">${df.format(T.dcKw + T.acKw)}</td><td></td></tr>`;
+    const active = rows.filter(isOpen).length;
+    const half = (k, l, n) => `<button type="button" data-act="${k}" aria-pressed="${F.act === k}"><span>${l}</span><strong>${n}</strong></button>`;
+    $('locKpi').innerHTML = `<div class="mk"><span>Nitelikli Müşteri</span><strong>${rows.length}</strong></div><div class="mk split">${half('active', 'Aktif', active)}${half('passive', 'Pasif', rows.length - active)}</div>`
+      + mkTile('DC Ünite', T.dcU) + mkTile('AC Ünite', T.acU) + mkTile('Toplam Ünite', T.dcU + T.acU) + mkTile('Toplam Soket', T.sock) + mkTile('Toplam Güç', nf.format(T.dcKw + T.acKw), 'kW');
+    $('locPager').innerHTML = pages > 1 ? `<div class="pager no-print">${Array.from({ length: pages }, (_, i) => `<button type="button" data-page="${i + 1}" class="${i + 1 === page ? 'primary' : ''}">${i + 1}</button>`).join(' ')}</div>` : '';
+    $('locClear').hidden = !hasFilter();
+  }
+  function paintList() {
+    const uniq = (k) => [...new Set(rows.map((r) => r[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
+    const opt = (v, cur, t) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(t ?? v)}</option>`;
+    const sel = (label, key, items) => `<label class="lf">${label}<select data-lf="${key}"><option value="">Tümü</option>${items.map(([v, t]) => opt(v, F[key], t)).join('')}</select></label>`;
+    $('hdrTools').innerHTML = `<div class="locbar no-print"><label class="lf lq">Ara<input type="search" data-lf="q" id="locQ" value="${esc(F.q)}" placeholder="Ad, kod, il, ilçe…" autocomplete="off"></label>
+      <button type="button" id="lfToggle" class="lf-toggle" aria-expanded="false">Filtreler</button>
+      ${sel('Aşama', 'stage', STAGES.map(([k, t]) => [k, k + ' ' + t]))}${sel('Durum', 'status', uniq('status').map((v) => [v, v]))}${sel('Şehir', 'city', uniq('city').map((v) => [v, v]))}${sel('Saha Tipi', 'type', uniq('type').map((v) => [v, v]))}
+      <label class="lf">Sırala<select data-lf="sort">${Object.entries(SORTS).map(([k, [t]]) => opt(k, F.sort, t)).join('')}</select></label>
+      <button type="button" id="locClear" class="ghost" hidden>Filtreleri Temizle</button></div>`;
+    $('view').innerHTML = `<section class="box"><div class="ovw-grid"><div><div class="scroll"><table class="portfolio ovwtbl loclist ptlist m-cards"><thead><tr><th>Proje Kodu</th><th>Proje</th><th>Aşama</th><th>İl / İlçe</th><th>Saha Tipi</th><th class="sp"></th><th class="num">DC Ünite</th><th class="num">DC kW</th><th class="num">AC Ünite</th><th class="num">AC kW</th><th class="num">Soket</th><th>Durum</th><th class="num">Toplam kW</th><th>Güncelleme</th></tr></thead><tbody id="locRows"></tbody><tfoot id="locFoot"></tfoot></table></div><div id="locPager"></div></div><div class="kpi-col" id="locKpi"></div></div></section>`;
+    paintRows();
+  }
+
+  function render() {
+    const title = view === 'ovw' ? 'Ana Sayfa' : 'Proje Listesi';
+    $('pageTitle').textContent = title;
+    document.title = title + ' · Saha Değerlendirme';
+    $('view').dataset.sub = view === 'ovw' ? 'ovw' : 'locations';
+    $('hdrTools').replaceChildren();
+    document.querySelectorAll('aside .nav-item').forEach((b) => b.classList.toggle('active', b.dataset.nav === (view === 'ovw' ? 'ovw' : 'hub:proj')));
+    const sub = document.querySelector('.nav-sub button');
+    if (sub) sub.classList.toggle('on', view === 'list');
+    if (view === 'ovw') paintHome(); else paintList();
+    history.replaceState(null, '', location.pathname + location.search + (view === 'ovw' ? '#/ovw' : '#/list'));
+  }
+  const go = (v) => { view = v; page = 1; document.body.classList.remove('m-nav-open'); render(); window.scrollTo(0, 0); };
+
+  // Ana uygulamanın stilleri ve sol menüsü: yalnızca işaretleme alınır, betikleri çalıştırılmaz.
+  async function buildShell(name) {
+    const html = await (await fetch('/index.html', { credentials: 'same-origin' })).text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('style').forEach((s) => { if (s.textContent.length > 1000) { const c = document.createElement('style'); c.textContent = s.textContent; document.head.appendChild(c); } });
+    const own = document.createElement('style');
+    own.textContent = '.pt-preview{margin:0 0 12px;padding:10px 12px;border:1px solid var(--hair-strong);border-radius:var(--radius);background:var(--risk-soft);color:var(--risk);font-weight:600}.ptlist tbody tr{cursor:default}.pager{margin-top:10px;display:flex;gap:6px;justify-content:center}';
+    document.head.appendChild(own);
+    const aside = document.importNode(doc.querySelector('aside'), true);
+    // Menüde yalnızca ortağın girebildiği bölümler kalır; diğer her öğe (ve kimlikleri) kaldırılır.
+    aside.querySelectorAll('.nav-item').forEach((b) => { if (b.dataset.nav !== 'ovw' && b.dataset.nav !== 'hub:proj') b.remove(); });
+    aside.querySelectorAll('#bellBtn,#saveStatus,#whoami,#installBtn').forEach((e) => e.remove());
+    const label = (b, text, small) => { b.querySelector(':scope>span').outerHTML = `<span class="nv-tx"><span>${text}</span><small>${small}</small></span>`; };
+    const home = aside.querySelector('[data-nav="ovw"]'), proj = aside.querySelector('[data-nav="hub:proj"]');
+    label(home, 'Ana Sayfa', 'Genel Özet');
+    label(proj, 'Projeler', `${rows.length} Proje`);
+    const box = document.createElement('div');
+    box.className = 'nav-sub';
+    box.innerHTML = `<button type="button" data-navsub="list">${proj.querySelector('svg').outerHTML}<span>Proje Listesi</span></button>`;
+    proj.after(box);
+    const who = document.createElement('span');
+    who.className = 'whoami'; who.textContent = name || ''; who.setAttribute('translate', 'no');
+    aside.querySelector('.lang-sw').after(who);
+    const header = document.createElement('header');
+    header.innerHTML = '<div class="hdr-title"><h1 id="pageTitle"></h1></div><div id="hdrTools" class="hdr-tools"></div>';
+    const shell = document.createElement('div');
+    shell.className = 'shell';
+    const main = document.createElement('main');
+    main.innerHTML = '<p class="pt-preview" id="preview" hidden></p><div id="view"></div>';
+    shell.append(aside, main);
+    document.body.append(header, shell);
+    aside.querySelectorAll('.lang-sw button').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.lang === I18N.lang)); b.addEventListener('click', () => { if (b.dataset.lang !== I18N.lang) I18N.set(b.dataset.lang); }); });
+  }
+
+  document.addEventListener('click', async (e) => {
+    const t = e.target.closest ? e.target : null;
+    if (!t) return;
+    if (t.closest('[data-nav="ovw"]')) return go('ovw');
+    if (t.closest('[data-nav="hub:proj"],[data-navsub="list"]')) return go('list');
+    if (t.closest('#sbToggle')) { if (window.innerWidth <= 700) document.body.classList.toggle('m-nav-open'); else document.body.classList.toggle('sb-collapsed'); return; }
+    if (t.closest('#logoutBtn')) { try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } finally { toLogin(); } return; }
+    if (t.closest('#ovwFlt')) { noPassive = !noPassive; return paintHome(); }
+    const g = t.closest('[data-dgo]');
+    if (g) { const [k, ...v] = g.dataset.dgo.split(':'); Object.assign(F, { q: '', act: '', stage: '', status: '', city: '', type: '' }); F[k] = v.join(':'); return go('list'); }
+    const a = t.closest('#locKpi [data-act]');
+    if (a) { F.act = F.act === a.dataset.act ? '' : a.dataset.act; page = 1; return paintRows(); }
+    const p = t.closest('[data-page]');
+    if (p) { page = +p.dataset.page; return paintRows(); }
+    if (t.closest('#lfToggle')) { const bar = t.closest('.locbar'); t.closest('#lfToggle').setAttribute('aria-expanded', String(bar.classList.toggle('lf-open'))); return; }
+    if (t.closest('#locClear')) { Object.assign(F, { q: '', act: '', stage: '', status: '', city: '', type: '' }); page = 1; return paintList(); }
+  });
+  document.addEventListener('keydown', (e) => { const g = e.target.closest && e.target.closest('[data-dgo]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.click(); } });
+  document.addEventListener('input', (e) => { const k = e.target.dataset && e.target.dataset.lf; if (k && view === 'list') { F[k] = e.target.value; page = 1; paintRows(); } });
+
   async function start() {
     const wanted = new URLSearchParams(location.search).get('ref') || '';
     const res = await fetch('/api/sites?partner=1' + (wanted ? '&ref=' + encodeURIComponent(wanted) : ''), { credentials: 'same-origin' });
@@ -89,16 +176,14 @@ td{padding:11px 10px;border-bottom:1px solid var(--hair);vertical-align:middle}
     const d = await res.json();
     if (!res.ok) throw new Error(d.error || 'HTTP ' + res.status);
     if (d.preview && !d.ref) return location.replace('/');
-    rows = d.projects;
-    $('title').textContent = d.ref ? d.ref + ' Referans Projeleri' : 'Referans Projeleri';
-    $('who').textContent = d.name || '';
-    if (d.preview) { $('preview').hidden = false; $('preview').textContent = 'Önizleme: “' + d.ref + '” referanslı ortak hesabın göreceği sayfa. Bu notu yalnızca siz görürsünüz.'; }
-    options('fStage', 'stage'); options('fStatus', 'status');
-    paint();
+    rows = d.projects; ref = d.ref;
+    await buildShell(d.name);
+    if (d.preview) { $('preview').hidden = false; $('preview').textContent = 'Önizleme: “' + ref + '” referanslı ortak hesabın göreceği sayfa. Bu notu yalnızca siz görürsünüz.'; }
+    view = location.hash === '#/list' ? 'list' : 'ovw';
+    render();
+    $('boot').remove();
   }
-  ['q', 'fStage', 'fStatus'].forEach((id) => $(id).addEventListener('input', paint));
-  $('out').addEventListener('click', async () => { try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } finally { toLogin(); } });
-  start().catch(() => { $('list').innerHTML = '<p class="note">Bilgiler alınamadı. Sayfayı yenileyin.</p>'; });
+  start().catch(() => { $('boot')?.remove(); document.body.textContent = 'Bilgiler alınamadı. Sayfayı yenileyin.'; });
 })();
 </script>
 </body>
