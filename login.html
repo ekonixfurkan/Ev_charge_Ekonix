@@ -150,7 +150,7 @@ const err=m=>{$('err').textContent=m;$('err').hidden=!m;};
 $('eye').onclick=()=>{const p=$('password'),show=p.type==='password';p.type=show?'text':'password';
   $('eye').classList.toggle('on',show);$('eye').setAttribute('aria-pressed',String(show));$('eye').setAttribute('aria-label',T(show?'Şifreyi gizle':'Şifreyi göster'));};
 // Zaten oturum açıksa uygulamaya geç.
-fetch('/api/auth/me',{credentials:'same-origin'}).then(r=>{if(r.ok)location.replace('/');else if(r.status===503)err(T('Kimlik doğrulama henüz yapılandırılmamış. Yöneticinizle iletişime geçin.'));}).catch(()=>{});
+fetch('/api/auth/me',{credentials:'same-origin'}).then(r=>{if(r.ok)return r.json().then(u=>location.replace(u&&u.role==='partner'?'/partner.html':'/'));else if(r.status===503)err(T('Kimlik doğrulama henüz yapılandırılmamış. Yöneticinizle iletişime geçin.'));}).catch(()=>{});
 $('f').onsubmit=async e=>{
   e.preventDefault();err('');
   const email=$('email').value.trim(),password=$('password').value;
@@ -160,7 +160,10 @@ $('f').onsubmit=async e=>{
     const r=await fetch('/api/auth/login',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({email,password})});
     const d=await r.json().catch(()=>({}));
     // Yeni giriş: uygulama açılınca yakınlaştırma uyarısı bir kez ekranı kaplar.
-    if(r.ok){try{localStorage.setItem('saha-zoom-notice','1');}catch(e){}location.replace('/');return;}
+    if(r.ok){
+      const u=await r.json().catch(()=>({}));
+      if(u.role==='partner'){location.replace('/partner.html');return;}   // dış kurum: yalnızca kendi sayfası
+      try{localStorage.setItem('saha-zoom-notice','1');}catch(e){}location.replace('/');return;}
     err(T(d.error||'Giriş yapılamadı. Lütfen tekrar deneyin.'));
   }catch(x){err(T('Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.'));}
   $('go').disabled=false;$('go').textContent=T('Giriş yap');$('password').select();

@@ -6,7 +6,9 @@ import { ROLES, isOwner, dbOn, listUsers, createUser, updateUser, deleteUser, fi
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASS = 8;
-const ROLE_TR = { admin: 'Yönetici', user: 'Kullanıcı', restricted: 'Kısıtlı Kullanıcı' };
+const ROLE_TR = { admin: 'Yönetici', user: 'Kullanıcı', restricted: 'Kısıtlı Kullanıcı', partner: 'Referans Ortağı' };
+const cleanRef = (v) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, 120) : '');
+const NEED_REF = 'Referans Ortağı için göreceği referansı seçin';
 const norm = (v) => (typeof v === 'string' ? v.trim().toLowerCase() : '');
 const bad = (res, msg, code = 400) => res.status(code).json({ error: msg });
 
@@ -38,8 +40,10 @@ export default async function handler(req, res) {
       if (name.length < 2) return bad(res, 'Ad soyad girin');
       if (!EMAIL_RE.test(email) || email.length > 254) return bad(res, 'Geçerli bir e-posta girin');
       if (!checkPassword(b.password)) return bad(res, `Şifre en az ${MIN_PASS} karakter olmalı`);
-      if (!(await createUser({ email, name, role, password: b.password }, me.email))) return bad(res, 'Bu e-posta zaten kayıtlı', 409);
-      await logActivity({ actor: me.email, action: 'olustur', entity: 'kullanici', entityId: email, entityName: email, summary: `Kullanıcı eklendi (${ROLE_TR[role]})` });
+      const ref = role === 'partner' ? cleanRef(b.ref) : '';
+      if (role === 'partner' && ref.length < 2) return bad(res, NEED_REF);
+      if (!(await createUser({ email, name, role, password: b.password, ref }, me.email))) return bad(res, 'Bu e-posta zaten kayıtlı', 409);
+      await logActivity({ actor: me.email, action: 'olustur', entity: 'kullanici', entityId: email, entityName: email, summary: `Kullanıcı eklendi (${ROLE_TR[role]}${ref ? ' · referans: ' + ref : ''})` });
       return res.status(201).json({ ok: true });
     }
 
@@ -55,12 +59,15 @@ export default async function handler(req, res) {
         if (!ROLES.includes(b.role)) return bad(res, 'Geçersiz rol');
         patch.role = b.role;
       }
+      if (b.ref !== undefined) patch.ref = cleanRef(b.ref);
+      const nextRole = patch.role ?? target.role;
+      if (nextRole === 'partner' && (patch.ref ?? target.ref ?? '').length < 2) return bad(res, NEED_REF);
       if (b.active !== undefined) patch.active = Boolean(b.active);
       if (b.password !== undefined) {
         if (!checkPassword(b.password)) return bad(res, `Şifre en az ${MIN_PASS} karakter olmalı`);
         patch.password = b.password;
       }
-      const losesAdmin = target.role === 'admin' && target.active && (patch.role === 'user' || patch.role === 'restricted' || patch.active === false);
+      const losesAdmin = target.role === 'admin' && target.active && (patch.role === 'user' || patch.role === 'restricted' || patch.role === 'partner' || patch.active === false);
       if (losesAdmin) {
         if (email === me.email) return bad(res, 'Kendi yönetici yetkinizi veya hesabınızı kapatamazsınız', 409);
         if ((await activeAdminCount(email)) < 1) return bad(res, 'Son yönetici kapatılamaz', 409);
@@ -70,6 +77,7 @@ export default async function handler(req, res) {
       if (patch.password !== undefined) parts.push('şifre sıfırlandı');
       if (patch.role !== undefined && patch.role !== target.role) parts.push(`rol: ${ROLE_TR[target.role] || target.role} → ${ROLE_TR[patch.role]}`);
       if (patch.active !== undefined && patch.active !== target.active) parts.push(patch.active ? 'hesap aktifleştirildi' : 'hesap pasifleştirildi');
+      if (patch.ref !== undefined && patch.ref !== (target.ref || '')) parts.push(`referans: ${target.ref || '—'} → ${patch.ref || '—'}`);
       if (patch.name !== undefined && patch.name !== target.name) parts.push('ad güncellendi');
       if (parts.length) await logActivity({ actor: me.email, action: 'guncelle', entity: 'kullanici', entityId: email, entityName: email, summary: parts.join('; ') });
       return res.status(200).json({ ok: true });

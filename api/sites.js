@@ -4,6 +4,7 @@
 // ?evh=…: Rakip Analizi geçmişi (bkz. lib/evhistory.js), ?za=…: Zamanlı Analiz (bkz. lib/monitor.js)
 import { sql, ensureSchema, readJson } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
+import { partnerProjects } from '../lib/partner.js';
 import { logActivity, diffSite, summarize } from '../lib/activity.js';
 import { seedOnce } from '../lib/seed.js';
 import { nextCode, backfillCodes } from '../lib/codes.js';
@@ -33,8 +34,19 @@ async function usdSelling() {
 
 export default async function handler(req, res) {
   try {
-    const user = await requireAuth(req, res);
+    const wantsPartner = req.method === 'GET' && req.query?.partner === '1';
+    const user = await requireAuth(req, res, { partner: wantsPartner });
     if (!user) return;
+
+    // Referans Ortağı görünümü. Ortak hesap BAŞKA HİÇBİR koda ulaşmadan burada biter; referans adı hesaptan gelir, istekten alınmaz.
+    // Sahip hesabı ?ref=AD ile ortağın ne göreceğini önizleyebilir.
+    if (wantsPartner) {
+      res.setHeader('cache-control', 'no-store');
+      const ref = user.role === 'partner' ? user.ref : user.owner ? String(req.query?.ref || '').slice(0, 120) : null;
+      if (ref === null) return res.status(403).json({ error: 'Bu hesabın bu bölüme erişimi yok' });
+      await ensureSchema();
+      return res.status(200).json({ ref, preview: user.role !== 'partner', name: user.name, projects: await partnerProjects(sql(), ref) });
+    }
 
     if (req.method === 'GET' && req.query?.kur === 'usd') {
       try {

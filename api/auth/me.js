@@ -11,10 +11,11 @@ export default async function handler(req, res) {
     const user = await sessionUser(req);
     if (!user) return res.status(401).json({ error: 'Oturum yok' });
     if (req.query?.people === '1') {
+      if (user.role === 'partner') return res.status(403).json({ error: 'Bu hesabın bu bölüme erişimi yok' });
       if (req.method !== 'GET') return res.status(405).json({ error: 'Yöntem desteklenmiyor' });
       if (!process.env.DATABASE_URL) return res.status(503).json({ error: 'Veritabanı gerekli' });
       await ensureUsers();
-      const rows = await sql()`SELECT email, name FROM users WHERE active ORDER BY COALESCE(NULLIF(name, ''), email)`;
+      const rows = await sql()`SELECT email, name FROM users WHERE active AND role <> 'partner' ORDER BY COALESCE(NULLIF(name, ''), email)`;
       return res.status(200).json({ people: rows.map((r) => ({ email: r.email, name: r.name || '' })) });
     }
     if (req.query?.seen === '1') await touchSeen(user.email);
