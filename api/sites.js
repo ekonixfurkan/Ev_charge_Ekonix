@@ -4,7 +4,8 @@
 // ?evh=…: Rakip Analizi geçmişi (bkz. lib/evhistory.js), ?za=…: Zamanlı Analiz (bkz. lib/monitor.js)
 import { sql, ensureSchema, readJson } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
-import { partnerProjects } from '../lib/partner.js';
+import { partnerProjects, partnerDetail, partnerPhoto } from '../lib/partner.js';
+import { signedGetUrl, _deps as blob } from '../lib/files.js';
 import { logActivity, diffSite, summarize } from '../lib/activity.js';
 import { seedOnce } from '../lib/seed.js';
 import { nextCode, backfillCodes } from '../lib/codes.js';
@@ -45,6 +46,27 @@ export default async function handler(req, res) {
       const ref = user.role === 'partner' ? user.ref : user.owner ? String(req.query?.ref || '').slice(0, 120) : null;
       if (ref === null) return res.status(403).json({ error: 'Bu hesabın bu bölüme erişimi yok' });
       await ensureSchema();
+      // ?photo=ID: saha fotoğrafı · ?p=KİMLİK: proje detayı · parametresiz: proje listesi. Sahiplik her istekte yeniden denetlenir.
+      if (req.query?.photo !== undefined) {
+        const file = await partnerPhoto(sql(), ref, String(req.query.photo));
+        if (!file) return res.status(404).json({ error: 'Dosya bulunamadı' });
+        try {
+          res.setHeader('location', await signedGetUrl(file.pathname, { download: false }));
+          return res.status(302).end();
+        } catch {
+          const got = await blob.get(file.pathname, { access: 'private' });
+          if (!got?.stream) return res.status(404).json({ error: 'Dosya bulunamadı' });
+          res.setHeader('content-type', file.mime || 'application/octet-stream');
+          res.setHeader('content-disposition', `inline; filename*=UTF-8''${encodeURIComponent(file.name)}`);
+          res.status(200);
+          for await (const chunk of got.stream) res.write(Buffer.from(chunk));
+          return res.end();
+        }
+      }
+      if (req.query?.p !== undefined) {
+        const detail = await partnerDetail(sql(), ref, String(req.query.p));
+        return detail ? res.status(200).json(detail) : res.status(404).json({ error: 'Proje bulunamadı' });
+      }
       return res.status(200).json({ ref, preview: user.role !== 'partner', name: user.name, projects: await partnerProjects(sql(), ref) });
     }
 

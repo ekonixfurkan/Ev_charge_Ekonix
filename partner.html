@@ -31,6 +31,8 @@
   let rows = [], view = 'ovw', noPassive = false, page = 1, ref = '';
   const F = { q: '', act: '', stage: '', status: '', city: '', type: '', sort: 'code' };
   const toLogin = () => location.replace('/login.html');
+  const qs = (extra) => { const w = new URLSearchParams(location.search).get('ref') || ''; return '/api/sites?partner=1' + (w ? '&ref=' + encodeURIComponent(w) : '') + extra; };
+  let detail = null, openId = '', tab = 'info', openSeq = 0;
 
   const sumOf = (list) => list.reduce((T, r) => { T.dcU += r.dcUnits; T.acU += r.acUnits; T.dcKw += r.dcKw; T.acKw += r.acKw; T.sock += r.sockets; return T; }, { dcU: 0, acU: 0, dcKw: 0, acKw: 0, sock: 0 });
   const mkTile = (l, v, u) => `<div class="mk"><span>${l}</span><strong>${v}${u ? `<small>${u}</small>` : ''}</strong></div>`;
@@ -75,7 +77,7 @@
     const list = visible(), pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
     page = Math.min(page, pages);
     const cut = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), T = sumOf(list);
-    $('locRows').innerHTML = cut.length ? cut.map((r) => `<tr class="${isOpen(r) ? '' : 'closed'}"><td class="c-code">${esc(r.code || '—')}</td><td class="c-name"><span class="p1" translate="no">${esc(r.name)}</span></td><td><span class="badge stg">${esc(r.stage || '—')}</span></td><td>${esc([r.city, r.district].filter(Boolean).join(' / ')) || '—'}</td><td>${esc(r.type)}</td><td class="sp"></td>
+    $('locRows').innerHTML = cut.length ? cut.map((r) => `<tr class="${isOpen(r) ? '' : 'closed'}" data-open="${esc(r.id)}" tabindex="0"><td class="c-code">${esc(r.code || '—')}</td><td class="c-name"><span class="p1" translate="no">${esc(r.name)}</span></td><td><span class="badge stg">${esc(r.stage || '—')}</span></td><td>${esc([r.city, r.district].filter(Boolean).join(' / ')) || '—'}</td><td>${esc(r.type)}</td><td class="sp"></td>
       <td class="num"><span class="p1">${r.dcUnits}</span></td><td class="num">${df.format(r.dcKw)}</td><td class="num"><span class="p1">${r.acUnits}</span></td><td class="num">${df.format(r.acKw)}</td><td class="num">${r.sockets}</td>
       <td><span class="badge" style="--c:${stOf(r.status)[1]}">${esc(r.status || '—')}</span></td><td class="num"><span class="p1">${df.format(r.kw)}</span></td><td>${agoText(r.updatedAt)}</td></tr>`).join('')
       : `<tr><td colspan="14" class="note" style="padding:24px;text-align:center">${rows.length ? 'Bu filtrelere uyan proje yok.' : 'Henüz referansınızla kayıtlı proje yok.'}</td></tr>`;
@@ -100,19 +102,81 @@
     paintRows();
   }
 
+  // ---------- Proje sayfası: ana uygulamadaki düzen, salt okunur. Para, oran ve skor sunucudan hiç gelmez. ----------
+  const TABS = [['info', 'Genel'], ['units', 'Şarj Üniteleri'], ['infra', 'Altyapı & Güç'], ['files', 'Dosyalar']];
+  const when = (v) => (v ? new Date(v).toLocaleString(LOC, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
+  const dmy = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? `${m[3]}.${m[2]}.${m[1]}` : v || ''; };
+  function field([label, value, kind]) {
+    if (kind === 'area') return `<label class="span4">${label}<textarea rows="${label ? 3 : 4}" disabled translate="no">${esc(value)}</textarea></label>`;
+    if (kind === 'link') return `<label class="span4">${label}<a class="pt-link" href="${esc(value)}" target="_blank" rel="noopener noreferrer" translate="no">${esc(value)}</a></label>`;
+    return `<label${kind === 'wide' ? ' class="span4"' : ''}>${label}<input value="${esc(kind === 'date' ? dmy(value) : value)}" disabled${label === 'Aşama' || label === 'Durum' || label === 'Saha tipi' ? '' : ' translate="no"'}></label>`;
+  }
+  const box = (sec, dtab) => `<section class="box" data-tab="${dtab}"><h3>${sec.title}</h3><div class="grid infogrid">${sec.fields.map(field).join('')}</div></section>`;
+  function paintProject() {
+    const d = detail;
+    if (!d) { $('view').innerHTML = '<section class="box"><p class="note">Yükleniyor…</p></section>'; return; }
+    if (d.error) { $('view').innerHTML = `<section class="box"><p class="note">${esc(d.error)}</p></section>`; return; }
+    const p = d.project, S = d.sections;
+    const vc = (l, v) => `<div class="vcell"><span>${l}</span><strong style="font-size:14px">${v}</strong></div>`;
+    const units = d.units.map((u) => `<tr><td>${u.kind}</td><td class="num">${u.kw ? df.format(u.kw) : '—'}</td><td class="num">${u.sockets || '—'}</td><td class="num">${u.qty}</td><td translate="no">${esc(u.model) || '—'}</td><td class="num">${u.kw ? df.format(u.kw * u.qty) : '—'}</td></tr>`).join('');
+    const media = (f) => qs('&photo=' + encodeURIComponent(f.id));
+    const photos = d.photos.length ? `<div class="pt-photos">${d.photos.map((f) => `<a href="${esc(media(f))}" target="_blank" rel="noopener" title="${esc(f.name)}">${f.video ? `<video src="${esc(media(f))}" preload="metadata" muted></video>` : `<img src="${esc(media(f))}" alt="" loading="lazy">`}<span translate="no">${esc(f.name)}</span></a>`).join('')}</div>` : '<p class="note">Bu projede henüz saha fotoğrafı yok.</p>';
+    $('view').innerHTML = `<div class="site-bar"><div class="sitetabs subtabs no-print" role="tablist" aria-label="Proje bölümleri">${TABS.map(([k, t]) => `<button type="button" role="tab" data-ptab="${k}" aria-pressed="${tab === k}" aria-selected="${tab === k}">${t}</button>`).join('')}<button type="button" class="notes-tab" id="notesBtn" aria-pressed="false"><span>Şirket İçi</span><span>Bilgilendirme</span><i class="cnt" id="notesCount"${d.notes.length ? '' : ' hidden'}>${d.notes.length > 99 ? '99+' : d.notes.length}</i></button></div>
+      <div class="site-head"><div class="verdict">${vc('Aşama', esc(p.stage) || '—')}${vc('Durum', p.status ? `<span class="badge" style="--c:${stOf(p.status)[1]}">${esc(p.status)}</span>` : '—')}${vc('Toplam Güç', `${nf.format(p.kw)} kW`)}</div></div></div>
+      <div class="info-pair" data-tab="info">${box(S.info[0], 'info')}${box(S.info[1], 'info')}</div>
+      ${box(S.info[2], 'info')}
+      <section class="box" data-tab="units"><h3>Şarj Üniteleri<small>${p.dcUnits} DC · ${p.acUnits} AC · ${p.sockets} soket</small></h3>
+        <div class="scroll"><table class="units m-cards"><thead><tr><th>Tip</th><th class="num">Ünite Gücü kW</th><th class="num">Ünite Başına Soket</th><th class="num">Adet</th><th>Marka / Model</th><th class="num">Toplam kW</th></tr></thead><tbody>${units || '<tr><td colspan="6" class="note" style="padding:14px 6px">Henüz ünite yok.</td></tr>'}</tbody></table></div>
+        <div class="grid infogrid" style="margin-top:14px">${S.units[0].fields.map(field).join('')}</div></section>
+      <div class="info-pair stretch" data-tab="infra"><div class="info-col">${S.infra.slice(0, 3).map((x) => box(x, 'infra')).join('')}</div>${box(S.infra[3], 'infra')}</div>
+      <section class="box files-box" data-tab="files"><h3>Saha Fotoğrafları<small>${d.photos.length ? d.photos.length + ' dosya' : ''}</small></h3>${photos}</section>`;
+  }
+  function paintNotes() {
+    const d = detail && !detail.error ? detail : null;
+    $('npSite').textContent = d ? d.project.name : '';
+    $('npList').innerHTML = d && d.notes.length ? d.notes.map((n) => `<div class="np-note"><div class="np-meta"><b translate="no">${esc(n.by)}</b><span>${esc(when(n.at))}</span></div><p translate="no">${esc(n.text)}</p></div>`).join('') : '<div class="np-empty">Bu proje için henüz not yok.</div>';
+    $('npList').scrollTop = $('npList').scrollHeight;
+  }
+  function notes(open) {
+    const p = $('notesPanel');
+    document.body.classList.toggle('notes-on', open);
+    if (open) { paintNotes(); p.hidden = false; requestAnimationFrame(() => p.classList.add('open')); } else { p.classList.remove('open'); p.hidden = true; }
+    const b = $('notesBtn');
+    if (b) b.setAttribute('aria-pressed', String(open));
+  }
+  async function openProject(id) {
+    const seq = ++openSeq;
+    notes(false); openId = id; tab = 'info'; detail = null; view = 'p'; render(); window.scrollTo(0, 0);
+    let d;
+    try {
+      const res = await fetch(qs('&p=' + encodeURIComponent(id)), { credentials: 'same-origin' });
+      if (res.status === 401) return toLogin();
+      d = await res.json();
+      if (!res.ok) d = { error: d.error || 'Proje açılamadı.' };
+    } catch (e) { d = { error: 'Bilgiler alınamadı. Sayfayı yenileyin.' }; }
+    if (seq !== openSeq || view !== 'p') return;
+    detail = d; render();
+  }
+
   function render() {
-    const title = view === 'ovw' ? 'Ana Sayfa' : 'Proje Listesi';
+    const cur = view === 'p' ? rows.find((r) => r.id === openId) : null;
+    const title = view === 'ovw' ? 'Ana Sayfa' : view === 'p' ? (cur ? cur.name : 'Proje') : 'Proje Listesi';
     $('pageTitle').textContent = title;
     document.title = title + ' · Saha Değerlendirme';
-    $('view').dataset.sub = view === 'ovw' ? 'ovw' : 'locations';
+    $('view').dataset.sub = view === 'ovw' ? 'ovw' : view === 'p' ? tab : 'locations';
+    $('view').classList.toggle('ro', view === 'p');
+    $('pageSub').textContent = cur ? [cur.code, [cur.district, cur.city].filter(Boolean).join(', ')].filter(Boolean).join(' · ') : '';
+    $('pageSub').hidden = !cur;
+    $('dyBack').hidden = view !== 'p';
+    if (view !== 'p') notes(false);
     $('hdrTools').replaceChildren();
     document.querySelectorAll('aside .nav-item').forEach((b) => b.classList.toggle('active', b.dataset.nav === (view === 'ovw' ? 'ovw' : 'hub:proj')));
     const sub = document.querySelector('.nav-sub button');
-    if (sub) sub.classList.toggle('on', view === 'list');
-    if (view === 'ovw') paintHome(); else paintList();
-    history.replaceState(null, '', location.pathname + location.search + (view === 'ovw' ? '#/ovw' : '#/list'));
+    if (sub) sub.classList.toggle('on', view !== 'ovw');
+    if (view === 'ovw') paintHome(); else if (view === 'p') paintProject(); else paintList();
+    history.replaceState(null, '', location.pathname + location.search + (view === 'ovw' ? '#/ovw' : view === 'p' ? '#/p/' + encodeURIComponent(openId) : '#/list'));
   }
-  const go = (v) => { view = v; page = 1; document.body.classList.remove('m-nav-open'); render(); window.scrollTo(0, 0); };
+  const go = (v) => { openSeq++; view = v; page = 1; document.body.classList.remove('m-nav-open'); render(); window.scrollTo(0, 0); };
 
   // Ana uygulamanın stilleri ve sol menüsü: yalnızca işaretleme alınır, betikleri çalıştırılmaz.
   async function buildShell(name) {
@@ -120,7 +184,7 @@
     const doc = new DOMParser().parseFromString(html, 'text/html');
     doc.querySelectorAll('style').forEach((s) => { if (s.textContent.length > 1000) { const c = document.createElement('style'); c.textContent = s.textContent; document.head.appendChild(c); } });
     const own = document.createElement('style');
-    own.textContent = '.pt-preview{margin:0 0 12px;padding:10px 12px;border:1px solid var(--hair-strong);border-radius:var(--radius);background:var(--risk-soft);color:var(--risk);font-weight:600}.ptlist tbody tr{cursor:default}.pager{margin-top:10px;display:flex;gap:6px;justify-content:center}';
+    own.textContent = '.pt-preview{margin:0 0 12px;padding:10px 12px;border:1px solid var(--hair-strong);border-radius:var(--radius);background:var(--risk-soft);color:var(--risk);font-weight:600}.pt-link{display:block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--navy);overflow-wrap:anywhere;text-transform:none;letter-spacing:0}.pt-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.pt-photos a{display:block;border:1px solid var(--hair-strong);border-radius:var(--radius);overflow:hidden;background:var(--soft);text-decoration:none}.pt-photos img,.pt-photos video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.pt-photos span{display:block;padding:6px 8px;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dy-back[hidden]{display:none}.pager{margin-top:10px;display:flex;gap:6px;justify-content:center}';
     document.head.appendChild(own);
     const aside = document.importNode(doc.querySelector('aside'), true);
     // Menüde yalnızca ortağın girebildiği bölümler kalır; diğer her öğe (ve kimlikleri) kaldırılır.
@@ -138,19 +202,31 @@
     who.className = 'whoami'; who.textContent = name || ''; who.setAttribute('translate', 'no');
     aside.querySelector('.lang-sw').after(who);
     const header = document.createElement('header');
-    header.innerHTML = '<div class="hdr-title"><h1 id="pageTitle"></h1></div><div id="hdrTools" class="hdr-tools"></div>';
+    header.innerHTML = '<div class="hdr-title"><h1 id="pageTitle"></h1><p class="page-sub" id="pageSub" hidden></p></div><div id="hdrTools" class="hdr-tools"></div>';
+    const back = document.createElement('button');
+    back.type = 'button'; back.className = 'dy-back'; back.id = 'dyBack'; back.hidden = true; back.textContent = '← Proje Listesi';
+    // Not paneli ana uygulamadakinin aynısı; yazma kutusu ve gönder düğmesi kaldırılır (salt okunur).
+    const panel = document.importNode(doc.querySelector('#notesPanel'), true);
+    panel.querySelector('.np-form').remove();
     const shell = document.createElement('div');
     shell.className = 'shell';
     const main = document.createElement('main');
     main.innerHTML = '<p class="pt-preview" id="preview" hidden></p><div id="view"></div>';
     shell.append(aside, main);
-    document.body.append(header, shell);
+    document.body.append(header, shell, panel, back);
     aside.querySelectorAll('.lang-sw button').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.lang === I18N.lang)); b.addEventListener('click', () => { if (b.dataset.lang !== I18N.lang) I18N.set(b.dataset.lang); }); });
   }
 
   document.addEventListener('click', async (e) => {
     const t = e.target.closest ? e.target : null;
     if (!t) return;
+    if (t.closest('#npClose')) return notes(false);
+    if (t.closest('#notesBtn')) return notes(!document.body.classList.contains('notes-on'));
+    if (t.closest('#dyBack')) return go('list');
+    const pt = t.closest('[data-ptab]');
+    if (pt) { tab = pt.dataset.ptab; return render(); }
+    const row = t.closest('tr[data-open]');
+    if (row) return openProject(row.dataset.open);
     if (t.closest('[data-nav="ovw"]')) return go('ovw');
     if (t.closest('[data-nav="hub:proj"],[data-navsub="list"]')) return go('list');
     if (t.closest('#sbToggle')) { if (window.innerWidth <= 700) document.body.classList.toggle('m-nav-open'); else document.body.classList.toggle('sb-collapsed'); return; }
@@ -165,6 +241,7 @@
     if (t.closest('#lfToggle')) { const bar = t.closest('.locbar'); t.closest('#lfToggle').setAttribute('aria-expanded', String(bar.classList.toggle('lf-open'))); return; }
     if (t.closest('#locClear')) { Object.assign(F, { q: '', act: '', stage: '', status: '', city: '', type: '' }); page = 1; return paintList(); }
   });
+  document.addEventListener('keydown', (e) => { const row = e.target.closest && e.target.closest('tr[data-open]'); if (row && e.key === 'Enter') openProject(row.dataset.open); if (e.key === 'Escape' && document.body.classList.contains('notes-on')) notes(false); });
   document.addEventListener('keydown', (e) => { const g = e.target.closest && e.target.closest('[data-dgo]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.click(); } });
   document.addEventListener('input', (e) => { const k = e.target.dataset && e.target.dataset.lf; if (k && view === 'list') { F[k] = e.target.value; page = 1; paintRows(); } });
 
@@ -179,8 +256,10 @@
     rows = d.projects; ref = d.ref;
     await buildShell(d.name);
     if (d.preview) { $('preview').hidden = false; $('preview').textContent = 'Önizleme: “' + ref + '” referanslı ortak hesabın göreceği sayfa. Bu notu yalnızca siz görürsünüz.'; }
+    const m = /^#\/p\/(.+)$/.exec(location.hash);
     view = location.hash === '#/list' ? 'list' : 'ovw';
     render();
+    if (m) openProject(decodeURIComponent(m[1]));
     $('boot').remove();
   }
   start().catch(() => { $('boot')?.remove(); document.body.textContent = 'Bilgiler alınamadı. Sayfayı yenileyin.'; });
