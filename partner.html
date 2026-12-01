@@ -62,10 +62,13 @@
   // ---------- Proje Listesi ----------
   const hasFilter = () => Boolean(F.q || F.act || F.stage || F.status || F.city || F.type);
   const SORTS = { code: ['Liste Sırası', (a, b) => String(a.code).localeCompare(String(b.code), 'tr', { numeric: true })], updated: ['Son Güncelleme', (a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))], name: ['Ada Göre (A–Z)', (a, b) => String(a.name).localeCompare(String(b.name), 'tr')], stage: ['Aşamaya Göre', (a, b) => String(b.stage).localeCompare(String(a.stage))] };
+  // Ana uygulamadaki kuralın aynısı: seçili sıralama korunur; "Beklemede" projeler alta, "Uygun Değil" olanlar en sona iner.
+  const listRank = (r) => (r.status === 'Uygun Değil' ? 2 : r.status === 'Beklemede' ? 1 : 0);
   function visible() {
     const low = (v) => String(v || '').toLocaleLowerCase('tr-TR'), q = low(F.q.trim());
     return rows.filter((r) => (!F.stage || stageNo(r) === F.stage) && (!F.status || r.status === F.status) && (!F.city || r.city === F.city) && (!F.type || r.type === F.type)
-      && (!F.act || (F.act === 'active') === isOpen(r)) && (!q || [r.code, r.name, r.city, r.district].some((v) => low(v).includes(q)))).sort(SORTS[F.sort][1]);
+      && (!F.act || (F.act === 'active') === isOpen(r)) && (!q || [r.code, r.name, r.city, r.district].some((v) => low(v).includes(q)))).sort(SORTS[F.sort][1])
+      .sort((a, b) => listRank(a) - listRank(b));
   }
   function agoText(v) {
     const t = new Date(v);
