@@ -29,7 +29,7 @@
   const stageNo = (r) => String(r.stage || '').slice(0, 2);
   const PAGE_SIZE = 15;
   let rows = [], view = 'ovw', noPassive = false, page = 1, ref = '';
-  const F = { q: '', act: '', stage: '', status: '', city: '', type: '', sort: 'code' };
+  const F = { q: '', act: '', stage: '', status: '', city: '', type: '', sort: 'stage' };   // ana uygulamadaki gibi açılışta aşamaya göre
   const toLogin = () => location.replace('/login.html');
   const qs = (extra) => { const w = new URLSearchParams(location.search).get('ref') || ''; return '/api/sites?partner=1' + (w ? '&ref=' + encodeURIComponent(w) : '') + extra; };
   let detail = null, openId = '', tab = 'info', openSeq = 0;
@@ -61,7 +61,7 @@
 
   // ---------- Proje Listesi ----------
   const hasFilter = () => Boolean(F.q || F.act || F.stage || F.status || F.city || F.type);
-  const SORTS = { code: ['Liste Sırası', (a, b) => String(a.code).localeCompare(String(b.code), 'tr', { numeric: true })], updated: ['Son Güncelleme', (a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))], name: ['Ada Göre (A–Z)', (a, b) => String(a.name).localeCompare(String(b.name), 'tr')], stage: ['Aşamaya Göre', (a, b) => String(b.stage).localeCompare(String(a.stage))] };
+  const SORTS = { code: ['Liste Sırası', (a, b) => String(a.code).localeCompare(String(b.code), 'tr', { numeric: true })], updated: ['Son Güncelleme', (a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))], name: ['Ada Göre (A–Z)', (a, b) => String(a.name).localeCompare(String(b.name), 'tr')], stage: ['Aşamaya Göre', (a, b) => String(b.stage).localeCompare(String(a.stage)) || String(a.code).localeCompare(String(b.code), 'tr', { numeric: true })] };
   // Ana uygulamadaki kuralın aynısı: seçili sıralama korunur; "Beklemede" projeler alta, "Uygun Değil" olanlar en sona iner.
   const listRank = (r) => (r.status === 'Uygun Değil' ? 2 : r.status === 'Beklemede' ? 1 : 0);
   function visible() {
