@@ -29,6 +29,20 @@
   const stageNo = (r) => String(r.stage || '').slice(0, 2);
   const PAGE_SIZE = 15;
   let rows = [], view = 'ovw', noPassive = false, page = 1, ref = '';
+  const closedGroups = new Set();
+  // Ana uygulamadaki kuralın aynısı: gruplu projeler, sıralamada ilk üyenin bulunduğu yerde art arda dizilir.
+  const grpOf = (r) => String(r.group || '').trim();
+  function arrangeGroups(list) {
+    const out = [], seen = new Set();
+    for (const r of list) {
+      const g = grpOf(r);
+      if (!g) { out.push(r); continue; }
+      if (seen.has(g)) continue;
+      seen.add(g);
+      out.push(...list.filter((x) => grpOf(x) === g));
+    }
+    return out;
+  }
   const F = { q: '', act: '', stage: '', status: '', city: '', type: '', sort: 'stage' };   // ana uygulamadaki gibi açılışta aşamaya göre
   const toLogin = () => location.replace('/login.html');
   const qs = (extra) => { const w = new URLSearchParams(location.search).get('ref') || ''; return '/api/sites?partner=1' + (w ? '&ref=' + encodeURIComponent(w) : '') + extra; };
@@ -77,12 +91,27 @@
     return n <= 0 ? 'Bugün' : n === 1 ? 'Dün' : n < 30 ? n + ' gün önce' : t.toLocaleDateString(LOC);
   }
   function paintRows() {
-    const list = visible(), pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    const list = arrangeGroups(visible()), pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
     page = Math.min(page, pages);
     const cut = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), T = sumOf(list);
-    $('locRows').innerHTML = cut.length ? cut.map((r) => `<tr class="${isOpen(r) ? '' : 'closed'}" data-open="${esc(r.id)}" tabindex="0"><td class="c-code">${esc(r.code || '—')}</td><td class="c-name"><span class="p1" translate="no">${esc(r.name)}</span></td><td><span class="badge stg">${esc(r.stage || '—')}</span></td><td>${esc([r.city, r.district].filter(Boolean).join(' / ')) || '—'}</td><td>${esc(r.type)}</td><td class="sp"></td>
+    // Grup başlığı: o gruptaki (süzgece uyan) projelerin toplamları; tıklayınca açılır/kapanır. Süzgeç açıkken kapalı grup gizlemez.
+    const head = (g) => {
+      const m = list.filter((x) => grpOf(x) === g), G = sumOf(m), open = !closedGroups.has(g) || hasFilter();
+      return `<tr class="grp-head" data-grp="${esc(g)}" tabindex="0" aria-expanded="${open}" title="Grubu aç / kapat"><td><span class="grp-chev">${open ? '▾' : '▸'}</span></td><td colspan="5"><span class="grp-name" translate="no">${esc(g)}</span><small>${m.length} proje</small></td><td class="num">${G.dcU}</td><td class="num">${df.format(G.dcKw)}</td><td class="num">${G.acU}</td><td class="num">${df.format(G.acKw)}</td><td class="num">${G.sock}</td><td></td><td class="num">${df.format(G.dcKw + G.acKw)}</td><td></td></tr>`;
+    };
+    let prevGroup = null;
+    const rowsHtml = cut.map((r) => {
+      const g = grpOf(r), headHtml = g && g !== prevGroup ? head(g) : '';
+      prevGroup = g;
+      if (g && closedGroups.has(g) && !hasFilter()) return headHtml;
+      return headHtml + rowHtml(r);
+    }).join('');
+    function rowHtml(r) {
+      return `<tr class="${isOpen(r) ? '' : 'closed'}${grpOf(r) ? ' grp-row' : ''}" data-open="${esc(r.id)}" tabindex="0"><td class="c-code">${esc(r.code || '—')}</td><td class="c-name"><span class="p1" translate="no">${esc(r.name)}</span></td><td><span class="badge stg">${esc(r.stage || '—')}</span></td><td>${esc([r.city, r.district].filter(Boolean).join(' / ')) || '—'}</td><td>${esc(r.type)}</td><td class="sp"></td>
       <td class="num"><span class="p1">${r.dcUnits}</span></td><td class="num">${df.format(r.dcKw)}</td><td class="num"><span class="p1">${r.acUnits}</span></td><td class="num">${df.format(r.acKw)}</td><td class="num">${r.sockets}</td>
-      <td><span class="badge" style="--c:${stOf(r.status)[1]}">${esc(r.status || '—')}</span></td><td class="num"><span class="p1">${df.format(r.kw)}</span></td><td>${agoText(r.updatedAt)}</td></tr>`).join('')
+      <td><span class="badge" style="--c:${stOf(r.status)[1]}">${esc(r.status || '—')}</span></td><td class="num"><span class="p1">${df.format(r.kw)}</span></td><td>${agoText(r.updatedAt)}</td></tr>`;
+    }
+    $('locRows').innerHTML = cut.length ? rowsHtml
       : `<tr><td colspan="14" class="note" style="padding:24px;text-align:center">${rows.length ? 'Bu filtrelere uyan proje yok.' : 'Henüz referansınızla kayıtlı proje yok.'}</td></tr>`;
     $('locFoot').innerHTML = `<tr><td colspan="3">Toplam</td><td></td><td></td><td class="sp"></td><td class="num">${T.dcU}</td><td class="num">${df.format(T.dcKw)}</td><td class="num">${T.acU}</td><td class="num">${df.format(T.acKw)}</td><td class="num">${T.sock}</td><td></td><td class="num">${df.format(T.dcKw + T.acKw)}</td><td></td></tr>`;
     const active = rows.filter(isOpen).length;
@@ -101,7 +130,7 @@
       ${sel('Aşama', 'stage', STAGES.map(([k, t]) => [k, k + ' ' + t]))}${sel('Durum', 'status', uniq('status').map((v) => [v, v]))}${sel('Şehir', 'city', uniq('city').map((v) => [v, v]))}${sel('Saha Tipi', 'type', uniq('type').map((v) => [v, v]))}
       <label class="lf">Sırala<select data-lf="sort">${Object.entries(SORTS).map(([k, [t]]) => opt(k, F.sort, t)).join('')}</select></label>
       <button type="button" id="locClear" class="ghost" hidden>Filtreleri Temizle</button></div>`;
-    $('view').innerHTML = `<section class="box"><div class="ovw-grid"><div><div class="scroll"><table class="portfolio ovwtbl loclist ptlist m-cards"><thead><tr><th>Proje Kodu</th><th>Proje</th><th>Aşama</th><th>İl / İlçe</th><th>Saha Tipi</th><th class="sp"></th><th class="num">DC Ünite</th><th class="num">DC kW</th><th class="num">AC Ünite</th><th class="num">AC kW</th><th class="num">Soket</th><th>Durum</th><th class="num">Toplam kW</th><th>Güncelleme</th></tr></thead><tbody id="locRows"></tbody><tfoot id="locFoot"></tfoot></table></div><div id="locPager"></div></div><div class="kpi-col" id="locKpi"></div></div></section>`;
+    $('view').innerHTML = `<section class="box"><div class="ovw-grid"><div><div class="scroll"><table class="portfolio ovwtbl loclist ptlist"><thead><tr><th>Proje Kodu</th><th>Proje</th><th>Aşama</th><th>İl / İlçe</th><th>Saha Tipi</th><th class="sp"></th><th class="num">DC Ünite</th><th class="num">DC kW</th><th class="num">AC Ünite</th><th class="num">AC kW</th><th class="num">Soket</th><th>Durum</th><th class="num">Toplam kW</th><th>Güncelleme</th></tr></thead><tbody id="locRows"></tbody><tfoot id="locFoot"></tfoot></table></div><div id="locPager"></div></div><div class="kpi-col" id="locKpi"></div></div></section>`;
     paintRows();
   }
 
@@ -187,7 +216,22 @@
     const doc = new DOMParser().parseFromString(html, 'text/html');
     doc.querySelectorAll('style').forEach((s) => { if (s.textContent.length > 1000) { const c = document.createElement('style'); c.textContent = s.textContent; document.head.appendChild(c); } });
     const own = document.createElement('style');
-    own.textContent = '.pt-preview{margin:0 0 12px;padding:10px 12px;border:1px solid var(--hair-strong);border-radius:var(--radius);background:var(--risk-soft);color:var(--risk);font-weight:600}.pt-link{display:block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--navy);overflow-wrap:anywhere;text-transform:none;letter-spacing:0}.pt-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.pt-photos a{display:block;border:1px solid var(--hair-strong);border-radius:var(--radius);overflow:hidden;background:var(--soft);text-decoration:none}.pt-photos img,.pt-photos video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.pt-photos span{display:block;padding:6px 8px;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dy-back[hidden]{display:none}.pager{margin-top:10px;display:flex;gap:6px;justify-content:center}';
+    own.textContent = '.pt-preview{margin:0 0 12px;padding:10px 12px;border:1px solid var(--hair-strong);border-radius:var(--radius);background:var(--risk-soft);color:var(--risk);font-weight:600}.pt-link{display:block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--navy);overflow-wrap:anywhere;text-transform:none;letter-spacing:0}.pt-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.pt-photos a{display:block;border:1px solid var(--hair-strong);border-radius:var(--radius);overflow:hidden;background:var(--soft);text-decoration:none}.pt-photos img,.pt-photos video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.pt-photos span{display:block;padding:6px 8px;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dy-back[hidden]{display:none}'
+      // Telefon: ana uygulamanın kart kuralları sütun sırasına bağlı olduğu için bu liste kendi düzenini kullanır.
+      // Sütunlar: 1 kod · 2 proje · 3 aşama · 4 il/ilçe · 5 saha tipi · 6 boşluk · 7 DC · 8 DC kW · 9 AC · 10 AC kW · 11 soket · 12 durum · 13 toplam kW · 14 güncelleme
+      + '@media (max-width:700px){.ptlist,.ptlist tbody{display:block;width:100%;min-width:0!important}.ptlist thead,.ptlist tfoot{display:none}'
+      + '.ptlist.ptlist tbody tr:not(.grp-head){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;margin-bottom:10px;padding:12px;border:1px solid var(--hair-strong);border-radius:var(--radius);background:var(--card)}'
+      + '.ptlist.ptlist tbody tr.grp-row{border-left:3px solid var(--navy)}.ptlist.ptlist tbody tr td{display:block;width:auto;min-width:0;padding:0!important;border:0!important;box-shadow:none!important;text-align:left;white-space:normal;background:transparent}'
+      + '.ptlist.ptlist tr:not(.grp-head) td:nth-child(2){grid-column:1/-1;grid-row:1;font-size:14px;font-weight:700}'
+      + '.ptlist.ptlist tr:not(.grp-head) td:nth-child(1){grid-column:1;grid-row:2;font-size:11px;color:var(--muted)}.ptlist.ptlist tr:not(.grp-head) td:nth-child(4){grid-column:2/-1;grid-row:2;font-size:11.5px;text-align:right}'
+      + '.ptlist.ptlist tr:not(.grp-head) td:nth-child(3){grid-column:1/3;grid-row:3;margin-top:4px}.ptlist.ptlist tr:not(.grp-head) td:nth-child(12){grid-column:3;grid-row:3;text-align:right;margin-top:4px}'
+      + '.ptlist.ptlist tr:not(.grp-head) td:nth-child(5),.ptlist.ptlist tr:not(.grp-head) td:nth-child(6),.ptlist.ptlist tr:not(.grp-head) td:nth-child(8),.ptlist.ptlist tr:not(.grp-head) td:nth-child(10),.ptlist.ptlist tr:not(.grp-head) td:nth-child(11),.ptlist.ptlist tr:not(.grp-head) td:nth-child(14){display:none}'
+      + '.ptlist.ptlist tr:not(.grp-head) td:nth-child(7){grid-column:1;grid-row:4;margin-top:6px}.ptlist.ptlist tr:not(.grp-head) td:nth-child(9){grid-column:2;grid-row:4;margin-top:6px}.ptlist.ptlist tr:not(.grp-head) td:nth-child(13){grid-column:3;grid-row:4;margin-top:6px;text-align:right}'
+      + '.ptlist.ptlist tr:not(.grp-head) td:nth-child(7)::before{content:"DC ";color:var(--muted);font-size:10.5px}.ptlist.ptlist tr:not(.grp-head) td:nth-child(9)::before{content:"AC ";color:var(--muted);font-size:10.5px}.ptlist.ptlist tr:not(.grp-head) td:nth-child(13)::after{content:" kW";color:var(--muted);font-size:10.5px}'
+      + '.ptlist.ptlist tr:not(.grp-head) td:nth-child(2){max-width:none!important;width:auto!important;overflow:visible}.ptlist.ptlist tr:not(.grp-head) td:nth-child(2) .p1{display:block;max-width:none;width:auto;overflow:visible;white-space:normal;text-overflow:clip}.ptlist.ptlist td:nth-child(13) .p1{display:inline}.ptlist.ptlist tr:not(.grp-head) td:nth-child(3) .badge{white-space:normal;max-width:100%}'
+      // Grup başlığı tek satır şerit: ok, ad, proje sayısı ve toplam güç.
+      + '.ptlist.ptlist tbody tr.grp-head{display:flex;align-items:center;gap:8px;margin:14px 0 8px;padding:10px 12px;border-radius:var(--radius);border-top:2px solid var(--navy);background:var(--navy-soft)}'
+      + '.ptlist.ptlist tr.grp-head td:nth-child(2){flex:1}.ptlist.ptlist tr.grp-head td:nth-child(3),.ptlist.ptlist tr.grp-head td:nth-child(4),.ptlist.ptlist tr.grp-head td:nth-child(5),.ptlist.ptlist tr.grp-head td:nth-child(6),.ptlist.ptlist tr.grp-head td:nth-child(7),.ptlist.ptlist tr.grp-head td:nth-child(8),.ptlist.ptlist tr.grp-head td:nth-child(10){display:none}.ptlist.ptlist tr.grp-head td:nth-child(9)::after{content:" kW"}.ptlist.ptlist tbody tr td[colspan="14"]{grid-column:1/-1}}.pager{margin-top:10px;display:flex;gap:6px;justify-content:center}';
     document.head.appendChild(own);
     const aside = document.importNode(doc.querySelector('aside'), true);
     // Menüde yalnızca ortağın girebildiği bölümler kalır; diğer her öğe (ve kimlikleri) kaldırılır.
@@ -228,6 +272,8 @@
     if (t.closest('#dyBack')) return go('list');
     const pt = t.closest('[data-ptab]');
     if (pt) { tab = pt.dataset.ptab; return render(); }
+    const gh = t.closest('tr[data-grp]');
+    if (gh) { const g = gh.dataset.grp; if (closedGroups.has(g)) closedGroups.delete(g); else closedGroups.add(g); return paintRows(); }
     const row = t.closest('tr[data-open]');
     if (row) return openProject(row.dataset.open);
     if (t.closest('[data-nav="ovw"]')) return go('ovw');
@@ -244,7 +290,7 @@
     if (t.closest('#lfToggle')) { const bar = t.closest('.locbar'); t.closest('#lfToggle').setAttribute('aria-expanded', String(bar.classList.toggle('lf-open'))); return; }
     if (t.closest('#locClear')) { Object.assign(F, { q: '', act: '', stage: '', status: '', city: '', type: '' }); page = 1; return paintList(); }
   });
-  document.addEventListener('keydown', (e) => { const row = e.target.closest && e.target.closest('tr[data-open]'); if (row && e.key === 'Enter') openProject(row.dataset.open); if (e.key === 'Escape' && document.body.classList.contains('notes-on')) notes(false); });
+  document.addEventListener('keydown', (e) => { const row = e.target.closest && e.target.closest('tr[data-open]'); if (row && e.key === 'Enter') openProject(row.dataset.open); const gh = e.target.closest && e.target.closest('tr[data-grp]'); if (gh && e.key === 'Enter') gh.click(); if (e.key === 'Escape' && document.body.classList.contains('notes-on')) notes(false); });
   document.addEventListener('keydown', (e) => { const g = e.target.closest && e.target.closest('[data-dgo]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.click(); } });
   document.addEventListener('input', (e) => { const k = e.target.dataset && e.target.dataset.lf; if (k && view === 'list') { F[k] = e.target.value; page = 1; paintRows(); } });
 
