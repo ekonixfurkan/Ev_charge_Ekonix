@@ -1,5 +1,5 @@
 // DENEME: "İş Takibi" ekranı. Sisteme bağlı DEĞİLDİR: veritabanına yazmaz, mevcut ekranların koduna dokunmaz.
-// "Genel Konular" yalnızca bu tarayıcıda (localStorage) durur. "Proje Görevleri" gerçek görev listesini yalnızca OKUR (GET /api/tasks).
+// "Genel Konular" yalnızca bu tarayıcıda (localStorage) durur. "Proje Görevleri" gerçek görev listesini okur ve "Yeni Görev" ile ona görev EKLER (/api/tasks).
 // Yalnızca sahip hesapta menüde görünür.
 // KALDIRMAK İÇİN: bu dosyayı ve index.html'deki <script src="/prototip-is-takibi.js"> satırını silin.
 // Depo herkese açık: bu dosyaya gerçek firma ya da kişi adı yazılmaz.
@@ -245,7 +245,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
       return `<section class="box"><div class="pt-sitehead"><div><b>${e_(s.name)}</b><small>${e_([s.stage, stage(s.stage)].filter(Boolean).join(' · '))}</small></div><span class="pt-prog" title="${done} / ${l.length} Tamamlandı"><i style="width:${Math.round(done / l.length * 100)}%"></i></span><small>${done}/${l.length}</small></div>
         ${open.map((t) => `<div class="pt-task">${dateTile(t.due)}<span class="t">${e_(t.title || 'Başlıksız Görev')}<br><span class="r ${isLate(t) ? 'pt-late' : ''}">${rel(t.due) || 'Tarihsiz'}</span></span>${avatar(t.assigneeName || t.assignee)}</div>`).join('')}</section>`;
     }).join('');
-    return `<section class="box pt-panel" style="margin-bottom:12px!important"><div class="pt-tools"><span class="note">Gerçek görevler, salt okunur. Ekleme ve düzenleme Proje Görev Listesi'nde yapılır.</span><button type="button" class="primary pt-sm" data-ptplanner style="margin-left:auto" title="Proje Görev Listesi'nde eklenir">${svg(I.plus, 15)} Yeni Görev</button></div></section>
+    return `<section class="box pt-panel" style="margin-bottom:12px!important"><div class="pt-tools"><span class="note">Gerçek görevler. Düzenleme ve tamamlama şimdilik Proje Görev Listesi'nde yapılır.</span><button type="button" class="primary pt-sm" data-ptnewtask style="margin-left:auto">${svg(I.plus, 15)} Yeni Görev</button></div></section>
       ${cards ? `<div class="pt-sites">${cards}</div>` : '<section class="box"><p class="pt-empty">Açık proje görevi yok.</p></section>'}`;
   }
 
@@ -303,6 +303,35 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
       <div class="row"><button type="button" data-ptclose>Vazgeç</button><button type="button" class="primary" data-ptadd>Konuyu Ekle</button></div>`;
     d.showModal();
     $$('ptnTitle').focus();
+  }
+  // Yeni proje görevi: gerçek görev listesine (POST /api/tasks) kaydedilir.
+  function openNewTask() {
+    const d = $$('ptDlg');
+    const sites = [...db.sites].sort((a, b) => String(a.code || '~').localeCompare(String(b.code || '~'), 'tr', { numeric: true }));
+    const list = typeof people !== 'undefined' ? people : [];
+    d.innerHTML = `<h3 style="margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--hair)">Yeni Görev</h3><div class="pt-grid">
+      <label class="full">Proje<select id="ptkSite"><option value="">Proje seçin</option>${sites.map((x) => `<option value="${e_(x.id)}">${e_((x.code || '—') + ' · ' + (x.name || 'Adsız Proje'))}</option>`).join('')}</select></label>
+      <label class="full">Görev<textarea id="ptkTitle" rows="3" maxlength="200" placeholder="Ör. Cumaya kadar teklif iletilecek"></textarea></label>
+      <label>Sorumlu<select id="ptkWho"><option value="">Sorumlu seçin</option>${list.map((x) => `<option value="${e_(x.email)}">${e_(x.name || x.email)}</option>`).join('')}</select></label>
+      <label>Son Tarih<input id="ptkDue" type="date"></label></div>
+      <p class="alert" id="ptkErr" role="alert" hidden></p>
+      <div class="row"><button type="button" data-ptclose>Vazgeç</button><button type="button" class="primary" data-ptaddtask>Görevi Ekle</button></div>`;
+    d.showModal();
+    $$('ptkSite').focus();
+  }
+  async function saveTask(btn) {
+    const err = (m) => { $$('ptkErr').textContent = m; $$('ptkErr').hidden = false; };
+    const site = $$('ptkSite').value, title = $$('ptkTitle').value.replace(/\s+/g, ' ').trim();
+    if (!site) return err('Proje seçin.');
+    if (!title) return err('Görev metni boş olamaz.');
+    btn.disabled = true;
+    try {
+      await plApi('POST', '', { site, title, assignee: $$('ptkWho').value, due: $$('ptkDue').value });
+    } catch (x) { btn.disabled = false; return err(x.message); }
+    $$('ptDlg').close();
+    pl.loaded = false;
+    toast('Görev kaydedildi.');
+    await loadTasks();
   }
   const topicRow = (name, old) => `<div class="pt-trow"><input maxlength="40" value="${e_(name)}" data-ptold="${e_(old)}" placeholder="Başlık adı" aria-label="Başlık adı"><button type="button" class="danger" data-pttdel>Sil</button></div>`;
   function openTopics() {
@@ -363,6 +392,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     const show = (on) => {
       root.hidden = !on; document.body.classList.toggle('pt-on', on); btn.classList.toggle('active', on);
       if (!on) forget();
+      if (on && typeof people !== 'undefined' && !people.length) loadPeople();
       if (on) { window.scrollTo(0, 0); place(); requestAnimationFrame(place); paint(); loadTasks(); }
     };
     btn.addEventListener('click', () => show(true));
@@ -394,6 +424,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
       else if ((x = hit('data-ptcol')) && current()) { move(current(), x.dataset.ptcol); save(); }
       else if (hit('data-ptlog')) { addLog(); return; }
       else if (hit('data-ptnew')) { openNew(); return; }
+      else if (hit('data-ptnewtask')) { openNewTask(); return; }
       else if (hit('data-pttopics')) { openTopics(); return; }
       else if (hit('data-ptplanner')) { const b = document.querySelector('aside [data-navsub="planner"]'); show(false); if (b) b.click(); return; }
       else if (hit('data-ptreset')) {
@@ -421,6 +452,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     });
     dlg.addEventListener('click', (e) => {
       if (e.target.closest('[data-ptclose]')) { dlg.close(); return; }
+      if (e.target.closest('[data-ptaddtask]')) { saveTask(e.target.closest('[data-ptaddtask]')); return; }
       if (e.target.closest('[data-pttadd]')) { $$('ptTList').insertAdjacentHTML('beforeend', topicRow('', '')); $$('ptTList').lastElementChild.querySelector('input').focus(); return; }
       if (e.target.closest('[data-pttdel]')) { e.target.closest('.pt-trow').remove(); return; }
       if (e.target.closest('[data-pttsave]')) { saveTopics(); dlg.close(); paint(); return; }
