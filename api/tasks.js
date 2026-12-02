@@ -34,7 +34,7 @@ function ensureTasks() {
 }
 
 const SELECT_ONE = (s, id) => s`SELECT t.id, t.site_id, t.title, t.assignee, to_char(t.due, 'YYYY-MM-DD') AS due, t.done, t.done_at, t.created_by,
-    NULLIF(u.name, '') AS assignee_name FROM site_tasks t LEFT JOIN users u ON u.email = t.assignee WHERE t.id = ${id}::bigint`;
+    (SELECT string_agg(COALESCE(NULLIF(u.name, ''), u.email), ', ' ORDER BY 1) FROM users u WHERE u.email = ANY(string_to_array(t.assignee, ','))) AS assignee_name FROM site_tasks t WHERE t.id = ${id}::bigint`;
 const shape = (r) => ({
   id: String(r.id), siteId: r.site_id, title: r.title, assignee: r.assignee, assigneeName: r.assignee_name || '',
   due: r.due || '', done: !!r.done, doneAt: r.done_at, createdBy: r.created_by,
@@ -46,10 +46,20 @@ async function siteName(s, id) {
   const r = await s`SELECT data->>'name' AS name FROM sites WHERE id = ${id}`;
   return r.length ? r[0].name || id : null;
 }
-async function personName(s, email) {
-  if (!email) return '';
-  const r = await s`SELECT NULLIF(name, '') AS name FROM users WHERE email = ${email}`;
-  return (r[0] && r[0].name) || email;
+// Sorumlu: bir ya da birden fazla kişi; virgülle ayrılmış e-posta listesi olarak saklanır.
+const emails = (v) => [...new Set(String(v || '').split(',').map((x) => x.trim()).filter(Boolean))].slice(0, 20);
+async function activeOnes(s, list, keep = []) {
+  const ok = [];
+  for (const e of list) if (keep.includes(e) || (await s`SELECT 1 FROM users WHERE email = ${e} AND active`).length) ok.push(e);
+  return ok;
+}
+async function personName(s, list) {
+  const names = [];
+  for (const e of emails(list)) {
+    const r = await s`SELECT NULLIF(name, '') AS name FROM users WHERE email = ${e}`;
+    names.push((r[0] && r[0].name) || e);
+  }
+  return names.join(', ');
 }
 
 export default async function handler(req, res) {
@@ -64,7 +74,7 @@ export default async function handler(req, res) {
 
     if (req.method === 'GET') {
       const rows = await s`SELECT t.id, t.site_id, t.title, t.assignee, to_char(t.due, 'YYYY-MM-DD') AS due, t.done, t.done_at, t.created_by,
-          NULLIF(u.name, '') AS assignee_name FROM site_tasks t LEFT JOIN users u ON u.email = t.assignee ORDER BY t.id`;
+          (SELECT string_agg(COALESCE(NULLIF(u.name, ''), u.email), ', ' ORDER BY 1) FROM users u WHERE u.email = ANY(string_to_array(t.assignee, ','))) AS assignee_name FROM site_tasks t ORDER BY t.id`;
       return res.status(200).json({ tasks: rows.map(shape), me: user.email, owner: Boolean(user.owner) });
     }
 
@@ -75,11 +85,7 @@ export default async function handler(req, res) {
       if (name == null) return res.status(404).json({ error: 'Proje bulunamadı' });
       const title = cleanTitle(b.title) || '';
       const due = cleanDue(b.due);
-      let assignee = typeof b.assignee === 'string' ? b.assignee : '';
-      if (assignee) {
-        const ok = await s`SELECT 1 FROM users WHERE email = ${assignee} AND active`;
-        if (!ok.length) assignee = '';
-      }
+      const assignee = (await activeOnes(s, emails(b.assignee))).join(',');
       const r = await s`INSERT INTO site_tasks (site_id, title, assignee, due, created_by, updated_by)
         VALUES (${site}, ${title}, ${assignee}, ${due || null}::date, ${user.email}, ${user.email}) RETURNING id`;
       if (title) await logActivity({ actor: user.email, action: 'gorev-ekle', entity: 'lokasyon', entityId: site, entityName: name, summary: title });
@@ -100,11 +106,9 @@ export default async function handler(req, res) {
       const due = cleanDue(b.due);
       let assignee;
       if (typeof b.assignee === 'string') {
-        assignee = b.assignee;
-        if (assignee) {
-          const ok = await s`SELECT 1 FROM users WHERE email = ${assignee} AND active`;
-          if (!ok.length) return res.status(400).json({ error: 'Sorumlu geçerli bir kullanıcı olmalı' });
-        }
+        const want = emails(b.assignee), ok = await activeOnes(s, want, emails(o.assignee));
+        if (ok.length !== want.length) return res.status(400).json({ error: 'Sorumlu geçerli bir kullanıcı olmalı' });
+        assignee = ok.join(',');
       }
       const done = typeof b.done === 'boolean' ? b.done : undefined;
       await s`UPDATE site_tasks SET

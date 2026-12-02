@@ -570,7 +570,14 @@ table.portfolio.notif-tbl :is(th,td){min-width:0}
 .wk-chips{display:flex;flex-wrap:wrap;gap:6px}
 .wk-big{display:flex;align-items:baseline;gap:5px;min-width:62px;justify-content:flex-end;font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--navy)}
 .wk-big small{font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-.wk-topic[draggable]{cursor:grab}#wkDlg .wk-mv{flex:none;min-width:34px;padding:0 8px}
+.wk-topic[draggable]{cursor:grab}
+ms-pick{display:block;min-width:0}ms-pick summary{display:flex;align-items:center;gap:6px;min-height:34px;padding:4px 10px;border:1px solid var(--hair-strong);border-radius:var(--radius);background:var(--card);font-size:12.5px;cursor:pointer;list-style:none}
+ms-pick summary::-webkit-details-marker{display:none}ms-pick summary span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}ms-pick summary::after{content:"▾";color:var(--muted)}
+ms-pick .ms-pop{max-height:180px;overflow:auto;margin-top:4px;padding:4px 0;border:1px solid var(--hair-strong);border-radius:var(--radius);background:var(--card)}
+ms-pick .ms-pop label{display:flex;align-items:center;gap:8px;margin:0;padding:5px 10px;font-size:12.5px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer}
+ms-pick .ms-pop input{width:auto!important;min-height:0!important;height:auto!important;margin:0;flex:none}
+.pl-meta ms-pick{flex:1 1 110px;align-self:flex-start}.ms-lb{margin-bottom:10px}#ntDlg .ms-lb{margin-top:8px}
+.wk-avs{display:inline-flex;flex:none}.wk-avs .wk-av+.wk-av{margin-left:-8px;border:2px solid var(--card)}#wkDlg .wk-mv{flex:none;min-width:34px;padding:0 8px}
 .wk-topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
 #view .wk-topic{flex-direction:row;align-items:center;gap:10px;min-height:0;height:auto;padding:9px 12px}
 #view .wk-topic .ct-tx{text-align:right;justify-items:end}
@@ -1679,7 +1686,7 @@ html.ro #saveStatus::after{content:' · Salt okunur';font-weight:600}
 <dialog id="wkDlg"></dialog>
 <dialog id="ntDlg"><h3 style="margin:0 0 6px">İş Takibi'ne Ekle</h3><p id="ntInfo" class="note" style="margin:0 0 10px"></p>
   <label>Görev<textarea id="ntTitle" rows="3" maxlength="200"></textarea></label>
-  <label>Kime Atanacak<select id="ntAssignee" aria-label="Kime Atanacak"></select></label>
+  <div class="ms-lb"><label>Kime Atanacak</label><div id="ntWho"></div></div>
   <label>Son Tarih<input type="date" id="ntDue"></label>
   <p class="alert" id="ntErr" role="alert" hidden></p>
   <div class="row"><button type="button" id="ntCancel">Vazgeç</button><button type="button" class="primary" id="ntSave">Görev Ekle</button></div></dialog>
@@ -4545,13 +4552,8 @@ const wkTopic=id=>wk.topics.find(t=>t.id===id);
 const wkTopicName=c=>{const t=wkTopic(c.topicId);return t?t.name:'';};
 const wkCur=()=>wk.items.find(c=>c.id===wk.open);
 const wkSite=id=>db.sites.find(x=>x.id===id);
-const wkKonuItems=()=>wk.items.filter(c=>c.col!=='bitti').map(c=>({kind:'konu',id:c.id,title:c.title,src:wkTopicName(c)||'Konusuz',due:c.due,mine:!!me&&c.owner===me.email}));
-const wkProjItems=()=>pl.tasks.filter(t=>!t.done&&wkSite(t.siteId)).map(t=>({kind:'proje',id:t.siteId,title:t.title||'Başlıksız Görev',src:wkSite(t.siteId).name,due:t.due,mine:!!me&&t.assignee===me.email}));
-function wkNameOptions(sel){
-  const list=people.filter(x=>!plHidden(x)).map(x=>[x.email,x.name||x.email]);
-  if(sel&&!list.some(x=>x[0]===sel)){const p=people.find(x=>x.email===sel),c=wk.items.find(x=>x.owner===sel);list.push([sel,(p&&p.name)||(c&&c.ownerName)||sel]);}
-  return '<option value="">Sorumlu seçin</option>'+list.map(([v,n])=>`<option value="${esc(v)}" translate="no" ${v===sel?'selected':''}>${esc(n)}</option>`).join('');
-}
+const wkKonuItems=()=>wk.items.filter(c=>c.col!=='bitti').map(c=>({kind:'konu',id:c.id,title:c.title,src:wkTopicName(c)||'Konusuz',due:c.due,mine:!!me&&msHas(c.owner,me.email)}));
+const wkProjItems=()=>pl.tasks.filter(t=>!t.done&&wkSite(t.siteId)).map(t=>({kind:'proje',id:t.siteId,title:t.title||'Başlıksız Görev',src:wkSite(t.siteId).name,due:t.due,mine:!!me&&msHas(t.assignee,me.email)}));
 async function wkApi(method,qs,body){
   const r=await fetch('/api/tasks?is='+qs,{method,credentials:'same-origin',headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
   const d=await r.json().catch(()=>({}));
@@ -4594,20 +4596,20 @@ function wkTiles(){
 function wkRows(){
   const q=wk.q.toLocaleLowerCase('tr');
   const list=wk.items.filter(c=>(!wk.topic||c.topicId===wk.topic)&&(wk.show==='done'?c.col==='bitti':wk.show==='wait'?c.col==='bekle':c.col!=='bitti')
-      &&(!wk.person||c.owner===wk.person)&&(!q||`${c.title} ${c.wait} ${c.ownerName}`.toLocaleLowerCase('tr').includes(q)))
+      &&(!wk.person||msHas(c.owner,wk.person))&&(!q||`${c.title} ${c.wait} ${c.ownerName}`.toLocaleLowerCase('tr').includes(q)))
     .sort((a,b)=>(a.col==='sonra')-(b.col==='sonra')||(a.due||'9999').localeCompare(b.due||'9999')||wkDays(b.touched)-wkDays(a.touched));
   if(!list.length)return '<p class="wk-empty">Bu görünümde görev yok.</p>';
   const rows=list.map(c=>{
     const last=c.log[c.log.length-1],idle=wkDays(c.touched),col=WK_COLS.find(x=>x[0]===c.col)||WK_COLS[0],stale=idle>=WK_STALE&&c.col!=='bitti';
     return `<tr tabindex="0" data-wkopen="${esc(c.id)}"><td><b translate="no">${esc(c.title)}</b><small><span>${esc(wkTopicName(c)||'Konusuz')}</span>${last?`<span translate="no"> · ${esc(last.t.slice(0,70))}</span>`:''}</small></td>
       <td><span class="badge" style="--c:${col[2]}">${col[1]}</span>${c.col==='bekle'&&c.wait?`<small translate="no">${esc(c.wait)}</small>`:''}</td>
-      <td><span class="wk-who">${wkAv(c.ownerName)}${c.ownerName?`<span translate="no">${esc(c.ownerName)}</span>`:'<span>Atanmamış</span>'}</span></td>
+      <td><span class="wk-who"><span class="wk-avs">${(c.ownerName||'').split(', ').map(wkAv).join('')}</span>${c.ownerName?`<span translate="no">${esc(c.ownerName)}</span>`:'<span>Atanmamış</span>'}</span></td>
       <td><span class="wk-due">${wkDate(c.due)}<span class="${wkLate(c)&&c.col!=='bitti'?'wk-late':''}">${c.col==='bitti'?'Tamamlandı':wkRel(c.due)||'Tarihsiz'}</span></span></td>
       <td>${idle<=0?'Bugün':idle===1?'Dün':idle+' Gün Önce'}<small class="${stale?'wk-late':''}">${stale?'Uzun Süredir Hareketsiz':c.log.length+' Gelişme'}</small></td></tr>`;}).join('');
   return `<table class="wk-tbl"><colgroup><col style="width:36%"><col style="width:18%"><col style="width:17%"><col style="width:16%"><col style="width:13%"></colgroup><thead><tr><th>Görev</th><th>Durum</th><th>Sorumlu</th><th>Son Tarih</th><th>Son Hareket</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 function wkList(){
-  const owners=[...new Map(wk.items.filter(c=>c.owner).map(c=>[c.owner,c.ownerName])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'tr'));
+  const owners=[...new Map(wk.items.filter(c=>c.owner).flatMap(c=>{const e=c.owner.split(','),n=(c.ownerName||'').split(', ');return e.map((v,i)=>{const p=people.find(x=>x.email===v);return [v,(p&&p.name)||(e.length===n.length&&n[i])||v];});})).entries()].sort((a,b)=>a[1].localeCompare(b[1],'tr'));
   return `<div class="wk-topics">${wkTiles()}</div><section class="box wk-panel"><div class="wk-tools"><span class="wk-tabs">${[['open','Açık'],['wait','Dönüş Beklenen'],['done','Tamamlanan']].map(([k,t])=>`<button type="button" class="${wk.show===k?'on':''}" data-wkshow="${k}">${t}</button>`).join('')}</span>
     <input type="search" id="wkQ" value="${esc(wk.q)}" placeholder="Görev ya da kişi ara…" autocomplete="off" aria-label="Ara">
     <select id="wkPerson" aria-label="Kişi"><option value="">Herkes</option>${owners.map(([v,n])=>`<option value="${esc(v)}" translate="no" ${wk.person===v?'selected':''}>${esc(n)}</option>`).join('')}</select>
@@ -4623,7 +4625,7 @@ function wkDetail(c){
       <ul class="wk-line">${[...c.log].reverse().map(x=>`<li>${wkAv(x.byName)}<div><small translate="no">${esc(x.byName)} · ${esc(fmtDay(x.d))}</small><p translate="no">${esc(x.t)}</p></div></li>`).join('')||'<li><small>Henüz gelişme girilmedi.</small></li>'}</ul></section>
     <section class="box wk-facts"><h3>Bilgiler<small>${wkRel(c.due)}</small></h3>
       <label>Konu<select data-wkf="topic" ${ro}><option value="">Konusuz</option>${wk.topics.map(t=>`<option value="${esc(t.id)}" ${c.topicId===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>
-      <label>Sorumlu<select data-wkf="owner" ${ro}>${wkNameOptions(c.owner)}</select></label>
+      <div class="ms-lb"><label>Sorumlu</label>${msPick('data-wkf="owner"',c.owner,c.ownerName,!!ro)}</div>
       <label>Dönüş Beklenen<input data-wkf="wait" maxlength="80" value="${esc(c.wait)}" placeholder="Ekipten ya da dışarıdan" ${ro}></label>
       <label>Son Tarih<input type="date" data-wkf="due" value="${esc(c.due)}" ${ro}></label>
       ${wk.owner?'<button type="button" class="danger wk-sm" data-wkdelete>Görevi Sil</button>':''}</section></div>`;
@@ -4679,7 +4681,7 @@ function wkNew(){
   wkDlg('Yeni Görev',`<div class="wk-grid"><label class="full">Görev<input id="wknTitle" maxlength="200" autocomplete="off" placeholder="Ne takip edilecek?"></label>
     <label>Konu<select id="wknTopic"><option value="">Konu seçin</option>${wk.topics.map(t=>`<option value="${esc(t.id)}" ${pre===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>
     <label>Durum<select id="wknCol">${WK_COLS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>
-    <label>Sorumlu<select id="wknOwner">${wkNameOptions(wk.person||(me&&me.email)||'')}</select></label>
+    <div class="ms-lb"><label>Sorumlu</label>${msPick('id="wknOwner"',wk.person||(me&&me.email)||'')}</div>
     <label>Dönüş Beklenen<input id="wknWait" maxlength="80" placeholder="Ekipten ya da dışarıdan"></label>
     <label class="full">Son Tarih<input id="wknDue" type="date"></label>
     <label class="full">İlk Not<textarea id="wknNote" rows="3" maxlength="500" placeholder="Görevin şu anki durumu (isteğe bağlı)"></textarea></label></div>`,'data-wkadd','Görevi Ekle');
@@ -4688,7 +4690,7 @@ function wkNewProjTask(){
   const sites=[...db.sites].sort((a,b)=>String(a.code||'~').localeCompare(String(b.code||'~'),'tr',{numeric:true}));
   wkDlg('Yeni Görev',`<div class="wk-grid"><label class="full">Proje<select id="wkpSite"><option value="">Proje seçin</option>${sites.map(x=>`<option value="${esc(x.id)}" translate="no" ${pl.f.site===x.id?'selected':''}>${esc((x.code||'—')+' · '+(x.name||''))}</option>`).join('')}</select></label>
     <label class="full">Görev<textarea id="wkpTitle" rows="3" maxlength="200" placeholder="Ör. Cumaya kadar teklif iletilecek"></textarea></label>
-    <label>Sorumlu<select id="wkpWho"><option value="">Sorumlu seçin</option>${plAssigneeOptions('')}</select></label>
+    <div class="ms-lb"><label>Sorumlu</label>${msPick('id="wkpWho"','')}</div>
     <label>Son Tarih<input id="wkpDue" type="date"></label></div>`,'data-wkpadd','Görevi Ekle');
 }
 const wkTopicRow=t=>`<div class="wk-trow" data-wkid="${esc(t.id)}">${wk.owner?'<button type="button" class="ghost wk-mv" data-wkmv="-1" title="Yukarı Taşı" aria-label="Yukarı Taşı">↑</button><button type="button" class="ghost wk-mv" data-wkmv="1" title="Aşağı Taşı" aria-label="Aşağı Taşı">↓</button>':''}<input maxlength="40" value="${esc(t.name)}" placeholder="Konu adı" aria-label="Konu adı">${wk.owner||!t.id?'<button type="button" class="danger" data-wktdel>Sil</button>':''}</div>`;
@@ -4710,7 +4712,7 @@ async function wkDlgClick(e){
     if(!v('wknTitle'))return wkErr('Görev boş olamaz.');
     if(!v('wknTopic'))return wkErr('Konu seçin.');
     const data={title:v('wknTitle'),topic:v('wknTopic'),col:v('wknCol'),owner:v('wknOwner'),wait:v('wknWait'),due:v('wknDue'),note:v('wknNote')};
-    if(await wkRun(b,()=>wkApi('POST','item',data))){$('wkDlg').close();wk.open='';wk.q='';wk.show=data.col==='bitti'?'done':'open';if(wk.topic&&wk.topic!==data.topic)wk.topic='';if(wk.person&&wk.person!==data.owner)wk.person='';toast('Görev kaydedildi.');wkPaint();}
+    if(await wkRun(b,()=>wkApi('POST','item',data))){$('wkDlg').close();wk.open='';wk.q='';wk.show=data.col==='bitti'?'done':'open';if(wk.topic&&wk.topic!==data.topic)wk.topic='';if(wk.person&&!msHas(data.owner,wk.person))wk.person='';toast('Görev kaydedildi.');wkPaint();}
     return;
   }
   if((b=hit('[data-wkpadd]'))){
@@ -4806,8 +4808,8 @@ document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&view==='work'&&t.matches&&t.matches('[data-wkopen]')){e.preventDefault();wk.open=t.dataset.wkopen;wkPaint();}
 });
 setInterval(async()=>{
-  if(view!=='work'||document.hidden||$('wkDlg').open)return;
-  const a=document.activeElement;if(a&&a.closest&&a.closest('#wkMain')&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;
+  if(view!=='work'||document.hidden||$('wkDlg').open||document.querySelector('ms-pick details[open]'))return;
+  const a=document.activeElement;if(a&&a.closest&&a.closest('#wkMain')&&/INPUT|SELECT|TEXTAREA|SUMMARY/.test(a.tagName))return;
   try{await wkApi('GET','1');if(wk.hub==='konu'){await loadTasks();wkPaint();}else wkPaintTop();}catch(e){}
 },30000);
 
@@ -4825,7 +4827,7 @@ const plAddDays=(str,n)=>{const d=new Date(str+'T00:00:00');d.setDate(d.getDate(
 const plLate=t=>!t.done&&t.due&&t.due<todayStr();
 function plMatch(t){
   const f=pl.f,today=todayStr();
-  if(f.assignee&&t.assignee!==f.assignee)return false;
+  if(f.assignee&&!msHas(t.assignee,f.assignee))return false;
   if(f.status==='open'&&t.done)return false;
   if(f.status==='done'&&!t.done)return false;
   if(f.range==='late'&&!plLate(t))return false;
@@ -4835,16 +4837,11 @@ function plMatch(t){
   return true;
 }
 const plSort=(a,b)=>(a.done-b.done)||((a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0)||(+a.id)-(+b.id);
-function plAssigneeOptions(sel){
-  const list=people.filter(x=>!plHidden(x)).map(x=>[x.email,x.name||x.email]);
-  if(sel&&!list.some(x=>x[0]===sel)){const t=pl.tasks.find(x=>x.assignee===sel),p=people.find(x=>x.email===sel);list.push([sel,(p&&p.name)||(t&&t.assigneeName)||sel]);}
-  return list.map(([v,n])=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(n)}</option>`).join('');
-}
 function plTaskHtml(t){
   const can=!!pl.owner,soon=t.due&&!t.done&&t.due>=todayStr()&&t.due<=plAddDays(todayStr(),7);
   return `<div class="pl-task${t.done?' done':''}${plLate(t)?' late':''}${soon?' soon':''}" data-pt="${esc(t.id)}">
     <div class="pl-meta"><label class="pl-chk"><input type="checkbox" data-ptdone ${t.done?'checked':''} aria-label="Tamamlandı"></label>
-      <select data-ptf="assignee" aria-label="Sorumlu"><option value="">Sorumlu seçin</option>${plAssigneeOptions(t.assignee)}</select>
+      ${msPick('data-ptf="assignee"',t.assignee,t.assigneeName)}
       <input type="date" data-ptf="due" value="${esc(t.due)}" aria-label="Termin">
       <button type="button" class="ghost" data-ptdel="${esc(t.id)}" aria-label="Görevi sil" title="Görevi sil" ${can?'':'disabled'}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/></svg></button></div>
     <textarea class="pl-title" data-ptf="title" rows="3" maxlength="200" placeholder="Görev (ör. Cumaya kadar teklif iletilecek)" aria-label="Görev">${esc(t.title)}</textarea>
@@ -4852,7 +4849,7 @@ function plTaskHtml(t){
 }
 function plDraftHtml(d){
   return `<div class="pl-task draft" data-pdraft>
-    <div class="pl-meta"><select data-pdf="assignee" aria-label="Sorumlu"><option value="">Sorumlu seçin</option>${plAssigneeOptions(d.assignee)}</select><input type="date" data-pdf="due" value="${esc(d.due)}" aria-label="Termin"></div>
+    <div class="pl-meta">${msPick('data-pdf="assignee"',d.assignee)}<input type="date" data-pdf="due" value="${esc(d.due)}" aria-label="Termin"></div>
     <textarea class="pl-title" data-pdf="title" rows="3" maxlength="200" placeholder="Görevi yazın, Enter ile kaydedin (ör. Cumaya kadar teklif iletilecek)" aria-label="Yeni görev">${esc(d.title)}</textarea>
     <div class="pl-draft-act"><button type="button" class="pl-add" data-pdsave>Kaydet</button><button type="button" class="ghost" data-pdcancel>Vazgeç</button><span class="pl-err" id="plDraftErr" role="alert"></span></div></div>`;
 }
@@ -4861,6 +4858,29 @@ const plOn=()=>view==='work'&&wk.hub==='proje';
 function goTasks(id){pl.f={assignee:'',status:'open',range:'',site:id,hideEmpty:false};wkHub('proje');view='work';render();window.scrollTo(0,0);}
 // Sorumlu listesi: kullanıcı kararıyla bir kişi listede yer almaz (depo herkese açık olduğu için ad yazılmaz, ilk adın özeti karşılaştırılır).
 const plHidden=p=>[...String(p.name||p.email).trim().split(/[\s.@]+/)[0].toLocaleLowerCase('tr')].reduce((h,c)=>(h*33+c.charCodeAt(0))>>>0,5381)===2090320351;
+// Sorumlu birden fazla olabilir: virgülle ayrılmış e-posta listesi. Seçim kutusu <ms-pick>; değeri işaretlilerin listesidir.
+const msHas=(v,e)=>!!e&&String(v||'').split(',').includes(e);
+if(!customElements.get('ms-pick'))customElements.define('ms-pick',class extends HTMLElement{get value(){return [...this.querySelectorAll('input:checked')].map(i=>i.value).join(',');}});
+function msPick(attrs,sel,names,dis){
+  const on=String(sel||'').split(',').filter(Boolean),known=String(names||'').split(', ');
+  const list=people.filter(x=>!plHidden(x)||on.includes(x.email)).map(x=>[x.email,x.name||x.email]);
+  on.forEach((e,i)=>{if(!list.some(x=>x[0]===e)){const p=people.find(x=>x.email===e);list.push([e,(p&&p.name)||(on.length===known.length&&known[i])||e]);}});
+  const chosen=list.filter(x=>on.includes(x[0])).map(x=>x[1]).join(', ');
+  return `<ms-pick ${attrs}><details><summary aria-label="Sorumlu"><span ${chosen?'translate="no"':''}>${chosen?esc(chosen):'Sorumlu seçin'}</span></summary><div class="ms-pop">${list.map(([v,n])=>`<label><input type="checkbox" value="${esc(v)}" ${on.includes(v)?'checked':''} ${dis?'disabled':''}><span translate="no">${esc(n)}</span></label>`).join('')}</div></details></ms-pick>`;
+}
+// İşaretleme kutunun içinde kalır; kutu kapanınca (değer değiştiyse) tek bir "change" yayılır ve kayıt yapılır.
+['input','change'].forEach(type=>document.addEventListener(type,e=>{
+  const box=e.target.closest&&e.target.closest('ms-pick');if(!box||e.target===box)return;
+  e.stopPropagation();
+  const s=box.querySelector('summary span'),n=[...box.querySelectorAll('input:checked')].map(i=>i.nextElementSibling.textContent).join(', ');
+  s.textContent=n||I18N.t('Sorumlu seçin');if(n)s.setAttribute('translate','no');else s.removeAttribute('translate');
+},true));
+document.addEventListener('toggle',e=>{
+  const box=e.target.parentElement;if(!box||box.tagName!=='MS-PICK')return;
+  if(e.target.open)box.dataset.start=box.value;
+  else if(box.dataset.start!==undefined&&box.dataset.start!==box.value){box.dataset.start=box.value;box.dispatchEvent(new Event('change',{bubbles:true}));}
+},true);
+document.addEventListener('click',e=>{document.querySelectorAll('ms-pick details[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;});},true);
 // Üst özet: Açık · Bu hafta · Gecikmiş (rozet)
 function plCountHtml(){
   const today=todayStr(),end=plAddDays(today,7),open=pl.tasks.filter(t=>!t.done),late=open.filter(plLate).length,week=open.filter(t=>t.due&&t.due>=today&&t.due<=end).length;
@@ -5537,7 +5557,7 @@ document.addEventListener('keydown',e=>{
   if(f){e.preventDefault();const id=f.closest('[data-pt]').dataset.pt;plSave(id,'title',f.value.trim());plFlush(id);f.blur();}
 });
 document.addEventListener('input',e=>{
-  const f=plField(e.target);if(!f||f.tagName==='SELECT')return;           // sorumlu: change olayında kaydedilir
+  const f=plField(e.target);if(!f||f.dataset.ptf==='assignee')return;           // sorumlu: change olayında kaydedilir
   const id=f.closest('[data-pt]').dataset.pt;
   plSave(id,f.dataset.ptf,f.value.trim());
   if(f.dataset.ptf==='due')pl.regroup=true;
@@ -5552,7 +5572,7 @@ document.addEventListener('change',e=>{
   const cb=el.closest('#plRows [data-ptdone]');
   if(cb){const id=cb.closest('[data-pt]').dataset.pt;plSave(id,'done',cb.checked);plFlush(id).then(()=>paintPlanner());return;}
   const f=plField(el);
-  if(f){const id=f.closest('[data-pt]').dataset.pt;if(f.tagName==='SELECT')plSave(id,'assignee',f.value);plFlush(id);if(f.dataset.ptf==='due')paintPlanner();}
+  if(f){const id=f.closest('[data-pt]').dataset.pt;if(f.dataset.ptf==='assignee')plSave(id,'assignee',f.value);plFlush(id);if(f.dataset.ptf==='due')paintPlanner();}
 });
 function renderPlannerKeep(){const c=$('plClear');paintPlanner();if(c)c.hidden=!(pl.f.assignee||pl.f.range||pl.f.site||pl.f.status!=='open'||pl.f.hideEmpty);}
 document.addEventListener('focusout',e=>{
@@ -5948,14 +5968,13 @@ const ntDone=new Set();let ntNote=null;
 function ntOpen(id){
   const n=(notesBy[nsId()]||[]).find(x=>String(x.id)===String(id));if(!n)return;
   ntNote=n;
-  if(!people.length)loadPeople();
   const sel=me.email||'';
+  if(!people.length)loadPeople().then(()=>{$('ntWho').innerHTML=msPick('id="ntAssignee"',sel);});
   $('ntInfo').textContent=((db.sites.find(y=>y.id===nsId())||{}).name||'')+' · '+(n.author_name||n.author)+' · '+fmtTs(n.created_at);
   $('ntTitle').value=String(n.body||'').replace(/\s+/g,' ').trim().slice(0,200);
-  $('ntAssignee').innerHTML='<option value="">Sorumlu seçin</option>'+plAssigneeOptions(sel);
-  $('ntAssignee').value=people.some(x=>x.email===sel&&!plHidden(x))?sel:'';
+  $('ntWho').innerHTML=msPick('id="ntAssignee"',people.some(x=>x.email===sel&&!plHidden(x))?sel:'');
   $('ntDue').value='';$('ntErr').hidden=true;$('ntSave').disabled=false;
-  $('ntDlg').showModal();$('ntAssignee').focus();
+  $('ntDlg').showModal();$('ntTitle').focus();
 }
 async function ntSave(){
   const title=$('ntTitle').value.replace(/\s+/g,' ').trim(),assignee=$('ntAssignee').value,due=$('ntDue').value;
