@@ -296,8 +296,14 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
       <div class="pt-scroll">${body}</div></div>`;
   }
 
+  // Sayfa yenilenince aynı yerde açılsın: ekran açıkken konumu bu sekmede tutulur.
+  const OPEN_KEY = 'ekonix-deneme-acik';
+  const remember = () => { try { sessionStorage.setItem(OPEN_KEY, JSON.stringify({ hub: st.hub, topic: st.topic, show: st.show, open: st.open, side: st.side })); } catch (x) { /* yok say */ } };
+  const forget = () => { try { sessionStorage.removeItem(OPEN_KEY); } catch (x) { /* yok say */ } };
+
   function paint() {
     const root = $$('ptRoot');
+    remember();
     const a = document.activeElement, keep = a && root.contains(a) && (a.id === 'ptQ' || a.id === 'ptQuick' || a.id === 'ptLog') ? [a.id, a.selectionStart] : null;
     const scroll = root.scrollTop;
     const topics = topicItems(), tasks = taskItems();
@@ -387,9 +393,13 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     window.addEventListener('resize', place);
     const show = (on) => {
       root.hidden = !on; document.body.classList.toggle('pt-on', on); btn.classList.toggle('active', on);
+      if (!on) forget();
       if (on) { window.scrollTo(0, 0); place(); requestAnimationFrame(place); paint(); loadTasks(); }
     };
     btn.addEventListener('click', () => show(true));
+    let was = null;
+    try { was = JSON.parse(sessionStorage.getItem(OPEN_KEY) || 'null'); } catch (x) { /* yok say */ }
+    if (was) { Object.assign(st, was); show(true); }
     // Menüde başka bir yere tıklanınca ya da adres değişince deneme kapanır, sistem olduğu gibi görünür.
     document.addEventListener('click', (e) => { if (!root.hidden && e.target.closest('aside .nav-item, aside [data-navsub], .brand-bell') && !e.target.closest('#ptNav')) show(false); }, true);
     window.addEventListener('hashchange', () => show(false));
