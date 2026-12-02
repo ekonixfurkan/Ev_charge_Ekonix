@@ -208,7 +208,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     return `<div class="pt-topics">${tiles}</div>
       <section class="box pt-panel"><div class="pt-tools"><span class="pt-tabs">${[['open', 'Açık'], ['wait', 'Dönüş Beklenen'], ['done', 'Tamamlanan']].map(([k, t]) => `<button type="button" class="${st.show === k ? 'on' : ''}" data-ptshow="${k}">${t}</button>`).join('')}</span>
         <input type="search" id="ptQ" value="${e_(st.q)}" placeholder="Konu ya da kişi ara…" autocomplete="off" aria-label="Ara">
-        <select id="ptPerson" aria-label="Kişi"><option value="">Herkes</option>${people.map((p) => `<option ${st.person === p ? 'selected' : ''}>${e_(p)}</option>`).join('')}</select></div>
+        <select id="ptPerson" aria-label="Kişi"><option value="">Herkes</option>${people.map((p) => `<option ${st.person === p ? 'selected' : ''}>${e_(p)}</option>`).join('')}</select><button type="button" class="primary pt-sm" data-ptnew>${svg(I.plus, 15)} Yeni Konu</button></div>
         ${rows ? `<table class="pt-tbl"><colgroup><col style="width:36%"><col style="width:18%"><col style="width:17%"><col style="width:16%"><col style="width:13%"></colgroup><thead><tr><th>Konu</th><th>Durum</th><th>Takip Eden</th><th>Son Tarih</th><th>Son Hareket</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="pt-empty">Bu görünümde konu yok.</p>'}
         </section>`;
   }
@@ -245,7 +245,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
       return `<section class="box"><div class="pt-sitehead"><div><b>${e_(s.name)}</b><small>${e_([s.stage, stage(s.stage)].filter(Boolean).join(' · '))}</small></div><span class="pt-prog" title="${done} / ${l.length} Tamamlandı"><i style="width:${Math.round(done / l.length * 100)}%"></i></span><small>${done}/${l.length}</small></div>
         ${open.map((t) => `<div class="pt-task">${dateTile(t.due)}<span class="t">${e_(t.title || 'Başlıksız Görev')}<br><span class="r ${isLate(t) ? 'pt-late' : ''}">${rel(t.due) || 'Tarihsiz'}</span></span>${avatar(t.assigneeName || t.assignee)}</div>`).join('')}</section>`;
     }).join('');
-    return `<section class="box pt-panel" style="margin-bottom:12px!important"><div class="pt-tools"><span class="note">Gerçek görevler, salt okunur. Düzenleme mevcut ekranda yapılır.</span><button type="button" class="ghost pt-sm" data-ptplanner style="margin-left:auto">Proje Görev Listesi'nde Aç</button></div></section>
+    return `<section class="box pt-panel" style="margin-bottom:12px!important"><div class="pt-tools"><span class="note">Gerçek görevler, salt okunur. Ekleme ve düzenleme Proje Görev Listesi'nde yapılır.</span><button type="button" class="primary pt-sm" data-ptplanner style="margin-left:auto" title="Proje Görev Listesi'nde eklenir">${svg(I.plus, 15)} Yeni Görev</button></div></section>
       ${cards ? `<div class="pt-sites">${cards}</div>` : '<section class="box"><p class="pt-empty">Açık proje görevi yok.</p></section>'}`;
   }
 
@@ -278,7 +278,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     const topics = topicItems(), tasks = taskItems();
     const cur = st.open && S.cards.find((c) => c.id === st.open);
     root.innerHTML = `<div class="pt-head"><h2>İş Takibi</h2><span class="badge mid">Deneme</span>
-        <span class="pt-sp"><button type="button" class="ghost pt-sm" data-pttopics>Başlıkları Düzenle</button><button type="button" class="ghost pt-sm" data-ptreset>Tümünü Temizle</button><button type="button" class="primary pt-sm" ${st.hub === 'proje' ? 'data-ptplanner title="Proje Görev Listesi\'nde eklenir"' : 'data-ptnew'}>${svg(I.plus, 15)} ${st.hub === 'proje' ? 'Yeni Görev' : 'Yeni Konu'}</button></span></div>
+        <span class="pt-sp"><button type="button" class="ghost pt-sm" data-pttopics>Başlıkları Düzenle</button><button type="button" class="ghost pt-sm" data-ptreset>Tümünü Temizle</button></span></div>
       <div class="pt-page"><div class="pt-main">
         <div class="pt-hubs">${hubCard('proje', 'site', 'Proje Görevleri', tasks)}${hubCard('konu', 'chat', 'Genel Konular', topics)}</div>
         ${st.hub === 'proje' ? projectTasks() : cur ? detail(cur) : topicList()}
