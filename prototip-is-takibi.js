@@ -209,7 +209,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     return `<div class="pt-topics">${tiles}</div>
       <section class="box pt-panel"><div class="pt-tools"><span class="pt-tabs">${[['open', 'Açık'], ['wait', 'Dönüş Beklenen'], ['done', 'Tamamlanan']].map(([k, t]) => `<button type="button" class="${st.show === k ? 'on' : ''}" data-ptshow="${k}">${t}</button>`).join('')}</span>
         <input type="search" id="ptQ" value="${e_(st.q)}" placeholder="Konu ya da kişi ara…" autocomplete="off" aria-label="Ara">
-        <select id="ptPerson" aria-label="Kişi"><option value="">Herkes</option>${people.map((p) => `<option ${st.person === p ? 'selected' : ''}>${e_(p)}</option>`).join('')}</select><button type="button" class="primary pt-sm" data-ptnew>${svg(I.plus, 15)} Yeni Konu</button></div>
+        <select id="ptPerson" aria-label="Kişi"><option value="">Herkes</option>${people.map((p) => `<option ${st.person === p ? 'selected' : ''}>${e_(p)}</option>`).join('')}</select><button type="button" class="primary pt-sm" data-ptnewk>${svg(I.plus, 15)} Yeni Görev</button></div>
         ${rows ? `<table class="pt-tbl"><colgroup><col style="width:36%"><col style="width:18%"><col style="width:17%"><col style="width:16%"><col style="width:13%"></colgroup><thead><tr><th>Konu</th><th>Durum</th><th>Takip Eden</th><th>Son Tarih</th><th>Son Hareket</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="pt-empty">Bu görünümde konu yok.</p>'}
         </section>`;
   }
@@ -219,8 +219,8 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     return `<button type="button" class="ghost pt-sm" data-ptback style="margin-bottom:10px">${svg(I.back, 15)} Konulara Dön</button>
       <input class="pt-title" data-ptf="title" maxlength="200" value="${e_(c.title)}" aria-label="Konu adı" title="Adı değiştirmek için tıklayın">
       <div class="pt-steps">${COLS.map(([k, t, color]) => `<button type="button" class="pt-step${c.col === k ? ' on' : ''}" style="--c:${color}" data-ptcol="${k}">${c.col === k ? svg(I.check, 15) : ''}${t}</button>`).join('')}</div>
-      <div class="pt-detail"><div><section class="box" style="margin-bottom:14px"><h3>Görevler<small>${(c.tasks || []).filter((k) => !k.done).length} Açık</small></h3>
-        ${(c.tasks || []).map((k) => `<div class="pt-task"><input type="checkbox" data-ptkdone="${e_(k.id)}" ${k.done ? 'checked' : ''} aria-label="Tamamlandı">${dateTile(k.due)}<span class="t"${k.done ? ' style="text-decoration:line-through;color:var(--muted)"' : ''}>${e_(k.t)}<br><span class="r ${!k.done && isLate(k) ? 'pt-late' : ''}">${k.done ? 'Tamamlandı' : rel(k.due) || 'Tarihsiz'}</span></span>${avatar(who(k.who))}<button type="button" class="ghost pt-sm" data-ptkdel="${e_(k.id)}">Sil</button></div>`).join('') || '<p class="pt-empty">Bu konuda görev yok. Sağ üstteki Yeni Görev ile ekleyin.</p>'}</section>
+      <div class="pt-detail"><div><section class="box" style="margin-bottom:14px"><h3>Görevler<small>${(c.tasks || []).filter((k) => !k.done).length} Açık</small></h3><button type="button" class="primary pt-sm" data-ptnewk style="margin-bottom:8px">${svg(I.plus, 15)} Yeni Görev</button>
+        ${(c.tasks || []).map((k) => `<div class="pt-task"><input type="checkbox" data-ptkdone="${e_(k.id)}" ${k.done ? 'checked' : ''} aria-label="Tamamlandı">${dateTile(k.due)}<span class="t"${k.done ? ' style="text-decoration:line-through;color:var(--muted)"' : ''}>${e_(k.t)}<br><span class="r ${!k.done && isLate(k) ? 'pt-late' : ''}">${k.done ? 'Tamamlandı' : rel(k.due) || 'Tarihsiz'}</span></span>${avatar(who(k.who))}<button type="button" class="ghost pt-sm" data-ptkdel="${e_(k.id)}">Sil</button></div>`).join('') || '<p class="pt-empty">Bu konuda görev yok. Yeni Görev ile ekleyin.</p>'}</section>
       <section class="box"><h3>Gelişmeler<small>${c.log.length} Kayıt</small></h3>
         <div class="pt-add"><input type="text" id="ptLog" maxlength="500" autocomplete="off" placeholder="Ne oldu? Örn. Arandı, cuma dönecek"><button type="button" class="primary pt-sm" data-ptlog>Ekle</button></div>
         <ul class="pt-line">${[...c.log].reverse().map((x) => `<li>${avatar(who(x.by))}<div><small>${e_(who(x.by))} · ${dmy(x.d)}</small><p>${e_(x.t)}</p></div></li>`).join('') || '<li><small>Henüz gelişme girilmedi.</small></li>'}</ul></section></div>
@@ -281,7 +281,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     const topics = topicItems(), tasks = taskItems();
     const cur = st.open && S.cards.find((c) => c.id === st.open);
     root.innerHTML = `<div class="pt-head"><h2>İş Takibi</h2><span class="badge mid">Deneme</span>
-        <span class="pt-sp"><button type="button" class="ghost pt-sm" data-pttopics>Başlıkları Düzenle</button><button type="button" class="ghost pt-sm" data-ptreset>Tümünü Temizle</button><button type="button" class="primary pt-sm" ${st.hub === 'proje' ? 'data-ptnewtask' : 'data-ptnewk'}>${svg(I.plus, 15)} Yeni Görev</button></span></div>
+        <span class="pt-sp"><button type="button" class="ghost pt-sm" data-pttopics>Başlıkları Düzenle</button><button type="button" class="ghost pt-sm" data-ptreset>Tümünü Temizle</button><button type="button" class="primary pt-sm" ${st.hub === 'proje' ? 'data-ptnewtask' : 'data-ptnew'}>${svg(I.plus, 15)} ${st.hub === 'proje' ? 'Yeni Görev' : 'Yeni Konu'}</button></span></div>
       <div class="pt-page"><div class="pt-main">
         <div class="pt-hubs">${hubCard('proje', 'site', 'Proje Görevleri', tasks)}${hubCard('konu', 'chat', 'Genel Konular', topics)}</div>
         ${st.hub === 'proje' ? projectTasks() : cur ? detail(cur) : topicList()}
