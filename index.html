@@ -1605,7 +1605,7 @@ html.ro #saveStatus::after{content:' · Salt okunur';font-weight:600}
   <div class="row"><button type="button" id="ntCancel">Vazgeç</button><button type="button" class="primary" id="ntSave">Görev Ekle</button></div></dialog>
 <dialog id="shnDlg"><h3 style="margin:0 0 10px">Yeni Sevkiyat</h3>
   <label>Gemi No<input id="shnVessel" maxlength="60" autocomplete="off" placeholder="ör. IMO 9811000 (sonradan da girilebilir)"></label>
-  <label>Konteyner No<input id="shnNo" maxlength="60" autocomplete="off" placeholder="ör. MSMU7898053 (sonradan da girilebilir)"></label>
+  <label>Konşimento No<input id="shnNo" maxlength="60" autocomplete="off" placeholder="ör. MEDUAB123456 (sonradan da girilebilir)"></label>
   <label>Durum<select id="shnStatus"><option value="hazirlaniyor">Hazırlanıyor</option><option value="yolda" selected>Yolda</option><option value="gumrukte">Gümrükte</option><option value="depoda">Depoda</option><option value="teslim">Teslim Edildi</option></select></label>
   <label>Tahmini Depo Teslim<input id="shnEta" type="date"></label>
   <label>Sorumlu<select id="shnOwner"></select></label>
@@ -4708,7 +4708,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-hubgo]');i
 /* ---------- Sevkiyatlar: Çin'den gelen konteynerler, içindeki ürünler, hangi projeye gidecekleri ve belgeler ---------- */
 const SH_STATUS=[['hazirlaniyor','Hazırlanıyor','var(--s-aday)'],['yolda','Yolda','var(--s-inceleme)'],['gumrukte','Gümrükte','var(--stg-09)'],['depoda','Depoda','var(--stg-08)'],['teslim','Teslim Edildi','var(--s-onay)']];
 // Belge klasörleri tüm sevkiyatlarda birebir aynıdır (sabit); dosya türüne göre klasöre yerleşir.
-const SH_KIND=[['beyanname','Gümrük Beyannameleri'],['sigorta','Nakliyat Sigortası'],['fatura','Faturalar'],['liman','Liman ve Ardiye'],['denetim','Denetim (TSE vb.)'],['uygunluk','Uygunluk Belgeleri (TPS / BTK)'],['nakliye','Nakliye ve Konşimento'],['diger','Diğer']];
+const SH_KIND=[['beyanname','Gümrük Beyannameleri'],['sigorta','Nakliyat Sigortası'],['fatura','Faturalar'],['liman','Liman ve Ardiye'],['denetim','Denetim (TSE vb.)'],['uygunluk','Uygunluk Belgeleri (TPS / BTK)'],['nakliye','Nakliye ve Konşimento'],['sertifika','Sertifika ve Test Raporları'],['diger','Diğer']];
 const shKindName=k=>(SH_KIND.find(x=>x[0]===k)||SH_KIND[SH_KIND.length-1])[1];
 const shStat=k=>SH_STATUS.find(x=>x[0]===k)||SH_STATUS[1];
 const sh={edit:false,snap:null,list:[],loaded:false,busy:false,err:'',f:{q:'',status:'',owner:''},owner:false,id:'',sub:'genel',files:null,fileBusy:false,up:[],timer:null,state:''};
@@ -4763,14 +4763,14 @@ function renderShips(){
   const opt=(v,c,t)=>`<option value="${esc(v)}" ${v===c?'selected':''}>${esc(t??v)}</option>`;
   $('view').innerHTML=`<section class="box">
     <div class="locbar no-print">
-      <label class="lf lq">Ara<input type="search" id="shQ" value="${esc(sh.f.q)}" placeholder="Sevkiyat no, konteyner no, ürün, proje…" autocomplete="off"></label>
+      <label class="lf lq">Ara<input type="search" id="shQ" value="${esc(sh.f.q)}" placeholder="Sevkiyat no, konşimento no, ürün, proje…" autocomplete="off"></label>
       <label class="lf">Durum<select id="shFStatus"><option value="">Tümü</option>${SH_STATUS.map(([k,t])=>opt(k,sh.f.status,t)).join('')}</select></label>
       <label class="lf">Sorumlu<select id="shFOwner"><option value="">Tümü</option>${[...new Set(sh.list.map(x=>x.owner).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr')).map(o=>opt(o,sh.f.owner)).join('')}</select></label>
       <button type="button" id="shClear" class="ghost" ${sh.f.q||sh.f.status||sh.f.owner?'':'hidden'}>Filtreleri Temizle</button>
       ${shRO()?'':'<button type="button" id="shNew" class="primary">+ Yeni Sevkiyat</button>'}
     </div>
     <div id="shTiles"></div>
-    <div class="scroll"><table class="portfolio loctbl sh-list m-cards"><colgroup><col style="width:13%"><col style="width:15%"><col style="width:13%"><col style="width:16%"><col style="width:7%"><col style="width:13%"><col style="width:15%"><col style="width:8%"></colgroup><thead><tr><th>Sevkiyat No</th><th>Konteyner No</th><th>Durum</th><th>Tahmini Depo Teslim</th><th class="num">Ürün</th><th>Atama</th><th>Sorumlu</th><th class="num">Belge</th></tr></thead><tbody id="shRows"></tbody></table></div>
+    <div class="scroll"><table class="portfolio loctbl sh-list m-cards"><colgroup><col style="width:13%"><col style="width:15%"><col style="width:13%"><col style="width:16%"><col style="width:7%"><col style="width:13%"><col style="width:15%"><col style="width:8%"></colgroup><thead><tr><th>Sevkiyat No</th><th>Konşimento No</th><th>Durum</th><th>Tahmini Depo Teslim</th><th class="num">Ürün</th><th>Atama</th><th>Sorumlu</th><th class="num">Belge</th></tr></thead><tbody id="shRows"></tbody></table></div>
     <p class="note" id="shNote"></p></section>`;
   paintShips();
 }
@@ -4808,7 +4808,7 @@ function shNewOpen(){
 }
 async function shNewSave(){
   const no=$('shnNo').value.trim();
-  if(no&&sh.list.some(x=>norm(x.no)===norm(no))){$('shnErr').textContent='Bu konteyner numarası zaten kayıtlı.';$('shnErr').hidden=false;return;}
+  if(no&&sh.list.some(x=>norm(x.no)===norm(no))){$('shnErr').textContent='Bu konşimento numarası zaten kayıtlı.';$('shnErr').hidden=false;return;}
   const x={id:uid(),no,vessel:$('shnVessel').value.trim(),invoiceNo:'',origin:'',port:'',status:$('shnStatus').value,eta:$('shnEta').value,arrived:'',owner:$('shnOwner').value,note:'',items:[],files:0,createdAt:now(),updatedAt:now()};
   $('shnSave').disabled=true;
   try{const d=await shApi('PUT','ship=1',x);if(d&&d.ship)Object.assign(x,d.ship);sh.list.unshift(x);$('shnDlg').close();toast((x.code?x.code+' ':'')+'oluşturuldu.');sh.sub='genel';shOpen(x.id);}
@@ -4844,7 +4844,7 @@ function paintShipBody(){
 function shGenelHtml(x){
   const ro=shLock(),dis=ro?'disabled':'',f=(k,l,type='text',extra='')=>`<label${extra}>${l}<input data-shf="${k}" type="${type}" value="${esc(x[k]||'')}" ${dis}></label>`;
   return `<section class="box"><h3>Sevkiyat Bilgileri</h3><div class="grid infogrid">
-    <label>Sevkiyat no<input value="${esc(x.code||'—')}" readonly data-locked tabindex="-1" title="Sunucu tarafından verilir; değiştirilemez"></label>${f('vessel','Gemi no')}${f('no','Konteyner no')}${f('invoiceNo','Fatura no')}
+    <label>Sevkiyat no<input value="${esc(x.code||'—')}" readonly data-locked tabindex="-1" title="Sunucu tarafından verilir; değiştirilemez"></label>${f('vessel','Gemi no')}${f('no','Konşimento no')}${f('invoiceNo','Fatura no')}
     <label>Durum<select data-shf="status" ${dis}>${SH_STATUS.map(([k,t])=>`<option value="${k}" ${k===x.status?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
     ${f('origin','Çıkış limanı')}${f('port','Varış limanı')}${f('eta','Tahmini depo teslim','date')}${f('arrived','Depo teslim tarihi','date')}
     <label>Sorumlu<select data-shf="owner" ${dis}><option value="">Seçin</option>${[...new Set([x.owner,...shOwners()].filter(Boolean))].map(o=>`<option value="${esc(o)}" ${o===x.owner?'selected':''}>${esc(o)}</option>`).join('')}</select></label>
@@ -4885,7 +4885,7 @@ function shUrunHtml(x){
 }
 /* --- belgeler --- */
 // Dosya adından klasör tahmini. EAS… (liman e-arşiv serisi), GIB… (Ticaret Bakanlığı / Tareks), NASE… (belge alım faturası) bu şirketin kullandığı bilinen belge serileridir.
-const shKindOf=n=>{const t=String(n).toLocaleLowerCase('tr');return /beyanname/.test(t)?'beyanname':/poli[cç]e|sigorta/.test(t)?'sigorta':/\btps\b|uygunluk|\bbtk\b/.test(t)?'uygunluk':/\btse\b/.test(t)?'denetim':/konsimento|bill of lading|packing|\bbl\b/.test(t)?'nakliye':/^eas\d|marport|ardiye/.test(t)?'liman':/invoice|fatura|^gib\d|^nase\b/.test(t)?'fatura':'diger';};
+const shKindOf=n=>{const t=String(n).toLocaleLowerCase('tr');return /beyanname/.test(t)?'beyanname':/poli[cç]e|sigorta/.test(t)?'sigorta':/\btps\b|uygunluk|\bbtk\b/.test(t)?'uygunluk':/\btse\b/.test(t)?'denetim':/sertifika|certificat|test[ _-]*(report|rapor)/.test(t)?'sertifika':/konsimento|bill of lading|packing|\bbl\b/.test(t)?'nakliye':/^eas\d|marport|ardiye/.test(t)?'liman':/invoice|fatura|^gib\d|^nase\b/.test(t)?'fatura':'diger';};
 const shTitleOf=n=>String(n).replace(/\.[A-Za-z0-9]{1,8}$/,'').replace(/[_]+/g,' ').trim();
 const SH_FOLDER_ICON='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>';
 const SH_IC=p=>`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
