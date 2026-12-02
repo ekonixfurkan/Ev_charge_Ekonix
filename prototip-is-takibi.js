@@ -114,7 +114,6 @@ body.pt-on aside .nav-item[data-nav].active,body.pt-on .brand-bell.active{backgr
 body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
 .pt-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--hair);position:sticky;top:0;z-index:3}
 .pt-head h2{margin:0;font-size:19px;font-weight:700}
-.pt-head .pt-note{font-size:11.5px;color:var(--muted)}
 .pt-head .pt-sp{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
 #ptRoot button{font-family:var(--font)}
 #ptRoot .pt-sm{min-height:34px;padding:0 12px;font-size:12px;display:inline-flex;align-items:center;gap:6px}
@@ -308,7 +307,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     const scroll = root.scrollTop;
     const topics = topicItems(), tasks = taskItems();
     const cur = st.open && S.cards.find((c) => c.id === st.open);
-    root.innerHTML = `<div class="pt-head"><h2>İş Takibi</h2><span class="badge mid">Deneme</span><span class="pt-note">${S.real ? 'Konular: yüklediğin kartlar' : 'Konular: takma adlı örnekler'} · yalnızca bu tarayıcıda durur</span>
+    root.innerHTML = `<div class="pt-head"><h2>İş Takibi</h2><span class="badge mid">Deneme</span>
         <span class="pt-sp"><button type="button" class="ghost pt-sm" data-pttopics>Başlıkları Düzenle</button><button type="button" class="ghost pt-sm" data-ptfile>Gerçek Kartları Yükle</button><button type="button" class="ghost pt-sm" data-ptreset>Örneğe Dön</button><button type="button" class="primary pt-sm" data-ptnew>${svg(I.plus, 15)} Yeni Konu</button></span><input type="file" id="ptFile" accept=".json,application/json" hidden></div>
       <div class="pt-page"><div class="pt-main">
         <div class="pt-hubs">${hubCard('proje', 'site', 'Proje Görevleri', 'Projelere bağlı saha ve süreç işleri', tasks)}${hubCard('konu', 'chat', 'Genel Konular', 'Hukuk, finans, iş geliştirme ve idari takip', topics)}</div>
