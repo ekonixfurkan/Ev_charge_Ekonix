@@ -2,7 +2,7 @@
 // "Genel Konular" yalnızca bu tarayıcıda (localStorage) durur. "Proje Görevleri" gerçek görev listesini yalnızca OKUR (GET /api/tasks).
 // Yalnızca sahip hesapta menüde görünür.
 // KALDIRMAK İÇİN: bu dosyayı ve index.html'deki <script src="/prototip-is-takibi.js"> satırını silin.
-// Depo herkese açık olduğu için buradaki örnek konularda gerçek firma ve kişi adı YOKTUR; gerçek kartlar tarayıcıya dosyadan yüklenir.
+// Depo herkese açık: bu dosyaya gerçek firma ya da kişi adı yazılmaz.
 (() => {
   const KEY = 'ekonix-deneme-is-takibi-2';
   const OLD_KEY = 'ekonix-deneme-is-takibi';
@@ -36,33 +36,6 @@
   const initials = (n) => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toLocaleUpperCase('tr');
   const avatar = (n) => `<i class="pt-av${n ? '' : ' no'}" title="${e_(n || 'Atanmamış')}">${n ? e_(initials(n)) : '?'}</i>`;
 
-  // [durum, başlık, konu, takip eden ('BEN' = giriş yapan), dönüş beklenen, kaç gün sonra (null: tarihsiz), kaç gündür gelişmesiz, gelişme notları]
-  const SAMPLE = [
-    ['bekle', 'Hukuk ve Sözleşme', 'Firma A gizlilik sözleşmesi (NDA)', 'BEN', 'Kişi D', -2, 3, ['Taslak iletildi.', 'Karşı taraftan madde 4 için düzeltme geldi.', 'Düzeltilmiş hali gönderildi, imza bekleniyor.']],
-    ['yap', 'İş Geliştirme', 'Firma A ile toplantı yapılacak', 'BEN', '', 0, 1, ['Uygun gün soruldu.']],
-    ['yap', 'İdari', 'Yeni personel için giriş kaydı hazırlanacak', 'BEN', '', 1, 0],
-    ['yap', 'Finans', 'ROI hesaplama modeli sisteme dahil edilecek', 'Ekip Üyesi B', '', 6, 2, ['Hesap kalemleri çıkarıldı.']],
-    ['yap', 'Finans', 'Finansman modelinin üzerinden geçilecek', 'BEN', '', 3, 4],
-    ['yap', 'İş Geliştirme', 'Proje N planı yapılacak', 'Ekip Üyesi B', '', 2, 1],
-    ['yap', 'Hukuk ve Sözleşme', 'Proje N sözleşmesi hazırlanıp iletilecek', 'Ekip Üyesi B', '', 9, 5],
-    ['yap', 'Operasyon ve Teknik', 'İstasyonlarda kredi kartıyla ödeme görüşülecek', 'BEN', '', null, 18],
-    ['yap', 'Operasyon ve Teknik', 'WhatsApp bot isteği değerlendirilecek', 'Ekip Üyesi A', '', null, 6],
-    ['bekle', 'Operasyon ve Teknik', 'SMS hizmeti için e-posta iletildi', 'BEN', 'Kişi E', -1, 2, ['E-posta gönderildi.']],
-    ['bekle', 'Operasyon ve Teknik', 'Sim kart siparişi', 'BEN', 'Ekip Üyesi C', 4, 5],
-    ['bekle', 'İş Geliştirme', 'AVM A teklif dönüşü', 'BEN', 'Müşteri', null, 9, ['Sunum paylaşıldı.']],
-    ['bekle', 'İş Geliştirme', 'AVM B teklif dönüşü', 'BEN', 'Müşteri', null, 16, ['Sunum paylaşıldı.']],
-    ['bekle', 'Hukuk ve Sözleşme', 'Firma E sözleşme süreci', 'BEN', 'Kişi D', 2, 1, ['Arandı, cuma günü dönüş yapılacak.']],
-    ['sonra', 'İş Geliştirme', "Firma H'den toplantı istenecek", 'Ekip Üyesi E', '', 12, 3],
-    ['bitti', 'İdari', 'Teklif takibi ekranı düzenlenecek', 'BEN', '', null, 1],
-  ];
-  const sample = () => ({
-    real: false,
-    cards: SAMPLE.map((r, i) => ({
-      id: 's' + i, col: r[0], topic: r[1], title: r[2], owner: r[3], wait: r[4], due: r[5] === null ? '' : shift(r[5]), since: shift(-r[6]), touched: shift(-r[6]),
-      done: r[0] === 'bitti' ? today() : '', log: (r[7] || []).map((t, j, a) => ({ d: shift(-r[6] - (a.length - 1 - j) * 2), by: j % 2 ? r[4] || 'BEN' : r[3], t })),
-    })),
-  });
-
   const BASE_TOPICS = TOPICS.map(([n, i]) => [n, i]);
   const topicDefs = () => (S && Array.isArray(S.topics) ? S.topics : BASE_TOPICS);
   let S = null, T = null; // S: genel konular, T: proje görevleri (salt okunur)
@@ -71,10 +44,10 @@
   function load() {
     try {
       const v = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY) || 'null');
-      // Eski denemede yalnızca dosyadan yüklenen gerçek kartlar taşınır; eski örnekler yenisiyle değişir.
-      if (v && Array.isArray(v.cards) && (v.real || localStorage.getItem(KEY))) return v;
-    } catch (x) { /* örnek veriyle açılır */ }
-    return sample();
+      // Eski denemenin hazır örnek konuları (s0, s1…) silinir; kullanıcının eklediği konular kalır.
+      if (v && Array.isArray(v.cards)) return { cards: v.cards.filter((c) => !/^s\d+$/.test(c.id)), topics: v.topics };
+    } catch (x) { /* boş açılır */ }
+    return { cards: [] };
   }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (x) { /* yalnızca bu oturumda kalır */ } };
 
@@ -120,17 +93,15 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
 .pt-page{max-width:var(--wrap);margin:0 auto;padding:16px 24px 40px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
 .pt-main{min-width:0}
 .pt-hubs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
-#ptRoot .pt-hub{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 16px;padding:18px 20px;min-height:0;height:auto}
-#ptRoot .pt-hub .ct-ic{width:52px;height:52px}
-#ptRoot .pt-hub .ct-tx b{font-size:17px}
-.pt-big{font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--navy);text-align:right}
-.pt-big small{display:block;margin-top:4px;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-.pt-meter{grid-column:1/-1;display:flex;gap:2px;height:6px;border-radius:999px;overflow:hidden;background:var(--hair);margin-top:8px}
-.pt-meter i{display:block;background:var(--c)}
-.pt-legend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11.5px;color:var(--ink2)}
-.pt-legend span{display:inline-flex;align-items:center;gap:6px}.pt-legend span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
-.pt-topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
-#ptRoot .pt-topic{flex-direction:column;align-items:flex-start;gap:10px;min-height:0;height:auto;padding:12px 14px}
+#ptRoot .pt-hub{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px;min-height:0;height:auto}
+#ptRoot .pt-hub .ct-ic{width:38px;height:38px}
+#ptRoot .pt-hub .ct-tx{flex:1 1 130px}#ptRoot .pt-hub .ct-tx b{font-size:15px}
+.pt-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pt-big{display:flex;align-items:baseline;gap:5px;min-width:62px;justify-content:flex-end;font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--navy)}
+.pt-big small{font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.pt-topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+#ptRoot .pt-topic{flex-direction:row;align-items:center;gap:10px;min-height:0;height:auto;padding:9px 12px}
+#ptRoot .pt-topic .ct-tx{text-align:right;justify-items:end}
 #ptRoot .pt-topic .ct-ic{width:34px;height:34px}
 #ptRoot .pt-topic .ct-tx b{font-size:12.5px;line-height:1.3}
 .pt-late{color:var(--no);font-weight:700}
@@ -207,11 +178,11 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
   const tile = (cls, on, attr, icon, title, sub, n) => `<button type="button" class="comp-tile ${cls}${on ? ' on' : ''}" ${attr}><span class="ct-ic">${svg(I[icon], cls === 'pt-topic' ? 17 : 24)}${n ? `<i class="ct-n">${n}</i>` : ''}</span><span class="ct-tx"><b>${e_(title)}</b><small>${sub}</small></span></button>`;
   function hubCard(key, icon, title, items) {
     const late = items.filter(isLate).length, week = items.filter(isWeek).length, rest = items.length - late - week;
-    const parts = [[late, 'var(--no)', 'gecikmiş'], [week, 'var(--stg-08)', 'bu hafta'], [rest, 'var(--navy)', 'diğer']];
+    const parts = [[late, 'var(--no)', 'gecikmiş'], [week, 'var(--risk)', 'bu hafta'], [rest, 'var(--navy)', 'diğer']];
     return `<button type="button" class="comp-tile pt-hub${st.hub === key ? ' on' : ''}" data-pthub="${key}" aria-pressed="${st.hub === key}">
-      <span class="ct-ic">${svg(I[icon], 26)}</span><span class="ct-tx"><b>${title}</b></span><span class="pt-big">${items.length}<small>açık</small></span>
-      <span class="pt-meter">${parts.map(([n, c]) => (n ? `<i style="--c:${c};flex:${n}"></i>` : '')).join('')}</span>
-      <span class="pt-legend">${parts.map(([n, c, t]) => `<span style="--c:${c}">${n} ${t}</span>`).join('')}</span></button>`;
+      <span class="ct-ic">${svg(I[icon], 20)}</span><span class="ct-tx"><b>${title}</b></span>
+      <span class="pt-chips">${parts.map(([n, c, label]) => `<span class="badge" style="--c:${n ? c : 'var(--muted)'}">${n} ${label}</span>`).join('')}</span>
+      <span class="pt-big">${items.length}<small>açık</small></span></button>`;
   }
 
   function topicList() {
@@ -308,7 +279,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     const topics = topicItems(), tasks = taskItems();
     const cur = st.open && S.cards.find((c) => c.id === st.open);
     root.innerHTML = `<div class="pt-head"><h2>İş Takibi</h2><span class="badge mid">Deneme</span>
-        <span class="pt-sp"><button type="button" class="ghost pt-sm" data-pttopics>Başlıkları Düzenle</button><button type="button" class="ghost pt-sm" data-ptfile>Gerçek Kartları Yükle</button><button type="button" class="ghost pt-sm" data-ptreset>Örneğe Dön</button><button type="button" class="primary pt-sm" data-ptnew>${svg(I.plus, 15)} Yeni Konu</button></span><input type="file" id="ptFile" accept=".json,application/json" hidden></div>
+        <span class="pt-sp"><button type="button" class="ghost pt-sm" data-pttopics>Başlıkları Düzenle</button><button type="button" class="ghost pt-sm" data-ptreset>Tümünü Temizle</button><button type="button" class="primary pt-sm" data-ptnew>${svg(I.plus, 15)} Yeni Konu</button></span></div>
       <div class="pt-page"><div class="pt-main">
         <div class="pt-hubs">${hubCard('proje', 'site', 'Proje Görevleri', tasks)}${hubCard('konu', 'chat', 'Genel Konular', topics)}</div>
         ${st.hub === 'proje' ? projectTasks() : cur ? detail(cur) : topicList()}
@@ -357,19 +328,12 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     if (col === 'bekle') c.since = today();
     c.col = col; c.done = col === 'bitti' ? today() : ''; c.touched = today();
   }
-  // Dosyadan gelen kartlar yalnızca bu tarayıcıda tutulur; alanlar tek tek temizlenir.
-  function fromFile(data) {
-    const s = (v, n) => String(v ?? '').slice(0, n);
-    return (Array.isArray(data && data.cards) ? data.cards : []).slice(0, 500).filter((r) => Array.isArray(r) && r[2]).map((r) => ({
-      id: newId(), col: COLS.some((x) => x[0] === r[0]) ? r[0] : 'yap', topic: topicDefs().some((x) => x[0] === r[1]) ? r[1] : '', title: s(r[2], 200),
-      owner: s(r[3], 80), wait: s(r[4], 80), due: /^\d{4}-\d{2}-\d{2}$/.test(r[5]) ? r[5] : '', since: today(), touched: today(), done: r[0] === 'bitti' ? today() : '', log: [],
-    }));
-  }
-
   function start() {
     const home = document.querySelector('aside .nav-item[data-nav="ovw"]');
     if (!home) return;
     S = load();
+    save();
+    try { localStorage.removeItem(OLD_KEY); } catch (x) { /* yok say */ }
     const style = document.createElement('style');
     style.textContent = CSS;
     document.head.appendChild(style);
@@ -426,11 +390,9 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
       else if (hit('data-ptnew')) { openNew(); return; }
       else if (hit('data-pttopics')) { openTopics(); return; }
       else if (hit('data-ptplanner')) { const b = document.querySelector('aside [data-navsub="planner"]'); show(false); if (b) b.click(); return; }
-      else if (hit('data-ptfile')) { $$('ptFile').click(); return; }
       else if (hit('data-ptreset')) {
-        if (!confirm('Deneme ekranındaki değişiklikler silinip örnek konulara dönülsün mü?')) return;
-        try { localStorage.removeItem(KEY); localStorage.removeItem(OLD_KEY); } catch (y) { /* yok say */ }
-        S = sample(); st.open = ''; st.topic = ''; st.person = ''; st.q = '';
+        if (!confirm('Bu tarayıcıdaki tüm konular silinsin mi? Geri alınamaz.')) return;
+        S = { cards: [], topics: S.topics }; save(); st.open = ''; st.topic = ''; st.person = ''; st.q = '';
       } else if (hit('data-ptdelete') && current()) {
         if (!confirm('Bu konu silinsin mi?')) return;
         S.cards = S.cards.filter((c) => c.id !== st.open); st.open = ''; save();
@@ -446,7 +408,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
       else if (e.target.dataset && e.target.dataset.ptopen && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); st.open = e.target.dataset.ptopen; paint(); }
     });
     root.addEventListener('input', (e) => { if (e.target.id === 'ptQ') { st.q = e.target.value; paint(); } });
-    root.addEventListener('change', async (e) => {
+    root.addEventListener('change', (e) => {
       if (e.target.id === 'ptPerson') { st.person = e.target.value; paint(); return; }
       const f = e.target.dataset && e.target.dataset.ptf;
       if (f && current()) {
@@ -454,12 +416,6 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
         if (f === 'title' && !v) { paint(); return; }
         current()[f] = f === 'owner' && v === mine() ? 'BEN' : v; current().touched = today(); save(); paint(); return;
       }
-      if (e.target.id !== 'ptFile' || !e.target.files[0]) return;
-      try {
-        const cards = fromFile(JSON.parse(await e.target.files[0].text()));
-        if (!cards.length) throw new Error('boş');
-        S = { real: true, cards, topics: S.topics }; save(); st.open = ''; st.topic = ''; st.person = ''; st.hub = 'konu'; paint();
-      } catch (x) { alert('Dosya okunamadı. Deneme için hazırlanan kart dosyasını seçin.'); }
     });
     dlg.addEventListener('click', (e) => {
       if (e.target.closest('[data-ptclose]')) { dlg.close(); return; }
