@@ -198,7 +198,7 @@ table.portfolio.ovwtbl .sp{width:auto;padding:0}
 /* Proje grupları */
 table.portfolio.loclist tr.grp-head td{background:var(--navy-soft);font-weight:700;color:var(--ink);border-top:2px solid var(--navy);cursor:pointer}
 .grp-head .grp-chev{display:inline-block;width:16px;color:var(--navy)}.grp-head .grp-name{font-size:13px}.grp-head small{margin-left:10px;font-weight:500;color:var(--muted)}
-.grp-head .grp-x{padding:2px 8px;font-size:11px}
+.grp-head .grp-x{padding:2px 8px;font-size:11px}@media (max-width:900px){#locAdd{margin-left:0!important;order:9;flex:1 1 100%}}.grp-head .grp-acts{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:12px;vertical-align:middle}
 table.portfolio.loclist tr.grp-row td:first-child{box-shadow:inset 3px 0 0 var(--navy)}
 table.portfolio.loclist tr.sel td{background:var(--ok-soft)}
 .grp-cb{width:auto;min-height:0;height:auto;margin:0 6px 0 0;vertical-align:middle;pointer-events:none}
@@ -2251,9 +2251,9 @@ function arrangeGroups(list){
 }
 function grpHeadHtml(g,all){
   const m=all.filter(x=>grpOf(x)===g),T=sumOf(m),open=!grp.closed.has(g)||hasFilter();
-  return `<tr class="grp-head" data-grp="${esc(g)}" tabindex="0" aria-expanded="${open}" title="Grubun Şirket İçi Bilgilendirmesini aç (ok işareti: grubu aç/kapat)"><td><span class="grp-chev" role="button" aria-label="Grubu aç / kapat" title="Grubu aç / kapat">${open?'▾':'▸'}</span></td><td class="c-msg">${msgBtn('data-gmsg="'+esc(g)+'"',g)}</td><td colspan="6"><span class="grp-name">${esc(g)}</span><small>${m.length} proje</small></td>
+  return `<tr class="grp-head" data-grp="${esc(g)}" tabindex="0" aria-expanded="${open}" title="Grubun Şirket İçi Bilgilendirmesini aç (ok işareti: grubu aç/kapat)"><td><span class="grp-chev" role="button" aria-label="Grubu aç / kapat" title="Grubu aç / kapat">${open?'▾':'▸'}</span></td><td class="c-msg">${msgBtn('data-gmsg="'+esc(g)+'"',g)}</td><td colspan="6"><span class="grp-name">${esc(g)}</span><small>${m.length} proje</small><span class="grp-acts"><button type="button" class="ghost grp-x" data-grpadd="${esc(g)}" title="Bu gruba yeni proje ekle">Proje Ekle</button> <button type="button" class="ghost grp-x" data-grpdel="${esc(g)}" title="Grubu dağıt (projeler silinmez)">Grubu Dağıt</button></span></td>
     <td class="num">${T.dcU}</td><td class="num">${df.format(T.dcKw)}</td><td class="num">${T.acU}</td><td class="num">${df.format(T.acKw)}</td><td class="num">${T.sock}</td><td></td><td></td><td class="num">${df.format(T.dcKw+T.acKw)}</td>
-    <td><button type="button" class="ghost grp-x" data-grpadd="${esc(g)}" title="Bu gruba yeni proje ekle">Proje Ekle</button> <button type="button" class="ghost grp-x" data-grpdel="${esc(g)}" title="Grubu dağıt (projeler silinmez)">Grubu Dağıt</button></td></tr>`;
+    <td></td></tr>`;
 }
 const MSG_ICON='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
 const msgBtn=(attr,name)=>`<button type="button" class="msg-btn no-print" ${attr} title="Şirket içi bilgilendirmeyi aç" aria-label="${esc(name)}: şirket içi bilgilendirmeyi aç">${MSG_ICON}</button>`;
