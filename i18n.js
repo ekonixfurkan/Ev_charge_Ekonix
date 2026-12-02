@@ -22,6 +22,9 @@
 
   /* ---------- Sözlük (tam eşleşme) ---------- */
   var D = {
+    "Takip Edilen İşler": "Work Being Tracked",
+    "Genel konular ve proje görevleri.": "General topics and project tasks.",
+    "+ Yeni Proje Ekle": "+ Add New Project",
     "İsim seç ya da yaz": "Pick or type a name",
     "Eşleşen kişi yok.": "No matching person.",
     "Dönüş beklenen görev yok.": "No tasks awaiting a reply.",

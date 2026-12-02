@@ -2,6 +2,9 @@
    D: Türkçe metin → Çince. rules(sub): sayı/ad içeren metinler için desenler (i18n.js içindeki İngilizce desenlerle aynı düzenli ifadeler). */
 window.I18N_ZH = {
   D: {
+    "Takip Edilen İşler": "跟踪中的工作",
+    "Genel konular ve proje görevleri.": "综合事项与项目任务。",
+    "+ Yeni Proje Ekle": "+ 新建项目",
     "İsim seç ya da yaz": "选择或输入姓名",
     "Eşleşen kişi yok.": "没有匹配的人员。",
     "Dönüş beklenen görev yok.": "没有等待回复的任务。",
