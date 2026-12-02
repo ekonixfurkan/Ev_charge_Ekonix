@@ -127,7 +127,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
 .pt-date.late{--c:var(--no)}.pt-date.soon{--c:var(--risk)}.pt-date.ok{--c:var(--navy)}.pt-date.none{--c:var(--muted)}
 .pt-due{display:flex;align-items:center;gap:10px}
 .pt-empty{margin:0;padding:26px 14px;text-align:center;font-size:12px;color:var(--muted)}
-.pt-addrow{display:flex;justify-content:center;padding:12px 14px}
+
 .pt-sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px;align-items:start}
 .pt-sites .box{margin:0;padding:0}
 .pt-sitehead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--hair)}
@@ -210,7 +210,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
         <input type="search" id="ptQ" value="${e_(st.q)}" placeholder="Konu ya da kişi ara…" autocomplete="off" aria-label="Ara">
         <select id="ptPerson" aria-label="Kişi"><option value="">Herkes</option>${people.map((p) => `<option ${st.person === p ? 'selected' : ''}>${e_(p)}</option>`).join('')}</select></div>
         ${rows ? `<table class="pt-tbl"><colgroup><col style="width:36%"><col style="width:18%"><col style="width:17%"><col style="width:16%"><col style="width:13%"></colgroup><thead><tr><th>Konu</th><th>Durum</th><th>Takip Eden</th><th>Son Tarih</th><th>Son Hareket</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="pt-empty">Bu görünümde konu yok.</p>'}
-        <div class="pt-addrow"><button type="button" class="primary pt-sm" data-ptnew>${svg(I.plus, 15)} Yeni Konu</button></div></section>`;
+        </section>`;
   }
 
   function detail(c) {
@@ -278,7 +278,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     const topics = topicItems(), tasks = taskItems();
     const cur = st.open && S.cards.find((c) => c.id === st.open);
     root.innerHTML = `<div class="pt-head"><h2>İş Takibi</h2><span class="badge mid">Deneme</span>
-        <span class="pt-sp"><button type="button" class="ghost pt-sm" data-pttopics>Başlıkları Düzenle</button><button type="button" class="ghost pt-sm" data-ptreset>Tümünü Temizle</button><button type="button" class="primary pt-sm" data-ptnew>${svg(I.plus, 15)} Yeni Konu</button></span></div>
+        <span class="pt-sp"><button type="button" class="ghost pt-sm" data-pttopics>Başlıkları Düzenle</button><button type="button" class="ghost pt-sm" data-ptreset>Tümünü Temizle</button><button type="button" class="primary pt-sm" ${st.hub === 'proje' ? 'data-ptplanner title="Proje Görev Listesi\'nde eklenir"' : 'data-ptnew'}>${svg(I.plus, 15)} ${st.hub === 'proje' ? 'Yeni Görev' : 'Yeni Konu'}</button></span></div>
       <div class="pt-page"><div class="pt-main">
         <div class="pt-hubs">${hubCard('proje', 'site', 'Proje Görevleri', tasks)}${hubCard('konu', 'chat', 'Genel Konular', topics)}</div>
         ${st.hub === 'proje' ? projectTasks() : cur ? detail(cur) : topicList()}
