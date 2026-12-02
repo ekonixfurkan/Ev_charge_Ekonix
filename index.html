@@ -5132,7 +5132,8 @@ const HUB_VIEW={weekly:'weekly',quotes:'quotes',contracts:'contracts',prospects:
 let hubKey='proj';
 // Hesabın görebildiği kutucuklar (Kısıtlı Kullanıcı Kayıtlar sayfalarını ve yazma işlemlerini görmez).
 const hubCan=k=>k==='users'||k==='activity'||k==='trash'?!!me.owner:k==='add'?!isRO():REC_NAV.includes(k)?!isRestricted():true;
-const hubItems=h=>(HUBS[h]?HUBS[h].items:[]).filter(x=>hubCan(x[0]));
+// İş Geliştirme alt sayfaları (menüde ve kutucuklarda) ekrandaki ada göre alfabetik dizilir.
+const hubItems=h=>{const l=(HUBS[h]?HUBS[h].items:[]).filter(x=>hubCan(x[0]));return h==='market'?l.sort((a,b)=>I18N.t(a[1]).localeCompare(I18N.t(b[1]),LOC)):l;};
 const hubOf=v=>{const k=Object.keys(HUB_VIEW).find(x=>HUB_VIEW[x]===v);return k?Object.keys(HUBS).find(h=>HUBS[h].items.some(x=>x[0]===k)):'';};
 function hubGo(k){
   if(k==='add'){openAdd();return;}
