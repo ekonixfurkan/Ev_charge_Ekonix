@@ -208,7 +208,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     return `<div class="pt-topics">${tiles}</div>
       <section class="box pt-panel"><div class="pt-tools"><span class="pt-tabs">${[['open', 'Açık'], ['wait', 'Dönüş Beklenen'], ['done', 'Tamamlanan']].map(([k, t]) => `<button type="button" class="${st.show === k ? 'on' : ''}" data-ptshow="${k}">${t}</button>`).join('')}</span>
         <input type="search" id="ptQ" value="${e_(st.q)}" placeholder="Konu ya da kişi ara…" autocomplete="off" aria-label="Ara">
-        <select id="ptPerson" aria-label="Kişi"><option value="">Herkes</option>${people.map((p) => `<option ${st.person === p ? 'selected' : ''}>${e_(p)}</option>`).join('')}</select><button type="button" class="primary pt-sm" data-ptnew>${svg(I.plus, 15)} Yeni Konu</button></div>
+        <select id="ptPerson" aria-label="Kişi"><option value="">Herkes</option>${people.map((p) => `<option ${st.person === p ? 'selected' : ''}>${e_(p)}</option>`).join('')}</select></div>
         ${rows ? `<table class="pt-tbl"><colgroup><col style="width:36%"><col style="width:18%"><col style="width:17%"><col style="width:16%"><col style="width:13%"></colgroup><thead><tr><th>Konu</th><th>Durum</th><th>Takip Eden</th><th>Son Tarih</th><th>Son Hareket</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="pt-empty">Bu görünümde konu yok.</p>'}
         </section>`;
   }
@@ -245,7 +245,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
       return `<section class="box"><div class="pt-sitehead"><div><b>${e_(s.name)}</b><small>${e_([s.stage, stage(s.stage)].filter(Boolean).join(' · '))}</small></div><span class="pt-prog" title="${done} / ${l.length} Tamamlandı"><i style="width:${Math.round(done / l.length * 100)}%"></i></span><small>${done}/${l.length}</small></div>
         ${open.map((t) => `<div class="pt-task">${dateTile(t.due)}<span class="t">${e_(t.title || 'Başlıksız Görev')}<br><span class="r ${isLate(t) ? 'pt-late' : ''}">${rel(t.due) || 'Tarihsiz'}</span></span>${avatar(t.assigneeName || t.assignee)}</div>`).join('')}</section>`;
     }).join('');
-    return `<section class="box pt-panel" style="margin-bottom:12px!important"><div class="pt-tools"><span class="note">Gerçek görevler. Düzenleme ve tamamlama şimdilik Proje Görev Listesi'nde yapılır.</span><button type="button" class="primary pt-sm" data-ptnewtask style="margin-left:auto">${svg(I.plus, 15)} Yeni Görev</button></div></section>
+    return `<section class="box pt-panel" style="margin-bottom:12px!important"><div class="pt-tools"><span class="note">Gerçek görevler. Düzenleme ve tamamlama şimdilik Proje Görev Listesi'nde yapılır.</span></div></section>
       ${cards ? `<div class="pt-sites">${cards}</div>` : '<section class="box"><p class="pt-empty">Açık proje görevi yok.</p></section>'}`;
   }
 
@@ -278,7 +278,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     const topics = topicItems(), tasks = taskItems();
     const cur = st.open && S.cards.find((c) => c.id === st.open);
     root.innerHTML = `<div class="pt-head"><h2>İş Takibi</h2><span class="badge mid">Deneme</span>
-        <span class="pt-sp"><button type="button" class="ghost pt-sm" data-pttopics>Başlıkları Düzenle</button><button type="button" class="ghost pt-sm" data-ptreset>Tümünü Temizle</button></span></div>
+        <span class="pt-sp"><button type="button" class="ghost pt-sm" data-pttopics>Başlıkları Düzenle</button><button type="button" class="ghost pt-sm" data-ptreset>Tümünü Temizle</button><button type="button" class="primary pt-sm" ${st.hub === 'proje' ? 'data-ptnewtask' : 'data-ptnew'}>${svg(I.plus, 15)} Yeni Görev</button></span></div>
       <div class="pt-page"><div class="pt-main">
         <div class="pt-hubs">${hubCard('proje', 'site', 'Proje Görevleri', tasks)}${hubCard('konu', 'chat', 'Genel Konular', topics)}</div>
         ${st.hub === 'proje' ? projectTasks() : cur ? detail(cur) : topicList()}
@@ -290,8 +290,8 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
   function openNew() {
     const d = $$('ptDlg');
     const people = [...new Set([mine(), ...((T && T.list) || []).map((x) => x.assigneeName), ...S.cards.flatMap((x) => [who(x.owner), x.wait])].filter(Boolean))];
-    d.innerHTML = `<h3 style="margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--hair)">Yeni Konu</h3><div class="pt-grid">
-      <label class="full">Konu<input id="ptnTitle" maxlength="200" autocomplete="off" placeholder="Ne takip edilecek?"></label>
+    d.innerHTML = `<h3 style="margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--hair)">Yeni Görev</h3><div class="pt-grid">
+      <label class="full">Görev<input id="ptnTitle" maxlength="200" autocomplete="off" placeholder="Ne takip edilecek?"></label>
       <label>Başlık<select id="ptnTopic"><option value="">Başlıksız</option>${topicDefs().map(([n]) => `<option ${st.topic === n ? 'selected' : ''}>${e_(n)}</option>`).join('')}</select></label>
       <label>Durum<select id="ptnCol">${COLS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label>
       <label>Takip Eden<input id="ptnOwner" list="ptnPeople" maxlength="80" value="${e_(st.person || mine())}"></label>
@@ -299,8 +299,8 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
       <label class="full">Son Tarih<input id="ptnDue" type="date"></label>
       <label class="full">İlk Not<textarea id="ptnNote" rows="3" maxlength="500" placeholder="Konunun şu anki durumu (isteğe bağlı)"></textarea></label></div>
       <datalist id="ptnPeople">${people.map((n) => `<option value="${e_(n)}">`).join('')}</datalist>
-      <p class="alert" id="ptnErr" role="alert" hidden>Konu boş olamaz.</p>
-      <div class="row"><button type="button" data-ptclose>Vazgeç</button><button type="button" class="primary" data-ptadd>Konuyu Ekle</button></div>`;
+      <p class="alert" id="ptnErr" role="alert" hidden>Görev boş olamaz.</p>
+      <div class="row"><button type="button" data-ptclose>Vazgeç</button><button type="button" class="primary" data-ptadd>Görevi Ekle</button></div>`;
     d.showModal();
     $$('ptnTitle').focus();
   }
