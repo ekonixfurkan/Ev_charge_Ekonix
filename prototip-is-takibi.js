@@ -205,11 +205,11 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
 .pt-tbl thead{display:none}.pt-tbl,.pt-tbl tbody,.pt-tbl tr,.pt-tbl td{display:block;width:100%}.pt-tbl tr{border-bottom:1px solid var(--hair-strong);padding:6px 0}.pt-tbl td{border:0;padding:4px 14px}#ptDlg .pt-grid{grid-template-columns:minmax(0,1fr)}}`;
 
   const tile = (cls, on, attr, icon, title, sub, n) => `<button type="button" class="comp-tile ${cls}${on ? ' on' : ''}" ${attr}><span class="ct-ic">${svg(I[icon], cls === 'pt-topic' ? 17 : 24)}${n ? `<i class="ct-n">${n}</i>` : ''}</span><span class="ct-tx"><b>${e_(title)}</b><small>${sub}</small></span></button>`;
-  function hubCard(key, icon, title, sub, items) {
+  function hubCard(key, icon, title, items) {
     const late = items.filter(isLate).length, week = items.filter(isWeek).length, rest = items.length - late - week;
     const parts = [[late, 'var(--no)', 'gecikmiş'], [week, 'var(--stg-08)', 'bu hafta'], [rest, 'var(--navy)', 'diğer']];
     return `<button type="button" class="comp-tile pt-hub${st.hub === key ? ' on' : ''}" data-pthub="${key}" aria-pressed="${st.hub === key}">
-      <span class="ct-ic">${svg(I[icon], 26)}</span><span class="ct-tx"><b>${title}</b><small>${sub}</small></span><span class="pt-big">${items.length}<small>açık</small></span>
+      <span class="ct-ic">${svg(I[icon], 26)}</span><span class="ct-tx"><b>${title}</b></span><span class="pt-big">${items.length}<small>açık</small></span>
       <span class="pt-meter">${parts.map(([n, c]) => (n ? `<i style="--c:${c};flex:${n}"></i>` : '')).join('')}</span>
       <span class="pt-legend">${parts.map(([n, c, t]) => `<span style="--c:${c}">${n} ${t}</span>`).join('')}</span></button>`;
   }
@@ -310,7 +310,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     root.innerHTML = `<div class="pt-head"><h2>İş Takibi</h2><span class="badge mid">Deneme</span>
         <span class="pt-sp"><button type="button" class="ghost pt-sm" data-pttopics>Başlıkları Düzenle</button><button type="button" class="ghost pt-sm" data-ptfile>Gerçek Kartları Yükle</button><button type="button" class="ghost pt-sm" data-ptreset>Örneğe Dön</button><button type="button" class="primary pt-sm" data-ptnew>${svg(I.plus, 15)} Yeni Konu</button></span><input type="file" id="ptFile" accept=".json,application/json" hidden></div>
       <div class="pt-page"><div class="pt-main">
-        <div class="pt-hubs">${hubCard('proje', 'site', 'Proje Görevleri', 'Projelere bağlı saha ve süreç işleri', tasks)}${hubCard('konu', 'chat', 'Genel Konular', 'Hukuk, finans, iş geliştirme ve idari takip', topics)}</div>
+        <div class="pt-hubs">${hubCard('proje', 'site', 'Proje Görevleri', tasks)}${hubCard('konu', 'chat', 'Genel Konular', topics)}</div>
         ${st.hub === 'proje' ? projectTasks() : cur ? detail(cur) : topicList()}
       </div>${side([...topics, ...tasks])}</div>`;
     root.scrollTop = scroll;
