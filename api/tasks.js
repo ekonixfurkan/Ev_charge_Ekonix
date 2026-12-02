@@ -1,4 +1,4 @@
-// /api/tasks — Planlayıcı: proje başına görevler (görev · sorumlu · termin · durum). Giriş yapan herkes okur/ekler/düzenler.
+// /api/tasks — İş Takibi (?is=… Genel Konular: lib/work.js) ve proje görevleri: proje başına görevler (görev · sorumlu · termin · durum). Giriş yapan herkes okur/ekler/düzenler.
 //   GET                      tüm görevler
 //   POST {site, title?, assignee?, due?}   görev ekle
 //   PATCH ?id {title?, assignee?, due?, done?}
@@ -7,6 +7,7 @@ import { sql, readJson } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
 import { ensureUsers } from '../lib/users.js';
 import { logActivity } from '../lib/activity.js';
+import { handleWork } from '../lib/work.js';
 
 let _ready = null;
 function ensureTasks() {
@@ -59,6 +60,7 @@ export default async function handler(req, res) {
     if (!process.env.DATABASE_URL) return res.status(503).json({ error: 'Planlayıcı için veritabanı gerekli' });
     await ensureTasks();
     const s = sql();
+    if (req.query?.is !== undefined) return await handleWork(req, res, user, s);
 
     if (req.method === 'GET') {
       const rows = await s`SELECT t.id, t.site_id, t.title, t.assignee, to_char(t.due, 'YYYY-MM-DD') AS due, t.done, t.done_at, t.created_by,
