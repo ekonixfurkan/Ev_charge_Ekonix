@@ -45,7 +45,14 @@
     try {
       const v = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY) || 'null');
       // Eski denemenin hazır örnek konuları (s0, s1…) silinir; kullanıcının eklediği konular kalır.
-      if (v && Array.isArray(v.cards)) return { cards: v.cards.filter((c) => !/^s\d+$/.test(c.id)), topics: v.topics };
+      if (v && Array.isArray(v.cards)) {
+        const cards = v.cards.filter((c) => !/^s\d+$/.test(c.id));
+        cards.slice().forEach((c) => {
+          (c.tasks || []).forEach((k) => cards.push({ id: k.id, col: k.done ? 'bitti' : 'yap', topic: c.topic, title: k.t, owner: k.who, wait: '', due: k.due, since: today(), touched: today(), done: k.done ? today() : '', log: [] }));
+          delete c.tasks;
+        });
+        return { cards, topics: v.topics };
+      }
     } catch (x) { /* boş açılır */ }
     return { cards: [] };
   }
@@ -63,9 +70,8 @@
   const siteOf = (id) => (typeof db !== 'undefined' && db.sites.find((x) => x.id === id)) || null;
 
   // İki kaynağı tek biçime çevirir: sağ panel ve özet kutuları bunun üzerinden hesaplanır.
-  const topicItems = () => S.cards.filter((c) => c.col !== 'bitti').map((c) => ({ kind: 'konu', id: c.id, title: c.title, src: c.topic || 'Başlıksız', due: c.due, who: who(c.owner), mine: c.owner === 'BEN' || c.owner === mine(), col: c.col, idle: days(c.touched) }));
+  const topicItems = () => S.cards.filter((c) => c.col !== 'bitti').map((c) => ({ kind: 'konu', id: c.id, title: c.title, src: c.topic || 'Konusuz', due: c.due, who: who(c.owner), mine: c.owner === 'BEN' || c.owner === mine(), col: c.col, idle: days(c.touched) }));
   const taskItems = () => ((T && T.list) || []).filter((t) => !t.done && siteOf(t.siteId)).map((t) => ({ kind: 'gorev', id: t.id, title: t.title || 'Başlıksız Görev', src: siteOf(t.siteId).name, due: t.due, who: t.assigneeName || t.assignee, mine: Boolean(T.me) && t.assignee === T.me }));
-  const kTaskItems = () => S.cards.filter((c) => c.col !== 'bitti').flatMap((c) => (c.tasks || []).filter((k) => !k.done).map((k) => ({ kind: 'konu', id: c.id, title: k.t, src: c.title, due: k.due, who: who(k.who), mine: k.who === 'BEN' || k.who === mine() })));
   const isLate = (x) => x.due && x.due < today();
   const isWeek = (x) => x.due && x.due >= today() && x.due <= shift(7);
 
@@ -200,7 +206,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
       .sort((a, b) => (a.col === 'sonra') - (b.col === 'sonra') || (a.due || '9999').localeCompare(b.due || '9999') || days(b.touched) - days(a.touched));
     const rows = list.map((c) => {
       const last = c.log[c.log.length - 1], idle = days(c.touched);
-      return `<tr tabindex="0" data-ptopen="${e_(c.id)}"><td><b>${e_(c.title)}</b><small>${e_(c.topic || 'Başlıksız')}${(c.tasks || []).some((k) => !k.done) ? ` · ${c.tasks.filter((k) => !k.done).length} Açık Görev` : ''}${last ? ' · ' + e_(last.t.slice(0, 70)) : ''}</small></td>
+      return `<tr tabindex="0" data-ptopen="${e_(c.id)}"><td><b>${e_(c.title)}</b><small>${e_(c.topic || 'Konusuz')}${last ? ' · ' + e_(last.t.slice(0, 70)) : ''}</small></td>
         <td>${colBadge(c.col)}${c.col === 'bekle' && c.wait ? `<small>Beklenen: ${e_(c.wait)}</small>` : ''}</td>
         <td><span class="pt-who">${avatar(who(c.owner))}<span>${e_(who(c.owner) || 'Atanmamış')}</span></span></td>
         <td><span class="pt-due">${dateTile(c.due)}<span class="${isLate(c) && c.col !== 'bitti' ? 'pt-late' : ''}">${c.col === 'bitti' ? 'Tamam' : rel(c.due) || 'Tarihsiz'}</span></span></td>
@@ -208,30 +214,28 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     }).join('');
     return `<div class="pt-topics">${tiles}</div>
       <section class="box pt-panel"><div class="pt-tools"><span class="pt-tabs">${[['open', 'Açık'], ['wait', 'Dönüş Beklenen'], ['done', 'Tamamlanan']].map(([k, t]) => `<button type="button" class="${st.show === k ? 'on' : ''}" data-ptshow="${k}">${t}</button>`).join('')}</span>
-        <input type="search" id="ptQ" value="${e_(st.q)}" placeholder="Konu ya da kişi ara…" autocomplete="off" aria-label="Ara">
-        <select id="ptPerson" aria-label="Kişi"><option value="">Herkes</option>${people.map((p) => `<option ${st.person === p ? 'selected' : ''}>${e_(p)}</option>`).join('')}</select><button type="button" class="primary pt-sm" data-ptnewk>${svg(I.plus, 15)} Yeni Görev</button></div>
-        ${rows ? `<table class="pt-tbl"><colgroup><col style="width:36%"><col style="width:18%"><col style="width:17%"><col style="width:16%"><col style="width:13%"></colgroup><thead><tr><th>Konu</th><th>Durum</th><th>Takip Eden</th><th>Son Tarih</th><th>Son Hareket</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="pt-empty">Bu görünümde konu yok.</p>'}
+        <input type="search" id="ptQ" value="${e_(st.q)}" placeholder="Görev ya da kişi ara…" autocomplete="off" aria-label="Ara">
+        <select id="ptPerson" aria-label="Kişi"><option value="">Herkes</option>${people.map((p) => `<option ${st.person === p ? 'selected' : ''}>${e_(p)}</option>`).join('')}</select><button type="button" class="primary pt-sm" data-ptnew>${svg(I.plus, 15)} Yeni Görev</button></div>
+        ${rows ? `<table class="pt-tbl"><colgroup><col style="width:36%"><col style="width:18%"><col style="width:17%"><col style="width:16%"><col style="width:13%"></colgroup><thead><tr><th>Görev</th><th>Durum</th><th>Sorumlu</th><th>Son Tarih</th><th>Son Hareket</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="pt-empty">Bu görünümde görev yok.</p>'}
         </section>`;
   }
 
   function detail(c) {
     const people = [...new Set(S.cards.flatMap((x) => [who(x.owner), x.wait]).filter(Boolean))];
-    return `<button type="button" class="ghost pt-sm" data-ptback style="margin-bottom:10px">${svg(I.back, 15)} Konulara Dön</button>
-      <input class="pt-title" data-ptf="title" maxlength="200" value="${e_(c.title)}" aria-label="Konu adı" title="Adı değiştirmek için tıklayın">
+    return `<button type="button" class="ghost pt-sm" data-ptback style="margin-bottom:10px">${svg(I.back, 15)} Listeye Dön</button>
+      <input class="pt-title" data-ptf="title" maxlength="200" value="${e_(c.title)}" aria-label="Görev" title="Adı değiştirmek için tıklayın">
       <div class="pt-steps">${COLS.map(([k, t, color]) => `<button type="button" class="pt-step${c.col === k ? ' on' : ''}" style="--c:${color}" data-ptcol="${k}">${c.col === k ? svg(I.check, 15) : ''}${t}</button>`).join('')}</div>
-      <div class="pt-detail"><div><section class="box" style="margin-bottom:14px"><h3>Görevler<small>${(c.tasks || []).filter((k) => !k.done).length} Açık</small></h3><button type="button" class="primary pt-sm" data-ptnewk style="margin-bottom:8px">${svg(I.plus, 15)} Yeni Görev</button>
-        ${(c.tasks || []).map((k) => `<div class="pt-task"><input type="checkbox" data-ptkdone="${e_(k.id)}" ${k.done ? 'checked' : ''} aria-label="Tamamlandı">${dateTile(k.due)}<span class="t"${k.done ? ' style="text-decoration:line-through;color:var(--muted)"' : ''}>${e_(k.t)}<br><span class="r ${!k.done && isLate(k) ? 'pt-late' : ''}">${k.done ? 'Tamamlandı' : rel(k.due) || 'Tarihsiz'}</span></span>${avatar(who(k.who))}<button type="button" class="ghost pt-sm" data-ptkdel="${e_(k.id)}">Sil</button></div>`).join('') || '<p class="pt-empty">Bu konuda görev yok. Yeni Görev ile ekleyin.</p>'}</section>
-      <section class="box"><h3>Gelişmeler<small>${c.log.length} Kayıt</small></h3>
+      <div class="pt-detail"><section class="box"><h3>Gelişmeler<small>${c.log.length} Kayıt</small></h3>
         <div class="pt-add"><input type="text" id="ptLog" maxlength="500" autocomplete="off" placeholder="Ne oldu? Örn. Arandı, cuma dönecek"><button type="button" class="primary pt-sm" data-ptlog>Ekle</button></div>
-        <ul class="pt-line">${[...c.log].reverse().map((x) => `<li>${avatar(who(x.by))}<div><small>${e_(who(x.by))} · ${dmy(x.d)}</small><p>${e_(x.t)}</p></div></li>`).join('') || '<li><small>Henüz gelişme girilmedi.</small></li>'}</ul></section></div>
+        <ul class="pt-line">${[...c.log].reverse().map((x) => `<li>${avatar(who(x.by))}<div><small>${e_(who(x.by))} · ${dmy(x.d)}</small><p>${e_(x.t)}</p></div></li>`).join('') || '<li><small>Henüz gelişme girilmedi.</small></li>'}</ul></section>
       <section class="box pt-facts"><h3>Bilgiler<small>${rel(c.due)}</small></h3>
-        <label>Başlık<select data-ptf="topic"><option value="">Başlıksız</option>${topicDefs().map(([t]) => `<option ${c.topic === t ? 'selected' : ''}>${e_(t)}</option>`).join('')}</select></label>
-        <label>Takip Eden<input data-ptf="owner" list="ptPeople" maxlength="80" value="${e_(who(c.owner))}"></label>
+        <label>Konu<select data-ptf="topic"><option value="">Konusuz</option>${topicDefs().map(([t]) => `<option ${c.topic === t ? 'selected' : ''}>${e_(t)}</option>`).join('')}</select></label>
+        <label>Sorumlu<input data-ptf="owner" list="ptPeople" maxlength="80" value="${e_(who(c.owner))}"></label>
         <label>Dönüş Beklenen<input data-ptf="wait" list="ptPeople" maxlength="80" value="${e_(c.wait)}" placeholder="Ekipten ya da dışarıdan"></label>
         <label>Son Tarih<input type="date" data-ptf="due" value="${e_(c.due)}"></label>
         <datalist id="ptPeople">${people.map((p) => `<option value="${e_(p)}">`).join('')}</datalist>
         <p class="note">Belge ekleme, sisteme bağlanınca gelecek.</p>
-        <button type="button" class="danger pt-sm" data-ptdelete>Konuyu Sil</button></section></div>`;
+        <button type="button" class="danger pt-sm" data-ptdelete>Görevi Sil</button></section></div>`;
   }
 
   function projectTasks() {
@@ -281,29 +285,32 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     const topics = topicItems(), tasks = taskItems();
     const cur = st.open && S.cards.find((c) => c.id === st.open);
     root.innerHTML = `<div class="pt-head"><h2>İş Takibi</h2><span class="badge mid">Deneme</span>
-        <span class="pt-sp"><button type="button" class="ghost pt-sm" data-pttopics>Başlıkları Düzenle</button><button type="button" class="ghost pt-sm" data-ptreset>Tümünü Temizle</button><button type="button" class="primary pt-sm" ${st.hub === 'proje' ? 'data-ptnewtask' : 'data-ptnew'}>${svg(I.plus, 15)} ${st.hub === 'proje' ? 'Yeni Görev' : 'Yeni Konu'}</button></span></div>
+        <span class="pt-sp"><button type="button" class="ghost pt-sm" data-pttopics>Konuları Düzenle</button><button type="button" class="ghost pt-sm" data-ptreset>Tümünü Temizle</button><button type="button" class="primary pt-sm" ${st.hub === 'proje' ? 'data-ptnewtask' : 'data-ptnewtopic'}>${svg(I.plus, 15)} ${st.hub === 'proje' ? 'Yeni Görev' : 'Yeni Konu'}</button></span></div>
       <div class="pt-page"><div class="pt-main">
         <div class="pt-hubs">${hubCard('proje', 'site', 'Proje Görevleri', tasks)}${hubCard('konu', 'chat', 'Genel Konular', topics)}</div>
         ${st.hub === 'proje' ? projectTasks() : cur ? detail(cur) : topicList()}
-      </div>${side([...topics, ...kTaskItems(), ...tasks])}</div>`;
+      </div>${side([...topics, ...tasks])}</div>`;
     root.scrollTop = scroll;
     if (keep && $$(keep[0])) { $$(keep[0]).focus(); try { $$(keep[0]).setSelectionRange(keep[1], keep[1]); } catch (x) { /* yok say */ } }
   }
 
   function openNew() {
     const d = $$('ptDlg');
+    // Bir konunun (ya da o konudaki bir görevin) içindeyken konu hazır gelir.
+    const openCard = st.open && S.cards.find((c) => c.id === st.open);
+    const pre = openCard ? openCard.topic : st.topic;
     const people = [...new Set([mine(), ...((T && T.list) || []).map((x) => x.assigneeName), ...S.cards.flatMap((x) => [who(x.owner), x.wait])].filter(Boolean))];
-    d.innerHTML = `<h3 style="margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--hair)">Yeni Konu</h3><div class="pt-grid">
-      <label class="full">Konu<input id="ptnTitle" maxlength="200" autocomplete="off" placeholder="Ne takip edilecek?"></label>
-      <label>Başlık<select id="ptnTopic"><option value="">Başlıksız</option>${topicDefs().map(([n]) => `<option ${st.topic === n ? 'selected' : ''}>${e_(n)}</option>`).join('')}</select></label>
+    d.innerHTML = `<h3 style="margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--hair)">Yeni Görev</h3><div class="pt-grid">
+      <label class="full">Görev<input id="ptnTitle" maxlength="200" autocomplete="off" placeholder="Ne takip edilecek?"></label>
+      <label>Konu<select id="ptnTopic"><option value="">Konu seçin</option>${topicDefs().map(([n]) => `<option ${pre === n ? 'selected' : ''}>${e_(n)}</option>`).join('')}</select></label>
       <label>Durum<select id="ptnCol">${COLS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label>
-      <label>Takip Eden<input id="ptnOwner" list="ptnPeople" maxlength="80" value="${e_(st.person || mine())}"></label>
+      <label>Sorumlu<input id="ptnOwner" list="ptnPeople" maxlength="80" value="${e_(st.person || mine())}"></label>
       <label>Dönüş Beklenen<input id="ptnWait" list="ptnPeople" maxlength="80" placeholder="Ekipten ya da dışarıdan"></label>
       <label class="full">Son Tarih<input id="ptnDue" type="date"></label>
-      <label class="full">İlk Not<textarea id="ptnNote" rows="3" maxlength="500" placeholder="Konunun şu anki durumu (isteğe bağlı)"></textarea></label></div>
+      <label class="full">İlk Not<textarea id="ptnNote" rows="3" maxlength="500" placeholder="Görevin şu anki durumu (isteğe bağlı)"></textarea></label></div>
       <datalist id="ptnPeople">${people.map((n) => `<option value="${e_(n)}">`).join('')}</datalist>
-      <p class="alert" id="ptnErr" role="alert" hidden>Konu boş olamaz.</p>
-      <div class="row"><button type="button" data-ptclose>Vazgeç</button><button type="button" class="primary" data-ptadd>Konuyu Ekle</button></div>`;
+      <p class="alert" id="ptnErr" role="alert" hidden>Görev boş olamaz.</p>
+      <div class="row"><button type="button" data-ptclose>Vazgeç</button><button type="button" class="primary" data-ptadd>Görevi Ekle</button></div>`;
     d.showModal();
     $$('ptnTitle').focus();
   }
@@ -336,36 +343,29 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     toast('Görev kaydedildi.');
     await loadTasks();
   }
-  // Konuya bağlı görev: konu takip edilen iştir, görev o konuda birine verilen yapılacaktır.
-  function openKTask() {
+  // Konu = üstteki kutu; görev = o kutunun listesindeki satır.
+  function openTopic() {
     const d = $$('ptDlg');
-    const konular = S.cards.filter((c) => c.col !== 'bitti');
-    const names = [...new Set([mine(), ...((typeof people !== 'undefined' && people) || []).map((x) => x.name || x.email)])];
-    d.innerHTML = `<h3 style="margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--hair)">Yeni Görev</h3><div class="pt-grid">
-      <label class="full">Konu<select id="ptgCard"><option value="">Konu seçin</option>${konular.map((c) => `<option value="${e_(c.id)}" ${st.open === c.id ? 'selected' : ''}>${e_(c.title)}</option>`).join('')}</select></label>
-      <label class="full">Görev<textarea id="ptgTitle" rows="3" maxlength="200" placeholder="Ör. Cumaya kadar taslak gönderilecek"></textarea></label>
-      <label>Sorumlu<select id="ptgWho">${names.map((n) => `<option>${e_(n)}</option>`).join('')}</select></label>
-      <label>Son Tarih<input id="ptgDue" type="date"></label></div>
-      ${konular.length ? '' : '<p class="note">Görev bir konuya bağlanır. Önce "Yeni Konu" ile konu açın.</p>'}
-      <p class="alert" id="ptgErr" role="alert" hidden></p>
-      <div class="row"><button type="button" data-ptclose>Vazgeç</button><button type="button" class="primary" data-ptaddk>Görevi Ekle</button></div>`;
+    d.innerHTML = `<h3 style="margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--hair)">Yeni Konu</h3>
+      <label>Konu Adı<input id="ptkName" maxlength="40" autocomplete="off" placeholder="Ör. Satın Alma"></label>
+      <p class="alert" id="ptkNameErr" role="alert" hidden></p>
+      <div class="row"><button type="button" data-ptclose>Vazgeç</button><button type="button" class="primary" data-ptaddtopic>Konuyu Ekle</button></div>`;
     d.showModal();
-    $$('ptgCard').focus();
+    $$('ptkName').focus();
   }
-  function saveKTask() {
-    const err = (m) => { $$('ptgErr').textContent = m; $$('ptgErr').hidden = false; };
-    const c = S.cards.find((x) => x.id === $$('ptgCard').value), title = $$('ptgTitle').value.replace(/\s+/g, ' ').trim(), w = $$('ptgWho').value;
-    if (!c) return err('Konu seçin.');
-    if (!title) return err('Görev metni boş olamaz.');
-    (c.tasks = c.tasks || []).push({ id: newId(), t: title, who: w === mine() ? 'BEN' : w, due: $$('ptgDue').value, done: false });
-    c.touched = today(); save();
-    $$('ptDlg').close(); st.hub = 'konu'; st.open = c.id; paint();
+  function saveTopic() {
+    const err = (m) => { $$('ptkNameErr').textContent = m; $$('ptkNameErr').hidden = false; };
+    const name = $$('ptkName').value.replace(/\s+/g, ' ').trim();
+    if (!name) return err('Konu adı boş olamaz.');
+    if (topicDefs().some(([n]) => n.toLocaleLowerCase('tr') === name.toLocaleLowerCase('tr'))) return err('Bu konu zaten var.');
+    S.topics = [...topicDefs(), [name, 'adm']]; save();
+    $$('ptDlg').close(); st.hub = 'konu'; st.topic = name; st.open = ''; paint();
   }
-  const topicRow = (name, old) => `<div class="pt-trow"><input maxlength="40" value="${e_(name)}" data-ptold="${e_(old)}" placeholder="Başlık adı" aria-label="Başlık adı"><button type="button" class="danger" data-pttdel>Sil</button></div>`;
+  const topicRow = (name, old) => `<div class="pt-trow"><input maxlength="40" value="${e_(name)}" data-ptold="${e_(old)}" placeholder="Konu adı" aria-label="Konu adı"><button type="button" class="danger" data-pttdel>Sil</button></div>`;
   function openTopics() {
     const d = $$('ptDlg');
-    d.innerHTML = `<h3 style="margin:0 0 10px">Başlıkları Düzenle</h3><div id="ptTList">${topicDefs().map(([n]) => topicRow(n, n)).join('')}</div>
-      <button type="button" class="ghost" data-pttadd style="margin:8px 0">+ Başlık Ekle</button><p class="note">Silinen başlığın konuları silinmez, başlıksız kalır.</p>
+    d.innerHTML = `<h3 style="margin:0 0 10px">Konuları Düzenle</h3><div id="ptTList">${topicDefs().map(([n]) => topicRow(n, n)).join('')}</div>
+      <button type="button" class="ghost" data-pttadd style="margin:8px 0">+ Konu Ekle</button><p class="note">Silinen konunun görevleri silinmez, konusuz kalır.</p>
       <div class="row"><button type="button" data-ptclose>Vazgeç</button><button type="button" class="primary" data-pttsave>Kaydet</button></div>`;
     d.showModal();
   }
@@ -453,18 +453,14 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
       else if (hit('data-ptlog')) { addLog(); return; }
       else if (hit('data-ptnew')) { openNew(); return; }
       else if (hit('data-ptnewtask')) { openNewTask(); return; }
-      else if (hit('data-ptnewk')) { openKTask(); return; }
-      else if ((x = hit('data-ptkdel')) && current()) {
-        if (!confirm('Bu görev silinsin mi?')) return;
-        current().tasks = current().tasks.filter((k) => k.id !== x.dataset.ptkdel); save();
-      }
+      else if (hit('data-ptnewtopic')) { openTopic(); return; }
       else if (hit('data-pttopics')) { openTopics(); return; }
       else if (hit('data-ptplanner')) { const b = document.querySelector('aside [data-navsub="planner"]'); show(false); if (b) b.click(); return; }
       else if (hit('data-ptreset')) {
-        if (!confirm('Bu tarayıcıdaki tüm konular silinsin mi? Geri alınamaz.')) return;
+        if (!confirm('Bu tarayıcıdaki tüm görevler silinsin mi? Geri alınamaz.')) return;
         S = { cards: [], topics: S.topics }; save(); st.open = ''; st.topic = ''; st.person = ''; st.q = '';
       } else if (hit('data-ptdelete') && current()) {
-        if (!confirm('Bu konu silinsin mi?')) return;
+        if (!confirm('Bu görev silinsin mi?')) return;
         S.cards = S.cards.filter((c) => c.id !== st.open); st.open = ''; save();
       } else return;
       paint();
@@ -476,12 +472,6 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     root.addEventListener('input', (e) => { if (e.target.id === 'ptQ') { st.q = e.target.value; paint(); } });
     root.addEventListener('change', (e) => {
       if (e.target.id === 'ptPerson') { st.person = e.target.value; paint(); return; }
-      const k = e.target.dataset && e.target.dataset.ptkdone;
-      if (k && current()) {
-        const task = (current().tasks || []).find((x) => x.id === k);
-        if (task) { task.done = e.target.checked; current().touched = today(); save(); paint(); }
-        return;
-      }
       const f = e.target.dataset && e.target.dataset.ptf;
       if (f && current()) {
         const v = e.target.value.trim();
@@ -492,13 +482,14 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     dlg.addEventListener('click', (e) => {
       if (e.target.closest('[data-ptclose]')) { dlg.close(); return; }
       if (e.target.closest('[data-ptaddtask]')) { saveTask(e.target.closest('[data-ptaddtask]')); return; }
-      if (e.target.closest('[data-ptaddk]')) { saveKTask(); return; }
+      if (e.target.closest('[data-ptaddtopic]')) { saveTopic(); return; }
       if (e.target.closest('[data-pttadd]')) { $$('ptTList').insertAdjacentHTML('beforeend', topicRow('', '')); $$('ptTList').lastElementChild.querySelector('input').focus(); return; }
       if (e.target.closest('[data-pttdel]')) { e.target.closest('.pt-trow').remove(); return; }
       if (e.target.closest('[data-pttsave]')) { saveTopics(); dlg.close(); paint(); return; }
       if (!e.target.closest('[data-ptadd]')) return;
       const title = $$('ptnTitle').value.trim();
-      if (!title) { $$('ptnErr').hidden = false; $$('ptnTitle').focus(); return; }
+      if (!title) { $$('ptnErr').textContent = 'Görev boş olamaz.'; $$('ptnErr').hidden = false; $$('ptnTitle').focus(); return; }
+      if (!$$('ptnTopic').value) { $$('ptnErr').textContent = 'Konu seçin.'; $$('ptnErr').hidden = false; $$('ptnTopic').focus(); return; }
       const val = (id) => $$(id).value.trim();
       const c = addCard({ title, topic: val('ptnTopic'), col: val('ptnCol'), owner: val('ptnOwner'), wait: val('ptnWait'), due: val('ptnDue'), note: val('ptnNote') });
       dlg.close(); st.hub = 'konu'; st.open = ''; st.q = ''; st.show = c.col === 'bitti' ? 'done' : 'open';
