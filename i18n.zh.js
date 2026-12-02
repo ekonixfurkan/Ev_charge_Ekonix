@@ -2,6 +2,7 @@
    D: Türkçe metin → Çince. rules(sub): sayı/ad içeren metinler için desenler (i18n.js içindeki İngilizce desenlerle aynı düzenli ifadeler). */
 window.I18N_ZH = {
   D: {
+    "Dönüş beklenen görev yok.": "没有等待回复的任务。",
     "Yukarı Taşı": "上移",
     "Aşağı Taşı": "下移",
     "Sıralamak için sürükleyin": "拖动以排序",
@@ -1818,6 +1819,7 @@ window.I18N_ZH = {
   },
   rules: function (sub) {
     var PZ = [
+      [/^([\d.,]+) Görev$/, function (m) { return m[1] + ' 项任务'; }],
       [/^([\d.,]+) Açık( ·)?$/, function (m) { return m[1] + ' 项未完成' + (m[2] || ''); }],
       [/^([\d.,]+) Gecikmiş$/, function (m) { return m[1] + ' 项逾期'; }],
       [/^([\d.,]+) Bu Hafta$/, function (m) { return '本周 ' + m[1]; }],

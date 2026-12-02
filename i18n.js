@@ -22,6 +22,7 @@
 
   /* ---------- Sözlük (tam eşleşme) ---------- */
   var D = {
+    "Dönüş beklenen görev yok.": "No tasks awaiting a reply.",
     "Yukarı Taşı": "Move Up",
     "Aşağı Taşı": "Move Down",
     "Sıralamak için sürükleyin": "Drag to reorder",
@@ -1211,6 +1212,7 @@
   var tr; // aşağıda tanımlı
   function sub(s) { return tr(String(s).trim()); }
   var P = [
+      [/^([\d.,]+) Görev$/, function (m) { return m[1] + ' Tasks'; }],
       [/^([\d.,]+) Açık( ·)?$/, function (m) { return m[1] + ' Open' + (m[2] || ''); }],
       [/^([\d.,]+) Gecikmiş$/, function (m) { return m[1] + ' Overdue'; }],
       [/^([\d.,]+) Bu Hafta$/, function (m) { return m[1] + ' This Week'; }],
