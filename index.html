@@ -333,6 +333,8 @@ aside .sb-user .lang-sw button{font-size:11.5px}
 .nav-sub button:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
 .sb-collapsed .nav-sub{display:none}
 /* Menü hiçbir yükseklikte üst üste binmez: menü maddeleri kendi içinde kayar, uyarı ve alt bölüm yerinde kalır */
+/* Yönetim menünün en altında durur (sığmazsa menüyle birlikte kayar). */
+@media (min-width:901px){body .shell>aside>.nav{display:flex;flex-direction:column}body .shell>aside>.nav>.nav-group{flex:1 0 auto;display:flex;flex-direction:column}body .shell>aside>.nav>.nav-group>.nav-body{flex:1 0 auto;display:flex;flex-direction:column}body .shell>aside #adminHubNav{margin-top:auto}}
 @media (min-width:901px){body .shell>aside{display:flex;flex-direction:column;overflow:hidden}body .shell>aside>.brand{flex:none}body .shell>aside>.nav{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}body .shell>aside>.sb-user{flex:none}}
 /* Daraltılmış menüde kaydırma kapalı: simge ipuçları menünün dışına taşabilsin, yatay çubuk çıkmasın */
 @media (min-width:901px){body.sb-collapsed .shell>aside,body.sb-collapsed .shell>aside>.nav{overflow:visible}}
