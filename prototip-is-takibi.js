@@ -64,17 +64,17 @@
 
   // İki kaynağı tek biçime çevirir: sağ panel ve özet kutuları bunun üzerinden hesaplanır.
   const topicItems = () => S.cards.filter((c) => c.col !== 'bitti').map((c) => ({ kind: 'konu', id: c.id, title: c.title, src: c.topic || 'Başlıksız', due: c.due, who: who(c.owner), mine: c.owner === 'BEN' || c.owner === mine(), col: c.col, idle: days(c.touched) }));
-  const taskItems = () => ((T && T.list) || []).filter((t) => !t.done && siteOf(t.siteId)).map((t) => ({ kind: 'gorev', id: t.id, title: t.title || 'Başlıksız görev', src: siteOf(t.siteId).name, due: t.due, who: t.assigneeName || t.assignee, mine: Boolean(T.me) && t.assignee === T.me }));
+  const taskItems = () => ((T && T.list) || []).filter((t) => !t.done && siteOf(t.siteId)).map((t) => ({ kind: 'gorev', id: t.id, title: t.title || 'Başlıksız Görev', src: siteOf(t.siteId).name, due: t.due, who: t.assigneeName || t.assignee, mine: Boolean(T.me) && t.assignee === T.me }));
   const isLate = (x) => x.due && x.due < today();
   const isWeek = (x) => x.due && x.due >= today() && x.due <= shift(7);
 
   const rel = (due) => {
     if (!due) return '';
     const n = -days(due);
-    return n < 0 ? `${-n} gün gecikti` : n === 0 ? 'Bugün' : n === 1 ? 'Yarın' : `${n} gün kaldı`;
+    return n < 0 ? `${-n} Gün Gecikti` : n === 0 ? 'Bugün' : n === 1 ? 'Yarın' : `${n} Gün Kaldı`;
   };
   const tone = (due) => (!due ? 'none' : due < today() ? 'late' : due <= shift(2) ? 'soon' : 'ok');
-  const dateTile = (due) => `<span class="pt-date ${tone(due)}">${due ? `<b>${due.slice(8)}</b><small>${e_(mon(due))}</small>` : '<b>–</b><small>tarih</small>'}</span>`;
+  const dateTile = (due) => `<span class="pt-date ${tone(due)}">${due ? `<b>${due.slice(8)}</b><small>${e_(mon(due))}</small>` : '<b>–</b><small>Tarih</small>'}</span>`;
   const colBadge = (col) => { const c = COLS.find((x) => x[0] === col) || COLS[0]; return `<span class="badge" style="--c:${c[2]}">${c[1]}</span>`; };
 
   const CSS = `
@@ -178,11 +178,11 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
   const tile = (cls, on, attr, icon, title, sub, n) => `<button type="button" class="comp-tile ${cls}${on ? ' on' : ''}" ${attr}><span class="ct-ic">${svg(I[icon], cls === 'pt-topic' ? 17 : 24)}${n ? `<i class="ct-n">${n}</i>` : ''}</span><span class="ct-tx"><b>${e_(title)}</b><small>${sub}</small></span></button>`;
   function hubCard(key, icon, title, items) {
     const late = items.filter(isLate).length, week = items.filter(isWeek).length, rest = items.length - late - week;
-    const parts = [[late, 'var(--no)', 'gecikmiş'], [week, 'var(--risk)', 'bu hafta'], [rest, 'var(--navy)', 'diğer']];
+    const parts = [[late, 'var(--no)', 'Gecikmiş'], [week, 'var(--risk)', 'Bu Hafta'], [rest, 'var(--navy)', 'Diğer']];
     return `<button type="button" class="comp-tile pt-hub${st.hub === key ? ' on' : ''}" data-pthub="${key}" aria-pressed="${st.hub === key}">
       <span class="ct-ic">${svg(I[icon], 20)}</span><span class="ct-tx"><b>${title}</b></span>
       <span class="pt-chips">${parts.map(([n, c, label]) => `<span class="badge" style="--c:${n ? c : 'var(--muted)'}">${n} ${label}</span>`).join('')}</span>
-      <span class="pt-big">${items.length}<small>açık</small></span></button>`;
+      <span class="pt-big">${items.length}<small>Açık</small></span></button>`;
   }
 
   function topicList() {
@@ -191,7 +191,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     const topics = [['', 'Tüm Konular', 'all'], ...topicDefs().map(([t, i]) => [t, t, i])];
     const tiles = topics.map(([k, t, icon]) => {
       const l = open.filter((c) => !k || c.topic === k), late = l.filter(isLate).length;
-      return tile('pt-topic', st.topic === k, `data-pttopic="${e_(k)}"`, icon, t, `${l.length} açık${late ? ` · <span class="pt-late">${late} gecikmiş</span>` : ''}`, 0);
+      return tile('pt-topic', st.topic === k, `data-pttopic="${e_(k)}"`, icon, t, `${l.length} Açık${late ? ` · <span class="pt-late">${late} Gecikmiş</span>` : ''}`, 0);
     }).join('');
     const people = [...new Set(S.cards.map((c) => who(c.owner)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
     const q = st.q.toLocaleLowerCase('tr');
@@ -204,7 +204,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
         <td>${colBadge(c.col)}${c.col === 'bekle' && c.wait ? `<small>Beklenen: ${e_(c.wait)}</small>` : ''}</td>
         <td><span class="pt-who">${avatar(who(c.owner))}<span>${e_(who(c.owner) || 'Atanmamış')}</span></span></td>
         <td><span class="pt-due">${dateTile(c.due)}<span class="${isLate(c) && c.col !== 'bitti' ? 'pt-late' : ''}">${c.col === 'bitti' ? 'Tamam' : rel(c.due) || 'Tarihsiz'}</span></span></td>
-        <td>${idle === 0 ? 'Bugün' : idle === 1 ? 'Dün' : idle + ' gün önce'}<small class="${idle >= STALE && c.col !== 'bitti' ? 'pt-late' : ''}">${idle >= STALE && c.col !== 'bitti' ? 'Uzun süredir hareketsiz' : c.log.length + ' gelişme'}</small></td></tr>`;
+        <td>${idle === 0 ? 'Bugün' : idle === 1 ? 'Dün' : idle + ' Gün Önce'}<small class="${idle >= STALE && c.col !== 'bitti' ? 'pt-late' : ''}">${idle >= STALE && c.col !== 'bitti' ? 'Uzun Süredir Hareketsiz' : c.log.length + ' Gelişme'}</small></td></tr>`;
     }).join('');
     return `<div class="pt-topics">${tiles}</div>
       <section class="box pt-panel"><div class="pt-tools"><span class="pt-tabs">${[['open', 'Açık'], ['wait', 'Dönüş Beklenen'], ['done', 'Tamamlanan']].map(([k, t]) => `<button type="button" class="${st.show === k ? 'on' : ''}" data-ptshow="${k}">${t}</button>`).join('')}</span>
@@ -219,7 +219,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     return `<button type="button" class="ghost pt-sm" data-ptback style="margin-bottom:10px">${svg(I.back, 15)} Konulara Dön</button>
       <input class="pt-title" data-ptf="title" maxlength="200" value="${e_(c.title)}" aria-label="Konu adı" title="Adı değiştirmek için tıklayın">
       <div class="pt-steps">${COLS.map(([k, t, color]) => `<button type="button" class="pt-step${c.col === k ? ' on' : ''}" style="--c:${color}" data-ptcol="${k}">${c.col === k ? svg(I.check, 15) : ''}${t}</button>`).join('')}</div>
-      <div class="pt-detail"><section class="box"><h3>Gelişmeler<small>${c.log.length} kayıt</small></h3>
+      <div class="pt-detail"><section class="box"><h3>Gelişmeler<small>${c.log.length} Kayıt</small></h3>
         <div class="pt-add"><input type="text" id="ptLog" maxlength="500" autocomplete="off" placeholder="Ne oldu? Örn. Arandı, cuma dönecek"><button type="button" class="primary pt-sm" data-ptlog>Ekle</button></div>
         <ul class="pt-line">${[...c.log].reverse().map((x) => `<li>${avatar(who(x.by))}<div><small>${e_(who(x.by))} · ${dmy(x.d)}</small><p>${e_(x.t)}</p></div></li>`).join('') || '<li><small>Henüz gelişme girilmedi.</small></li>'}</ul></section>
       <section class="box pt-facts"><h3>Bilgiler<small>${rel(c.due)}</small></h3>
@@ -243,8 +243,8 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     const stage = (k) => (typeof STAGES !== 'undefined' && (STAGES.find((x) => x[0] === k) || [])[1]) || '';
     const cards = groups.map(({ s, l, open }) => {
       const done = l.length - open.length;
-      return `<section class="box"><div class="pt-sitehead"><div><b>${e_(s.name)}</b><small>${e_([s.stage, stage(s.stage)].filter(Boolean).join(' · '))}</small></div><span class="pt-prog" title="${done} / ${l.length} tamamlandı"><i style="width:${Math.round(done / l.length * 100)}%"></i></span><small>${done}/${l.length}</small></div>
-        ${open.map((t) => `<div class="pt-task">${dateTile(t.due)}<span class="t">${e_(t.title || 'Başlıksız görev')}<br><span class="r ${isLate(t) ? 'pt-late' : ''}">${rel(t.due) || 'Tarihsiz'}</span></span>${avatar(t.assigneeName || t.assignee)}</div>`).join('')}</section>`;
+      return `<section class="box"><div class="pt-sitehead"><div><b>${e_(s.name)}</b><small>${e_([s.stage, stage(s.stage)].filter(Boolean).join(' · '))}</small></div><span class="pt-prog" title="${done} / ${l.length} Tamamlandı"><i style="width:${Math.round(done / l.length * 100)}%"></i></span><small>${done}/${l.length}</small></div>
+        ${open.map((t) => `<div class="pt-task">${dateTile(t.due)}<span class="t">${e_(t.title || 'Başlıksız Görev')}<br><span class="r ${isLate(t) ? 'pt-late' : ''}">${rel(t.due) || 'Tarihsiz'}</span></span>${avatar(t.assigneeName || t.assignee)}</div>`).join('')}</section>`;
     }).join('');
     return `<section class="box pt-panel" style="margin-bottom:12px!important"><div class="pt-tools"><span class="note">Gerçek görevler, salt okunur. Düzenleme mevcut ekranda yapılır.</span><button type="button" class="ghost pt-sm" data-ptplanner style="margin-left:auto">Proje Görev Listesi'nde Aç</button></div></section>
       ${cards ? `<div class="pt-sites">${cards}</div>` : '<section class="box"><p class="pt-empty">Açık proje görevi yok.</p></section>'}`;
