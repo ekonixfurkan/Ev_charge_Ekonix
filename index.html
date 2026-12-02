@@ -572,12 +572,15 @@ table.portfolio.notif-tbl :is(th,td){min-width:0}
 .wk-big small{font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .wk-topic[draggable]{cursor:grab}
 .wk-home{margin:0 0 16px!important;padding:12px 18px 0!important;max-height:230px;overflow:auto}.wk-home .wk-tbl{margin-top:4px}.wk-home .wk-tbl td{padding-top:7px;padding-bottom:7px}.wk-home .wk-date{width:36px;height:36px}
-ms-pick{display:block;min-width:0}ms-pick summary{display:flex;align-items:center;gap:6px;min-height:34px;padding:4px 10px;border:1px solid var(--hair-strong);border-radius:var(--radius);background:var(--card);font-size:12.5px;cursor:pointer;list-style:none}
-ms-pick summary::-webkit-details-marker{display:none}ms-pick summary span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}ms-pick summary::after{content:"▾";color:var(--muted)}
-ms-pick .ms-pop{max-height:180px;overflow:auto;margin-top:4px;padding:4px 0;border:1px solid var(--hair-strong);border-radius:var(--radius);background:var(--card)}
-ms-pick .ms-pop label{display:flex;align-items:center;gap:8px;margin:0;padding:5px 10px;font-size:12.5px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer}
-ms-pick .ms-pop input{width:auto!important;min-height:0!important;height:auto!important;margin:0;flex:none}
-.pl-meta ms-pick{flex:1 1 110px;align-self:flex-start}.ms-lb{margin-bottom:10px}#ntDlg .ms-lb{margin-top:8px}
+ms-pick{display:block;min-width:0}ms-pick .ms-q{width:100%;min-height:34px;font-size:12.5px}
+ms-pick .ms-pop{position:fixed;z-index:60;max-height:240px;overflow:auto;padding:4px;border:1px solid var(--hair-strong);border-radius:var(--radius);background:var(--card)}ms-pick .ms-pop[hidden]{display:none}
+ms-pick .ms-pop button{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;height:auto;padding:6px 8px;border:0;border-radius:6px;background:transparent;color:var(--ink);font-size:12.5px;font-weight:500;text-align:left}
+ms-pick .ms-pop button[hidden]{display:none}ms-pick .ms-pop button:hover,ms-pick .ms-pop button.hi{background:var(--navy-soft)}ms-pick .ms-none{margin:0;padding:6px 8px;font-size:12px;color:var(--muted)}
+ms-pick i{flex:none;width:9px;height:9px;border-radius:50%}
+ms-pick .ms-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}ms-pick .ms-chips:empty{display:none}
+ms-pick .ms-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:3px 4px 3px 10px;border:1px solid var(--hair-strong);border-radius:999px;background:var(--soft);font-size:11.5px;font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0}
+ms-pick .ms-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}ms-pick .ms-chip button{min-height:0;height:18px;width:18px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:14px;line-height:1}ms-pick .ms-chip button:hover{background:var(--hair);color:var(--no)}
+.pl-task .pl-meta{flex-wrap:wrap}.pl-task .pl-meta ms-pick{order:9;flex:0 0 100%}.pl-task .pl-meta .ghost{margin-left:auto}.ms-lb{margin-bottom:10px}#ntDlg .ms-lb{margin-top:8px}
 .wk-avs{display:inline-flex;flex:none}.wk-avs .wk-av+.wk-av{margin-left:-8px;border:2px solid var(--card)}#wkDlg .wk-mv{flex:none;min-width:34px;padding:0 8px}
 .wk-topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
 #view .wk-topic{flex-direction:row;align-items:center;gap:10px;min-height:0;height:auto;padding:9px 12px}
@@ -4832,7 +4835,7 @@ document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&view==='work'&&t.matches&&t.matches('[data-wkopen]')){e.preventDefault();wk.open=t.dataset.wkopen;wkPaint();}
 });
 setInterval(async()=>{
-  if(view!=='work'||document.hidden||$('wkDlg').open||document.querySelector('ms-pick details[open]'))return;
+  if(view!=='work'||document.hidden||$('wkDlg').open||document.querySelector('ms-pick .ms-pop:not([hidden])'))return;
   const a=document.activeElement;if(a&&a.closest&&a.closest('#wkMain')&&/INPUT|SELECT|TEXTAREA|SUMMARY/.test(a.tagName))return;
   try{await wkApi('GET','1');if(wk.hub==='konu'){await loadTasks();wkPaint();}else wkPaintTop();}catch(e){}
 },30000);
@@ -4884,27 +4887,58 @@ function goTasks(id){pl.f={assignee:'',status:'open',range:'',site:id,hideEmpty:
 const plHidden=p=>[...String(p.name||p.email).trim().split(/[\s.@]+/)[0].toLocaleLowerCase('tr')].reduce((h,c)=>(h*33+c.charCodeAt(0))>>>0,5381)===2090320351;
 // Sorumlu birden fazla olabilir: virgülle ayrılmış e-posta listesi. Seçim kutusu <ms-pick>; değeri işaretlilerin listesidir.
 const msHas=(v,e)=>!!e&&String(v||'').split(',').includes(e);
-if(!customElements.get('ms-pick'))customElements.define('ms-pick',class extends HTMLElement{get value(){return [...this.querySelectorAll('input:checked')].map(i=>i.value).join(',');}});
+if(!customElements.get('ms-pick'))customElements.define('ms-pick',class extends HTMLElement{get value(){return [...this.querySelectorAll('.ms-chip')].map(c=>c.dataset.v).join(',');}});
+// Yazılabilir kutu + altında seçilenlerin etiketleri (Masam'daki kişi ekleme gibi). Seçenek yalnızca kullanıcılardır.
+const msColor=v=>`var(--stg-0${1+[...v].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7)%9})`;
+const msChip=(v,n,dis)=>`<span class="ms-chip" data-v="${esc(v)}"><i style="background:${msColor(v)}"></i><span translate="no">${esc(n)}</span>${dis?'':'<button type="button" data-msdel aria-label="Kaldır" title="Kaldır">×</button>'}</span>`;
 function msPick(attrs,sel,names,dis){
   const on=String(sel||'').split(',').filter(Boolean),known=String(names||'').split(', ');
-  const list=people.filter(x=>!plHidden(x)||on.includes(x.email)).map(x=>[x.email,x.name||x.email]);
-  on.forEach((e,i)=>{if(!list.some(x=>x[0]===e)){const p=people.find(x=>x.email===e);list.push([e,(p&&p.name)||(on.length===known.length&&known[i])||e]);}});
-  const chosen=list.filter(x=>on.includes(x[0])).map(x=>x[1]).join(', ');
-  return `<ms-pick ${attrs}><details><summary aria-label="Sorumlu"><span ${chosen?'translate="no"':''}>${chosen?esc(chosen):'Sorumlu seçin'}</span></summary><div class="ms-pop">${list.map(([v,n])=>`<label><input type="checkbox" value="${esc(v)}" ${on.includes(v)?'checked':''} ${dis?'disabled':''}><span translate="no">${esc(n)}</span></label>`).join('')}</div></details></ms-pick>`;
+  const label=(e,i)=>{const p=people.find(x=>x.email===e);return (p&&(p.name||p.email))||(on.length===known.length&&known[i])||e;};
+  const opts=people.filter(x=>!plHidden(x)).map(x=>`<button type="button" role="option" data-msadd="${esc(x.email)}"><i style="background:${msColor(x.email)}"></i><span translate="no">${esc(x.name||x.email)}</span></button>`).join('');
+  return `<ms-pick ${attrs}><input type="text" class="ms-q" role="combobox" aria-expanded="false" aria-label="Sorumlu" autocomplete="off" placeholder="İsim seç ya da yaz" ${dis?'disabled':''}><div class="ms-pop" role="listbox" hidden>${opts}<p class="ms-none" hidden>Eşleşen kişi yok.</p></div><div class="ms-chips">${on.map((e,i)=>msChip(e,label(e,i),dis)).join('')}</div></ms-pick>`;
 }
-// İşaretleme kutunun içinde kalır; kutu kapanınca (değer değiştiyse) tek bir "change" yayılır ve kayıt yapılır.
+// Liste yalnızca seçilmemiş ve yazılana uyan kişileri gösterir. Sabit konumlanır: kartın içinde kırpılmaz.
+function msShow(box){
+  const q=box.querySelector('.ms-q'),pop=box.querySelector('.ms-pop'),f=q.value.trim().toLocaleLowerCase('tr'),chosen=box.value.split(',');
+  let first=null,n=0;
+  pop.querySelectorAll('[data-msadd]').forEach(b=>{const hide=chosen.includes(b.dataset.msadd)||!b.textContent.toLocaleLowerCase('tr').includes(f);b.hidden=hide;b.classList.remove('hi');if(!hide){n++;first=first||b;}});
+  if(first)first.classList.add('hi');
+  pop.querySelector('.ms-none').hidden=n>0;
+  pop.hidden=false;q.setAttribute('aria-expanded','true');
+  const r=q.getBoundingClientRect(),h=Math.min(pop.scrollHeight,240),up=r.bottom+h+8>window.innerHeight&&r.top>h+8;
+  pop.style.left=r.left+'px';pop.style.width=Math.max(r.width,200)+'px';pop.style.top=(up?r.top-h-4:r.bottom+4)+'px';
+}
+function msHide(box){box.querySelector('.ms-pop').hidden=true;box.querySelector('.ms-q').setAttribute('aria-expanded','false');}
+const msChanged=box=>box.dispatchEvent(new Event('change',{bubbles:true}));
+function msAdd(box,btn){
+  box.querySelector('.ms-chips').insertAdjacentHTML('beforeend',msChip(btn.dataset.msadd,btn.querySelector('span').textContent));
+  box.querySelector('.ms-q').value='';msShow(box);msChanged(box);
+}
+// Kutuya yazılan metnin kendi input/change olayları dışarı çıkmaz; yalnızca ekleme/çıkarma "change" yayar.
 ['input','change'].forEach(type=>document.addEventListener(type,e=>{
   const box=e.target.closest&&e.target.closest('ms-pick');if(!box||e.target===box)return;
-  e.stopPropagation();
-  const s=box.querySelector('summary span'),n=[...box.querySelectorAll('input:checked')].map(i=>i.nextElementSibling.textContent).join(', ');
-  s.textContent=n||I18N.t('Sorumlu seçin');if(n)s.setAttribute('translate','no');else s.removeAttribute('translate');
+  e.stopPropagation();if(type==='input')msShow(box);
 },true));
-document.addEventListener('toggle',e=>{
-  const box=e.target.parentElement;if(!box||box.tagName!=='MS-PICK')return;
-  if(e.target.open)box.dataset.start=box.value;
-  else if(box.dataset.start!==undefined&&box.dataset.start!==box.value){box.dataset.start=box.value;box.dispatchEvent(new Event('change',{bubbles:true}));}
+document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('ms-q'))msShow(e.target.closest('ms-pick'));});
+document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.ms-pop'))e.preventDefault();},true);
+document.addEventListener('click',e=>{
+  const box=e.target.closest&&e.target.closest('ms-pick');
+  document.querySelectorAll('ms-pick').forEach(b=>{if(b!==box)msHide(b);});
+  if(!box)return;
+  const add=e.target.closest('[data-msadd]');if(add){e.preventDefault();msAdd(box,add);return;}
+  if(e.target.closest('[data-msdel]')){e.preventDefault();e.stopPropagation();e.target.closest('.ms-chip').remove();msHide(box);msChanged(box);return;}
+  if(e.target.classList.contains('ms-q'))msShow(box);
 },true);
-document.addEventListener('click',e=>{document.querySelectorAll('ms-pick details[open]').forEach(d=>{if(!d.contains(e.target))d.open=false;});},true);
+document.addEventListener('keydown',e=>{
+  const q=e.target;if(!q.classList||!q.classList.contains('ms-q'))return;
+  const box=q.closest('ms-pick'),pop=box.querySelector('.ms-pop'),list=[...pop.querySelectorAll('[data-msadd]')].filter(b=>!b.hidden),i=list.findIndex(b=>b.classList.contains('hi'));
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(pop.hidden){msShow(box);return;}if(!list.length)return;
+    const n=(i+(e.key==='ArrowDown'?1:list.length-1))%list.length;list.forEach((b,k)=>b.classList.toggle('hi',k===n));list[n].scrollIntoView({block:'nearest'});}
+  else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!pop.hidden&&list[i])msAdd(box,list[i]);}
+  else if(e.key==='Escape'&&!pop.hidden){e.preventDefault();e.stopPropagation();msHide(box);}
+  else if(e.key==='Tab')msHide(box);
+},true);
+window.addEventListener('scroll',e=>{if(e.target&&e.target.closest&&e.target.closest('.ms-pop'))return;document.querySelectorAll('ms-pick .ms-pop:not([hidden])').forEach(x=>msHide(x.closest('ms-pick')));},true);
 // Üst özet: Açık · Bu hafta · Gecikmiş (rozet)
 function plCountHtml(){
   const today=todayStr(),end=plAddDays(today,7),open=pl.tasks.filter(t=>!t.done),late=open.filter(plLate).length,week=open.filter(t=>t.due&&t.due>=today&&t.due<=end).length;

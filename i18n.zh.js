@@ -2,6 +2,8 @@
    D: Türkçe metin → Çince. rules(sub): sayı/ad içeren metinler için desenler (i18n.js içindeki İngilizce desenlerle aynı düzenli ifadeler). */
 window.I18N_ZH = {
   D: {
+    "İsim seç ya da yaz": "选择或输入姓名",
+    "Eşleşen kişi yok.": "没有匹配的人员。",
     "Dönüş beklenen görev yok.": "没有等待回复的任务。",
     "Yukarı Taşı": "上移",
     "Aşağı Taşı": "下移",

@@ -22,6 +22,8 @@
 
   /* ---------- Sözlük (tam eşleşme) ---------- */
   var D = {
+    "İsim seç ya da yaz": "Pick or type a name",
+    "Eşleşen kişi yok.": "No matching person.",
     "Dönüş beklenen görev yok.": "No tasks awaiting a reply.",
     "Yukarı Taşı": "Move Up",
     "Aşağı Taşı": "Move Down",
