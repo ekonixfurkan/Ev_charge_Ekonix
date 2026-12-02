@@ -3157,7 +3157,9 @@ function peek(on){
 }
 {const as=document.querySelector('aside');
   as.addEventListener('mouseenter',()=>peek(true));as.addEventListener('mouseleave',()=>peek(false));
-  as.addEventListener('focusin',()=>peek(true));as.addEventListener('focusout',e=>{if(!as.contains(e.relatedTarget))peek(false);});}
+  as.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))peek(true);}); // fareyle tıklanan düğmeye odak geri dönünce (pencere değiştirme) menü açılmasınas.addEventListener('focusout',e=>{if(!as.contains(e.relatedTarget))peek(false);});
+  // Başka programa geçince geçici açılma kapanır; dönünce menü bırakıldığı durumdadır.
+  window.addEventListener('blur',()=>{if(sbPref){clearTimeout(peekT);document.body.classList.remove('sb-peek');document.body.classList.add('sb-collapsed');}});}
 try{if(!mobileNav()&&localStorage.getItem('saha-sidebar')==='1')setSidebar(true);}catch(x){}
 try{localStorage.removeItem('saha-nav');}catch(x){} // menü grupları kalktı; eski "kapalı grup" tercihi menüyü gizlemesin
 
