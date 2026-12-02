@@ -3512,7 +3512,7 @@ async function loadContracts(){
 function szVisible(){
   const f=sz.f,q=refFold(f.q),t=q.replace(/ /g,'');
   const stateOk=x=>!f.state||x.stage===f.state;
-  return sz.rows.filter(x=>(!f.type||x.type===f.type)&&stateOk(x)&&(!f.ball||(szOpen(x)&&x.ball===f.ball))&&(!f.owner||fKey(x.owner)===fKey(f.owner))&&(!q||[x.code,x.company,x.person,x.subject,x.type,x.owner,x.signer,x.note].some(v=>{const h=refFold(v);return h&&(h.includes(q)||h.replace(/ /g,'').includes(t));}))).sort((a,b)=>(a.stage==='imzalandi')-(b.stage==='imzalandi'));   // imzalananlar en altta; kalanların sırası değişmez
+  return sz.rows.filter(x=>(!f.type||x.type===f.type)&&stateOk(x)&&(!f.ball||(szOpen(x)&&x.ball===f.ball))&&(!f.owner||fKey(x.owner)===fKey(f.owner))&&(!q||[x.code,x.company,x.person,x.subject,x.type,x.owner,x.signer,x.note].some(v=>{const h=refFold(v);return h&&(h.includes(q)||h.replace(/ /g,'').includes(t));}))).sort((a,b)=>(a.stage==='imzalandi')-(b.stage==='imzalandi')||String(a.code).localeCompare(String(b.code),'en',{numeric:true}));   // imzalananlar en altta; iki bölüm de sözleşme numarasına göre
 }
 const szOwners=()=>[...new Set([...sz.rows.map(x=>x.owner),...people.map(p=>p.name||p.email)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
 const SZ_STATE_OPTS=Object.entries(SZ_ST).map(([k,v])=>[k,v[0]]);
