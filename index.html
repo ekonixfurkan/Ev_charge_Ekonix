@@ -573,7 +573,6 @@ table.portfolio.notif-tbl :is(th,td){min-width:0}
 .wk-big{display:flex;align-items:baseline;gap:5px;min-width:62px;justify-content:flex-end;font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--navy)}
 .wk-big small{font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .wk-topic[draggable]{cursor:grab}
-.wk-home{margin:0 0 16px!important;padding:12px 18px 0!important;max-height:230px;overflow:auto}.wk-home .wk-tbl{margin-top:4px}.wk-home .wk-tbl td{padding-top:7px;padding-bottom:7px}.wk-home .wk-date{width:36px;height:36px}
 ms-pick{display:block;min-width:0}ms-pick .ms-q{width:100%;min-height:34px;font-size:12.5px}
 ms-pick .ms-pop{position:fixed;z-index:60;max-height:240px;overflow:auto;padding:4px;border:1px solid var(--hair-strong);border-radius:var(--radius);background:var(--card)}ms-pick .ms-pop[hidden]{display:none}
 ms-pick .ms-pop button{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;height:auto;padding:6px 8px;border:0;border-radius:6px;background:transparent;color:var(--ink);font-size:12.5px;font-weight:500;text-align:left}
@@ -2439,30 +2438,7 @@ function renderPortfolio(){
   const c3=`<div class="vcols">${byStat.map(x=>{const q=tt.filter(([y])=>statusOf(y.status).k===x.k).reduce((a,[,t])=>a+t.kw,0);return `<div class="vc" data-dgo="status:${x.k}" role="button" tabindex="0" title="${esc(x.t)}: ${x.n} proje"><span class="vc-n">${x.n}</span><span class="vc-kw">${x.n?nf.format(q)+' kW':'—'}</span><span class="vc-bar"><i style="height:${x.n?Math.max(4,x.n/maxSt*100):0}%;background:${x.c}"></i></span><span class="vc-l">${esc(x.t)}</span></div>`;}).join('')}</div>`;
   const c5=`<div class="hbars">${cityBars}</div>`;
   $('view').innerHTML=`<div class="dash" data-tab="ovw">${card('Genel Özet','',c1).replace('</h3>',`<button type="button" class="ovw-flt no-print" id="ovwFlt" aria-pressed="${ovwNoPassive}" title="${ovwNoPassive?'Pasif projeler hesaba katılmıyor; tıklayınca hepsi gösterilir':'Pasif projeleri (Uygun Değil, Kaybedildi, İptal) hesaplardan çıkar'}">Pasif Projeleri Filtrele</button></h3>`)}${card('Aşamalara Göre Projeler','Satıra tıklayınca liste açılır',c2)}${card('Durum Dağılımı','',c3)}${card('İllere Göre Projeler',`İlk ${cities.length} il`,c5)}</div>`;
-  if(sub==='ovw')wkHomeLoad();
 }
-// Ana Sayfa: İş Takibi'nde durumu "Dönüş Bekleniyor" olan görevler. Satıra tıklayınca görev açılır.
-function wkHomeHtml(){
-  const list=wk.items.filter(c=>c.col==='bekle').sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
-  const rows=list.map(c=>`<tr tabindex="0" data-wkhome="${esc(c.id)}"><td><b translate="no">${esc(c.title)}</b><small>${esc(wkTopicName(c)||'Konusuz')}</small></td><td>${c.wait?`<span translate="no">${esc(c.wait)}</span>`:'—'}</td><td><span ${c.ownerName?'translate="no"':''}>${esc(c.ownerName||'Atanmamış')}</span></td><td><span class="wk-due">${wkDate(c.due)}<span class="${wkLate(c)?'wk-late':''}">${wkRel(c.due)||'Tarihsiz'}</span></span></td></tr>`).join('');
-  return `<h3>Dönüş Beklenen<small>${list.length} Görev</small></h3>${list.length?`<table class="wk-tbl"><colgroup><col style="width:40%"><col style="width:22%"><col style="width:20%"><col style="width:18%"></colgroup><thead><tr><th>Görev</th><th>Dönüş Beklenen</th><th>Sorumlu</th><th>Son Tarih</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="wk-empty">Dönüş beklenen görev yok.</p>'}`;
-}
-function wkHomePaint(){
-  const dash=document.querySelector('#view .dash[data-tab="ovw"]');if(!dash||mode!=='cloud')return;
-  // Dört kartlık ızgaranın (2×2) içine girmez; üstünde durur. Bekleyen yoksa yer kaplamaz.
-  let box=$('wkHome');
-  if(!wk.items.some(c=>c.col==='bekle')){if(box)box.remove();return;}
-  if(!box){box=document.createElement('section');box.id='wkHome';box.className='box wk-home';dash.before(box);}
-  box.innerHTML=wkHomeHtml();
-}
-function wkHomeLoad(){
-  if(mode!=='cloud')return;
-  if(wk.loaded)wkHomePaint();
-  wkLoad().then(()=>{if(view==='portfolio'&&sub==='ovw'&&wk.loaded)wkHomePaint();});
-}
-function wkHomeOpen(id){guard(()=>{wkHub('konu');wk.open=id;view='work';render();window.scrollTo(0,0);});}
-document.addEventListener('click',e=>{const r=e.target.closest('[data-wkhome]');if(r)wkHomeOpen(r.dataset.wkhome);});
-document.addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('[data-wkhome]');if(r&&e.key==='Enter')wkHomeOpen(r.dataset.wkhome);});
 document.addEventListener('click',e=>{if(e.target.closest('#locAdd'))openAdd();});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-dgo]');if(!g||view!=='portfolio')return;dashGo(g.dataset.dgo);});
 document.addEventListener('keydown',e=>{const g=e.target.closest('[data-dgo]');if(g&&view==='portfolio'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();dashGo(g.dataset.dgo);}});
