@@ -2,6 +2,14 @@
    D: Türkçe metin → Çince. rules(sub): sayı/ad içeren metinler için desenler (i18n.js içindeki İngilizce desenlerle aynı düzenli ifadeler). */
 window.I18N_ZH = {
   D: {
+    "Yukarı Taşı": "上移",
+    "Aşağı Taşı": "下移",
+    "Sıralamak için sürükleyin": "拖动以排序",
+    "Sıralama yetkisi yalnızca sahip hesaptadır": "仅所有者账户可以排序",
+    "Yukarı Taşı": "上移",
+    "Aşağı Taşı": "下移",
+    "Sıralamak için sürükleyin": "拖动以排序",
+    "Sıralama yetkisi yalnızca sahip hesaptadır": "仅所有者账户可以排序",
    "Görevler ve Konular": "任务与主题",
    "Proje Görevleri": "项目任务",
    "Genel Konular": "综合事项",

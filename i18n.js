@@ -22,6 +22,14 @@
 
   /* ---------- Sözlük (tam eşleşme) ---------- */
   var D = {
+    "Yukarı Taşı": "Move Up",
+    "Aşağı Taşı": "Move Down",
+    "Sıralamak için sürükleyin": "Drag to reorder",
+    "Sıralama yetkisi yalnızca sahip hesaptadır": "Ordering is limited to the owner account",
+    "Yukarı Taşı": "Move Up",
+    "Aşağı Taşı": "Move Down",
+    "Sıralamak için sürükleyin": "Drag to reorder",
+    "Sıralama yetkisi yalnızca sahip hesaptadır": "Ordering is limited to the owner account",
     "Görevler ve Konular": "Tasks and Topics",
     "Proje Görevleri": "Project Tasks",
     "Genel Konular": "General Topics",

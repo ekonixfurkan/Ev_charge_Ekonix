@@ -570,6 +570,7 @@ table.portfolio.notif-tbl :is(th,td){min-width:0}
 .wk-chips{display:flex;flex-wrap:wrap;gap:6px}
 .wk-big{display:flex;align-items:baseline;gap:5px;min-width:62px;justify-content:flex-end;font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--navy)}
 .wk-big small{font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.wk-topic[draggable]{cursor:grab}#wkDlg .wk-mv{flex:none;min-width:34px;padding:0 8px}
 .wk-topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
 #view .wk-topic{flex-direction:row;align-items:center;gap:10px;min-height:0;height:auto;padding:9px 12px}
 #view .wk-topic .ct-tx{text-align:right;justify-items:end}
@@ -4587,7 +4588,7 @@ function wkTiles(){
   const open=wk.items.filter(c=>c.col!=='bitti');
   return [['','Tüm Konular','all'],...wk.topics.map(t=>[t.id,t.name,t.name])].map(([id,name,icon])=>{
     const l=open.filter(c=>!id||c.topicId===id),late=l.filter(wkLate).length;
-    return `<button type="button" class="comp-tile wk-topic${wk.topic===id?' on':''}" data-wktopic="${esc(id)}"><span class="ct-ic">${wkSvg(icon,17)}</span><span class="ct-tx"><b>${esc(name)}</b><small>${l.length} Açık${late?` · <span class="wk-late">${late} Gecikmiş</span>`:''}</small></span></button>`;
+    return `<button type="button" class="comp-tile wk-topic${wk.topic===id?' on':''}" data-wktopic="${esc(id)}"${wk.owner&&id?' draggable="true" title="Sıralamak için sürükleyin"':''}><span class="ct-ic">${wkSvg(icon,17)}</span><span class="ct-tx"><b>${esc(name)}</b><small>${l.length} Açık${late?` · <span class="wk-late">${late} Gecikmiş</span>`:''}</small></span></button>`;
   }).join('');
 }
 function wkRows(){
@@ -4690,7 +4691,7 @@ function wkNewProjTask(){
     <label>Sorumlu<select id="wkpWho"><option value="">Sorumlu seçin</option>${plAssigneeOptions('')}</select></label>
     <label>Son Tarih<input id="wkpDue" type="date"></label></div>`,'data-wkpadd','Görevi Ekle');
 }
-const wkTopicRow=t=>`<div class="wk-trow" data-wkid="${esc(t.id)}"><input maxlength="40" value="${esc(t.name)}" placeholder="Konu adı" aria-label="Konu adı">${wk.owner||!t.id?'<button type="button" class="danger" data-wktdel>Sil</button>':''}</div>`;
+const wkTopicRow=t=>`<div class="wk-trow" data-wkid="${esc(t.id)}">${wk.owner?'<button type="button" class="ghost wk-mv" data-wkmv="-1" title="Yukarı Taşı" aria-label="Yukarı Taşı">↑</button><button type="button" class="ghost wk-mv" data-wkmv="1" title="Aşağı Taşı" aria-label="Aşağı Taşı">↓</button>':''}<input maxlength="40" value="${esc(t.name)}" placeholder="Konu adı" aria-label="Konu adı">${wk.owner||!t.id?'<button type="button" class="danger" data-wktdel>Sil</button>':''}</div>`;
 let wkRemoved=[];
 function wkTopicsDlg(){
   wkRemoved=[];
@@ -4720,10 +4721,16 @@ async function wkDlgClick(e){
     return;
   }
   if(hit('[data-wktadd]')){$('wkTList').insertAdjacentHTML('beforeend',wkTopicRow({id:'',name:''}));$('wkTList').lastElementChild.querySelector('input').focus();return;}
+  if((b=hit('[data-wkmv]'))){const row=b.closest('.wk-trow'),other=b.dataset.wkmv<0?row.previousElementSibling:row.nextElementSibling;if(other){if(b.dataset.wkmv<0)other.before(row);else other.after(row);b.focus();}return;}
   if((b=hit('[data-wktdel]'))){const row=b.closest('.wk-trow');if(row.dataset.wkid)wkRemoved.push(row.dataset.wkid);row.remove();return;}
   if((b=hit('[data-wktsave]'))){
     const topics=[...$('wkTList').querySelectorAll('.wk-trow')].map(r=>({id:r.dataset.wkid,name:r.querySelector('input').value.trim()}));
-    if(await wkRun(b,()=>wkApi('PUT','topics',{topics,remove:wkRemoved}))){$('wkDlg').close();wkPaint();}
+    const names=topics.map(t=>t.name);
+    if(await wkRun(b,async()=>{
+      await wkApi('PUT','topics',{topics,remove:wkRemoved});
+      // Yeni eklenen konuların kimliği kayıttan sonra belli olur; sıra ikinci adımda yazılır.
+      if(wk.owner)await wkApi('PUT','topics',{order:topics.map((t,i)=>t.id||(wk.topics.find(x=>x.name===names[i])||{}).id).filter(Boolean)});
+    })){$('wkDlg').close();wkPaint();}
     return;
   }
   if((b=hit('[data-wkaddtopic]'))){
@@ -4733,6 +4740,19 @@ async function wkDlgClick(e){
     if(await wkRun(b,()=>wkApi('PUT','topics',{topics:[{id:'',name}]}))){$('wkDlg').close();const t=wk.topics.find(x=>x.name===name);wk.topic=t?t.id:'';wk.open='';wkPaint();}
   }
 }
+// Konu sıralama (yalnızca sahip): kutu sürüklenip başka bir kutunun yerine bırakılır; "Konuları Düzenle"deki oklar telefonda da çalışır.
+let wkDrag='';
+document.addEventListener('dragstart',e=>{const t=e.target.closest&&e.target.closest('.wk-topic[draggable]');if(!t||!wk.owner)return;wkDrag=t.dataset.wktopic;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',wkDrag);});
+document.addEventListener('dragover',e=>{if(wkDrag&&e.target.closest&&e.target.closest('.wk-topic[draggable]'))e.preventDefault();});
+document.addEventListener('dragend',()=>{wkDrag='';});
+document.addEventListener('drop',async e=>{
+  const t=wkDrag&&e.target.closest&&e.target.closest('.wk-topic[draggable]');if(!t)return;
+  e.preventDefault();
+  const ids=wk.topics.map(x=>x.id),from=ids.indexOf(wkDrag),to=ids.indexOf(t.dataset.wktopic);wkDrag='';
+  if(from<0||to<0||from===to)return;
+  ids.splice(to,0,ids.splice(from,1)[0]);
+  if(await wkRun(null,()=>wkApi('PUT','topics',{order:ids})))wkPaint();
+});
 async function wkAddNote(){
   const c=wkCur(),el=$('wkLog'),text=el?el.value.trim():'';
   if(!c||!text)return;
