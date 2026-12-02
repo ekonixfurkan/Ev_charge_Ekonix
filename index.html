@@ -423,7 +423,8 @@ dialog#tqFormDlg{width:min(1000px,95vw)}#tqFormDlg .pr-grid{grid-template-column
 #wrView{position:fixed;inset:0;z-index:80;overflow:auto;background:var(--paper)}#wrView[hidden]{display:none}body.wr-open{overflow:hidden}
 .wr-page{height:auto!important}.wr-page .sk-h2{margin:20px 0 8px}.wr-page .sk-cap{margin:0 0 8px}
 .wr-kpis .sk-k{width:72%}.wr-kpis .wr-n{width:28%;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.wr-c{white-space:nowrap}
-.wr-page .sk-tbl{table-layout:fixed}.wr-page .sk-tbl td{overflow-wrap:break-word;word-break:normal}.wr-page .sk-tbl th{white-space:normal!important;overflow-wrap:break-word}.wr-wide{font-size:10.5px}.wr-wide td,.wr-wide th{padding:6px 7px}.wr-page .sk-tbl .sk-k{width:auto}.wr-page .sk-tbl th.sk-no{white-space:nowrap!important}.wr-page .sk-meta{table-layout:auto}
+.wr-page .sk-tbl{table-layout:fixed}.wr-page .sk-tbl td{overflow-wrap:break-word;word-break:normal}.wr-page .sk-tbl th{white-space:normal!important;overflow-wrap:break-word}.wr-cover{position:relative;margin:0 0 16px;border-radius:var(--radius);overflow:hidden;break-inside:avoid;page-break-inside:avoid}.wr-cover img{display:block;width:100%;height:64mm;object-fit:cover}.wr-cover button{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.92)}
+.wr-wide{font-size:10.5px}.wr-wide td,.wr-wide th{padding:6px 7px}.wr-page .sk-tbl .sk-k{width:auto}.wr-page .sk-tbl th.sk-no{white-space:nowrap!important}.wr-page .sk-meta{table-layout:auto}
 .wr-list{margin:0 0 6px;padding-left:20px}.wr-list li{margin:3px 0;position:relative}.wr-li-x{margin-left:8px;padding:0 7px;min-height:22px}
 .wr-rules{margin:18px auto 0;max-width:210mm;padding:12px 16px;border:1px solid var(--hair);border-radius:var(--radius);background:var(--card);font-size:12px}.wr-rules ul{margin:8px 0;padding-left:20px}.wr-rules li{margin:2px 0}
 #wrView .sk-acts select{width:auto;min-width:190px;height:36px;min-height:0;font-size:12.5px}#wrView .sk-acts button{min-height:36px}
@@ -3911,7 +3912,11 @@ const WR_RULES=[
   ['Kurulan Proje','Aşaması 08 Kurulum ve sonrası'],
   ['Uygun Olmayan Proje','Durumu Uygun Değil (pasif projeler dahil)'],
 ];
-const WR_L=['Haftalık Takip Raporu','Hafta','Dönem','Hazırlayan','Genel Durum','1. Özet','2. Proje Detayları','3. Saha Keşfi Özeti','4. Diğer Çalışmalar','5. Gelecek Haftanın Programı','No','Proje','Skor','Son Durum','Sahip','İl','Ortak','Tür','EVSE Kapasitesi','PV ve BESS Kapasitesi','Konu','Tarih','Açıklama','Gizli · Yalnızca yönetici bilgisidir · Hazırlayan: Ekonix İş Geliştirme',...WR_RULES.map(x=>x[0])];
+const WR_COVER='/weekly-cover.jpg';
+const WR_L=['Haftalık Takip Raporu','Hafta','Dönem','Hazırlayan','Genel Durum','1. Özet','2. Aşama Değişimleri','3. Proje Detayları','4. Saha Keşfi Özeti','5. Diğer Çalışmalar','6. Gelecek Haftanın Programı','Önceki Aşama','Yeni Aşama','No','Proje','Skor','Son Durum','Sahip','İl','Ortak','Tür','EVSE Kapasitesi','PV ve BESS Kapasitesi','Konu','Tarih','Açıklama','Gizli · Yalnızca yönetici bilgisidir · Hazırlayan: Ekonix İş Geliştirme',...WR_RULES.map(x=>x[0])];
+// Eski biçimdeki (aşama değişimi bölümü olmayan) kayıtlı raporlar kendi başlıklarıyla açılır.
+const WR_KEYS_OLD={details:'2. Proje Detayları',survey:'3. Saha Keşfi Özeti',other:'4. Diğer Çalışmalar',next:'5. Gelecek Haftanın Programı'};
+const WR_KEYS={stages:'2. Aşama Değişimleri',details:'3. Proje Detayları',survey:'4. Saha Keşfi Özeti',other:'5. Diğer Çalışmalar',next:'6. Gelecek Haftanın Programı'};
 const wr={doc:null,id:'',at:'',dirty:false,from:'',tab:'',list:[],loaded:false,busy:false,owner:false,week:null};
 const wrT=k=>I18N.t(k),wrTf=(k,...a)=>I18N.t(k).replace(/\{(\d)\}/g,(m,i)=>a[+i]??'');
 const wrIso=d=>d.toISOString().slice(0,10);
@@ -3922,8 +3927,8 @@ function wrWeekOf(d){
   const mon=new Date(t);mon.setUTCDate(t.getUTCDate()-day);
   const thu=new Date(mon);thu.setUTCDate(mon.getUTCDate()+3);
   const y=thu.getUTCFullYear(),j4=new Date(Date.UTC(y,0,4)),w1=new Date(j4);w1.setUTCDate(j4.getUTCDate()-((j4.getUTCDay()+6)%7));
-  const week=Math.round((mon-w1)/6048e5)+1,sun=new Date(mon);sun.setUTCDate(mon.getUTCDate()+6);
-  return {id:y+'-W'+String(week).padStart(2,'0'),week,from:wrIso(mon),to:wrIso(sun)};
+  const week=Math.round((mon-w1)/6048e5)+1,fri=new Date(mon);fri.setUTCDate(mon.getUTCDate()+4);
+  return {id:y+'-W'+String(week).padStart(2,'0'),week,from:wrIso(mon),to:wrIso(fri)};   // hafta Pazartesi–Cuma
 }
 const wrWeekFrom=from=>wrWeekOf(new Date(from+'T12:00:00'));
 const wrPeriod=w=>`${fmtDay(w.from)} – ${fmtDay(w.to)}`;
@@ -3939,6 +3944,10 @@ async function wrLoadAll(){
   if(!mt.loaded)jobs.push(loadMeetings());
   await Promise.allSettled(jobs);
 }
+// Rapor cuma günü gönderilir: dönem Pazartesi–Cuma gösterilir, tarama penceresi önceki raporun ardından (önceki Cumartesi) bu Cuma'ya kadardır.
+// Bu haftanın hafta sonu bir sonraki raporun penceresine girer; böylece hiçbir kayıt iki kez ya da hiç sayılmaz.
+const wrScan=w=>({a:wrAdd(w.from,-2),b:wrAdd(w.from,4)});
+const wrAhead=w=>({a:wrAdd(w.from,5),b:wrAdd(w.from,11)});
 const wrIn=(d,a,b)=>{const v=String(d||'').slice(0,10);return !!v&&v>=a&&v<=b;};
 const wrStage=s=>String(s.stage||'01');
 const wrSiteName=id=>{const x=db.sites.find(y=>y.id===id);return x?x.name:'';};
@@ -3950,29 +3959,39 @@ function wrKpis(){
   return WR_RULES.map(([k],i)=>({l:wrT(k),v:String(v[i])}));
 }
 function wrProjects(w){
-  const list=db.sites.filter(s=>isOpen(s)&&(wrStage(s)>='03'||wrIn(s.updatedAt,w.from,w.to)))
+  const W=wrScan(w),list=db.sites.filter(s=>isOpen(s)&&(wrStage(s)>='03'||wrIn(s.updatedAt,W.a,W.b)))
     .sort((a,b)=>wrStage(b).localeCompare(wrStage(a))||(scoreOf(b).v??-1)-(scoreOf(a).v??-1)||String(a.name).localeCompare(String(b.name),'tr'));
   return {
     summary:list.map(s=>({name:s.name,score:scoreOf(s).label,status:String(s.statusTr||s.blockerTr||s.blocker||'')})),
     details:list.map(s=>{const t=totals(s);return {name:s.name,owner:s.contactCompany||s.contact||'—',town:s.city||'—',partner:(s.survey&&s.survey.partner)||'—',type:typeLabel(s.type),evse:t.kw?nf.format(t.kw)+' kW':'—',pv:s.pvbess||'—'};}),
   };
 }
-const wrSurvey=w=>{const r=db.sites.filter(s=>s.survey&&wrIn(s.survey.date,w.from,w.to)).map(s=>({name:s.name,text:String((s.survey&&s.survey.supp)||'')}));return r.length?r:[{name:'',text:wrT('Bu hafta saha keşfi yapılmadı.')}];};
+const wrSurvey=w=>{const W=wrScan(w),r=db.sites.filter(s=>s.survey&&wrIn(s.survey.date,W.a,W.b)).map(s=>({name:s.name,text:String((s.survey&&s.survey.supp)||'')}));return r.length?r:[{name:'',text:wrT('Bu hafta saha keşfi yapılmadı.')}];};
+// Aşama değişimleri İşlem Geçmişi'nden sunucuda okunur (yalnızca sahip görebildiği için ayrı uç); okunamazsa boş bırakılır, rapor yine oluşur.
+async function wrStages(w){
+  const W=wrScan(w);
+  try{
+    const d=await wrApi('GET','?report=stages&from='+W.a+'&to='+W.b);
+    const tr=v=>String(v).replace(/^(\d\d) (.+)$/,(m,a,b)=>a+' '+wrT(b));
+    const rows=(d.stages||[]).map(x=>({name:x.name,from:tr(x.from),to:tr(x.to),date:fmtDay(String(x.at).slice(0,10))}));
+    return rows.length?rows:[{name:wrT('Bu hafta aşama değişikliği olmadı.'),from:'',to:'',date:''}];
+  }catch(e){return [{name:'',from:'',to:'',date:''}];}
+}
 function wrOther(w){
-  const out=[],nm=a=>a.join(', ');
-  const fresh=db.sites.filter(s=>wrIn(s.recordDate||s.createdAt,w.from,w.to)).map(s=>s.name);
+  const W=wrScan(w),out=[],nm=a=>a.join(', ');
+  const fresh=db.sites.filter(s=>wrIn(s.recordDate||s.createdAt,W.a,W.b)).map(s=>s.name);
   if(fresh.length)out.push(wrTf('Yeni proje kaydı: {0}',nm(fresh)));
-  sz.rows.filter(x=>wrIn(x.signedOn,w.from,w.to)).forEach(x=>out.push(wrTf('Sözleşme imzalandı: {0}',`${x.code} · ${x.company}`)));
-  sz.rows.filter(x=>wrIn(x.updatedAt,w.from,w.to)&&!wrIn(x.signedOn,w.from,w.to)).forEach(x=>out.push(wrTf('Sözleşme süreci: {0}',`${x.code} · ${x.company} (${wrT(szStageName(x))})`)));
-  tq.rows.filter(x=>wrIn(x.date,w.from,w.to)).forEach(x=>out.push(wrTf('Teklif: {0}',`${x.code} · ${x.company} (${wrT((TQ_ST[tqState(x)]||[''])[0])})`)));
-  sh.list.filter(x=>wrIn(x.arrived,w.from,w.to)||wrIn(x.updatedAt,w.from,w.to)).forEach(x=>out.push(wrTf('Sevkiyat {0}: {1}',x.code||x.no||'',wrT((SH_STATUS.find(z=>z[0]===x.status)||[0,x.status])[1]))));
-  mt.rows.filter(x=>wrIn(x.date,w.from,w.to)).forEach(x=>out.push(wrTf('Toplantı: {0}',x.title||x.projectName||'')));
-  const done=pl.tasks.filter(t=>t.done&&wrIn(t.doneAt,w.from,w.to)).length;
+  sz.rows.filter(x=>wrIn(x.signedOn,W.a,W.b)).forEach(x=>out.push(wrTf('Sözleşme imzalandı: {0}',`${x.code} · ${x.company}`)));
+  sz.rows.filter(x=>wrIn(x.updatedAt,W.a,W.b)&&!wrIn(x.signedOn,W.a,W.b)).forEach(x=>out.push(wrTf('Sözleşme süreci: {0}',`${x.code} · ${x.company} (${wrT(szStageName(x))})`)));
+  tq.rows.filter(x=>wrIn(x.date,W.a,W.b)).forEach(x=>out.push(wrTf('Teklif: {0}',`${x.code} · ${x.company} (${wrT((TQ_ST[tqState(x)]||[''])[0])})`)));
+  sh.list.filter(x=>wrIn(x.arrived,W.a,W.b)||wrIn(x.updatedAt,W.a,W.b)).forEach(x=>out.push(wrTf('Sevkiyat {0}: {1}',x.code||x.no||'',wrT((SH_STATUS.find(z=>z[0]===x.status)||[0,x.status])[1]))));
+  mt.rows.filter(x=>wrIn(x.date,W.a,W.b)).forEach(x=>out.push(wrTf('Toplantı: {0}',x.title||x.projectName||'')));
+  const done=pl.tasks.filter(t=>t.done&&wrIn(t.doneAt,W.a,W.b)).length;
   if(done)out.push(wrTf('{0} görev tamamlandı.',done));
   return out.length?out:[''];
 }
 function wrNext(w){
-  const a=wrAdd(w.from,7),b=wrAdd(w.to,7),rows=[];
+  const N=wrAhead(w),a=N.a,b=N.b,rows=[];
   pl.tasks.filter(t=>!t.done&&wrIn(t.due,a,b)).forEach(t=>rows.push({d:t.due,topic:wrSiteName(t.siteId),date:fmtDay(t.due),remark:t.title+(t.assigneeName?` (${t.assigneeName})`:'')}));
   db.sites.filter(s=>isOpen(s)&&wrIn(s.nextActionDate,a,b)).forEach(s=>rows.push({d:s.nextActionDate,topic:s.name,date:fmtDay(s.nextActionDate),remark:wrTf('Sıradaki iş: {0}',nextStageOf(s).replace(/^(\d\d) (.+)$/,(m,a,b)=>a+' '+wrT(b)))}));
   mt.rows.filter(x=>wrIn(x.date,a,b)).forEach(x=>rows.push({d:x.date,topic:x.title||x.projectName||'',date:fmtDay(x.date),remark:wrT('Toplantı')}));
@@ -3980,18 +3999,19 @@ function wrNext(w){
   const r=rows.map(({d,...x})=>x);
   return r.length?r:[{topic:'',date:'',remark:wrT('Gelecek hafta için planlanmış iş yok.')}];
 }
-function wrBuild(w){
+async function wrBuild(w){
   const L={};WR_L.forEach(k=>{L[k]=wrT(k);});
-  const p=wrProjects(w);
+  const p=wrProjects(w),stages=await wrStages(w);
   return {v:1,week:w.id,from:w.from,to:w.to,lang:I18N.lang,L,
     title:wrTf('{0}. Hafta Takip Raporu',w.week),period:wrPeriod(w),preparedBy:me.name||me.email||'',
     intro:wrT('Projelerin durum özeti aşağıdadır. En güncel bilgi için Orbit\'e bakınız.'),
-    kpis:wrKpis(),summary:p.summary,details:p.details,survey:wrSurvey(w),other:wrOther(w),next:wrNext(w),note:''};
+    cover:WR_COVER,kpis:wrKpis(),summary:p.summary,stages,details:p.details,survey:wrSurvey(w),other:wrOther(w),next:wrNext(w),note:''};
 }
 
 // ---------- Belge ----------
 const wrCe='contenteditable="plaintext-only" spellcheck="false"';
 function wrHtml(d){
+  const old=!Array.isArray(d.stages),K=old?WR_KEYS_OLD:WR_KEYS;
   const L=k=>(d.L&&d.L[k])||k,H=(k)=>`<span ${wrCe} data-wl="${esc(k)}">${esc(L(k))}</span>`;
   const x=(path)=>`<td class="sk-x no-print"><button type="button" class="ghost" data-wdel="${path}" title="${esc(wrT('Satırı sil'))}">×</button></td>`;
   const add=(k)=>`<p class="no-print sk-add"><button type="button" class="ghost" data-wadd="${k}">${esc(wrT('+ Satır Ekle'))}</button></p>`;
@@ -4002,9 +4022,11 @@ function wrHtml(d){
   const de=d.details.map((r,i)=>`<tr><td class="sk-no">${i+1}</td>${cell(`details.${i}.name`,r.name,'sk-k')}${['owner','town','partner','type','evse','pv'].map(k=>cell(`details.${i}.${k}`,r[k])).join('')}${x(`details.${i}`)}</tr>`).join('');
   const sv=d.survey.map((r,i)=>`<tr>${cell(`survey.${i}.name`,r.name,'sk-k')}${cell(`survey.${i}.text`,r.text)}${x(`survey.${i}`)}</tr>`).join('');
   const ot=d.other.map((r,i)=>`<li><span ${wrCe} data-wp="other.${i}" translate="no">${esc(r)}</span><button type="button" class="ghost no-print wr-li-x" data-wdel="other.${i}" title="${esc(wrT('Satırı sil'))}">×</button></li>`).join('');
+  const sg=old?'':d.stages.map((r,i)=>`<tr><td class="sk-no">${i+1}</td>${cell(`stages.${i}.name`,r.name,'sk-k')}${cell(`stages.${i}.from`,r.from)}${cell(`stages.${i}.to`,r.to)}${cell(`stages.${i}.date`,r.date,'wr-c')}${x(`stages.${i}`)}</tr>`).join('');
   const nx=d.next.map((r,i)=>`<tr><td class="sk-no">${i+1}</td>${cell(`next.${i}.topic`,r.topic,'sk-k')}${cell(`next.${i}.date`,r.date,'wr-c')}${cell(`next.${i}.remark`,r.remark)}${x(`next.${i}`)}</tr>`).join('');
   return `<section class="sk-page wr-page" translate="no">
     <div class="sk-top"><span>${esc(L('Haftalık Takip Raporu'))} · ${esc(d.week)}</span><img src="/ekonix-logo.jpeg" alt="Ekonix"></div>
+    ${d.cover?`<div class="wr-cover"><img src="${esc(d.cover)}" alt=""><button type="button" class="ghost no-print" data-wcover="off">${esc(wrT('Kapak resmini kaldır'))}</button></div>`:`<p class="no-print sk-add"><button type="button" class="ghost" data-wcover="on">${esc(wrT('+ Kapak Resmi Ekle'))}</button></p>`}
     <p class="sk-eyebrow">${H('Haftalık Takip Raporu')}</p>
     <h1 class="sk-title" ${wrCe} data-wp="title">${esc(d.title)}</h1>
     <table class="sk-meta"><tr><th>${H('Dönem')}</th><td ${wrCe} data-wp="period">${esc(d.period)}</td><th>${H('Hazırlayan')}</th><td ${wrCe} data-wp="preparedBy">${esc(d.preparedBy)}</td></tr></table>
@@ -4013,13 +4035,15 @@ function wrHtml(d){
     <h2 class="sk-h2">${H('1. Özet')}</h2>
     <p class="sk-cap" ${wrCe} data-wp="intro">${esc(d.intro)}</p>
     <table class="sk-tbl"><colgroup><col style="width:6%"><col style="width:32%"><col style="width:10%"><col style="width:52%"><col style="width:28px" class="no-print"></colgroup><thead><tr><th class="sk-no">${esc(L('No'))}</th>${th('Proje')}${th('Skor')}${th('Son Durum')}${blank}</tr></thead><tbody>${su}</tbody></table>${add('summary')}
-    <h2 class="sk-h2">${H('2. Proje Detayları')}</h2>
+    ${old?'':`<h2 class="sk-h2">${H(K.stages)}</h2>
+    <table class="sk-tbl">`+'<colgroup><col style="width:6%"><col style="width:34%"><col style="width:23%"><col style="width:23%"><col style="width:14%"><col class="no-print" style="width:28px"></colgroup>'+`<thead><tr><th class="sk-no">${esc(L('No'))}</th>${th('Proje')}${th('Önceki Aşama')}${th('Yeni Aşama')}${th('Tarih')}${blank}</tr></thead><tbody>${sg}</tbody></table>${add('stages')}`}
+    <h2 class="sk-h2">${H(K.details)}</h2>
     <table class="sk-tbl wr-wide"><colgroup><col style="width:6%"><col style="width:19%"><col style="width:16%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:12%"><col style="width:14%"><col class="no-print" style="width:28px"></colgroup><thead><tr><th class="sk-no">${esc(L('No'))}</th>${th('Proje')}${th('Sahip')}${th('İl')}${th('Ortak')}${th('Tür')}${th('EVSE Kapasitesi')}${th('PV ve BESS Kapasitesi')}${blank}</tr></thead><tbody>${de}</tbody></table>${add('details')}
-    <h2 class="sk-h2">${H('3. Saha Keşfi Özeti')}</h2>
+    <h2 class="sk-h2">${H(K.survey)}</h2>
     <table class="sk-tbl"><colgroup><col style="width:32%"><col style="width:68%"><col style="width:28px" class="no-print"></colgroup><thead><tr>${th('Proje')}${th('Açıklama')}${blank}</tr></thead><tbody>${sv}</tbody></table>${add('survey')}
-    <h2 class="sk-h2">${H('4. Diğer Çalışmalar')}</h2>
+    <h2 class="sk-h2">${H(K.other)}</h2>
     <ul class="wr-list">${ot}</ul>${add('other')}
-    <h2 class="sk-h2">${H('5. Gelecek Haftanın Programı')}</h2>
+    <h2 class="sk-h2">${H(K.next)}</h2>
     <table class="sk-tbl"><colgroup><col style="width:6%"><col style="width:32%"><col style="width:14%"><col style="width:48%"><col style="width:28px" class="no-print"></colgroup><thead><tr><th class="sk-no">${esc(L('No'))}</th>${th('Konu')}${th('Tarih')}${th('Açıklama')}${blank}</tr></thead><tbody>${nx}</tbody></table>${add('next')}
     <p class="sk-note" ${wrCe} data-wp="note" data-ph="${esc(wrT('Kapanış notu (isteğe bağlı)'))}">${esc(d.note)}</p>
     <div class="sk-foot"><span>${esc(L('Gizli · Yalnızca yönetici bilgisidir · Hazırlayan: Ekonix İş Geliştirme'))}</span><b>${esc(d.week)}</b></div>
@@ -4030,7 +4054,7 @@ function wrPaint(keep){
   const v=$('wrView'),y=keep?v.scrollTop:0;
   const rules=WR_RULES.map(([k,t])=>`<li><b>${esc(wrT(k))}:</b> ${esc(wrT(t))}</li>`).join('');
   v.innerHTML=`<div class="sk-bar no-print"><strong>${esc(wrT('Haftalık Rapor'))}</strong><span class="sk-hint" id="wrHint">${esc(wr.id?wrT('Kayıtlı rapor'):wrT('Kaydedilmedi'))} · ${esc(wrT('Metinlere tıklayıp düzenleyebilirsiniz.'))}</span>
-    <span class="sk-acts"><select id="wrRefresh" aria-label="${esc(wrT('Sistemden Yenile'))}"><option value="">${esc(wrT('Sistemden Yenile…'))}</option>${[['kpis','Genel Durum'],['summary','1. Özet'],['details','2. Proje Detayları'],['survey','3. Saha Keşfi Özeti'],['other','4. Diğer Çalışmalar'],['next','5. Gelecek Haftanın Programı']].map(([k,t])=>`<option value="${k}">${esc(wrT(t))}</option>`).join('')}</select>
+    <span class="sk-acts"><select id="wrRefresh" aria-label="${esc(wrT('Sistemden Yenile'))}"><option value="">${esc(wrT('Sistemden Yenile…'))}</option>${[['kpis','Genel Durum'],['summary','1. Özet'],...(Array.isArray(d.stages)?[['stages',WR_KEYS.stages]]:[]),['details',Array.isArray(d.stages)?WR_KEYS.details:WR_KEYS_OLD.details],['survey',Array.isArray(d.stages)?WR_KEYS.survey:WR_KEYS_OLD.survey],['other',Array.isArray(d.stages)?WR_KEYS.other:WR_KEYS_OLD.other],['next',Array.isArray(d.stages)?WR_KEYS.next:WR_KEYS_OLD.next]].map(([k,t])=>`<option value="${k}">${esc(wrT(t))}</option>`).join('')}</select>
     <button type="button" id="wrSave" class="save"${wr.dirty||!wr.id?'':' disabled'}>${esc(wrT('Kaydet'))}</button><button type="button" id="wrPrint" class="primary">${esc(wrT('Yazdır / PDF Kaydet'))}</button><button type="button" id="wrClose" class="ghost">${esc(wrT('Kapat'))}</button></span></div>
     <div class="sk-doc">${wrHtml(d)}<details class="wr-rules no-print"><summary>${esc(wrT('Sayılar nasıl hesaplanır?'))}</summary><ul>${rules}</ul><p class="note">${esc(wrT('Sayılar rapor oluşturulduğu andaki duruma göre hesaplanır. Kaydedilen rapor o günkü hâlini korur; sonradan sistemde yapılan değişiklikler onu değiştirmez.'))}</p></details></div>`;
   v.scrollTop=y;
@@ -4059,11 +4083,12 @@ function wrSet(path,val){
   for(let i=0;i<p.length-1;i++){o=o[p[i]];if(o==null)return;}
   o[p[p.length-1]]=val;
 }
-const wrBlank={kpis:()=>({l:'',v:''}),summary:()=>({name:'',score:'',status:''}),details:()=>({name:'',owner:'',town:'',partner:'',type:'',evse:'',pv:''}),survey:()=>({name:'',text:''}),other:()=>'',next:()=>({topic:'',date:'',remark:''})};
-function wrRefreshSection(k){
-  const d=wr.doc,w={from:d.from,to:d.to,week:+d.week.slice(-2),id:d.week};
+const wrBlank={stages:()=>({name:'',from:'',to:'',date:''}),kpis:()=>({l:'',v:''}),summary:()=>({name:'',score:'',status:''}),details:()=>({name:'',owner:'',town:'',partner:'',type:'',evse:'',pv:''}),survey:()=>({name:'',text:''}),other:()=>'',next:()=>({topic:'',date:'',remark:''})};
+async function wrRefreshSection(k){
+  const d=wr.doc,w={from:d.from,to:wrAdd(d.from,4),week:+d.week.slice(-2),id:d.week};
   if(k==='kpis')d.kpis=wrKpis();
   else if(k==='summary')d.summary=wrProjects(w).summary;
+  else if(k==='stages')d.stages=await wrStages(w);
   else if(k==='details')d.details=wrProjects(w).details;
   else if(k==='survey')d.survey=wrSurvey(w);
   else if(k==='other')d.other=wrOther(w);
@@ -4083,7 +4108,7 @@ document.addEventListener('change',async e=>{
     const k=e.target.value;e.target.value='';if(!k)return;
     if(!await ask('Bu bölümdeki elle yaptığınız değişiklikler silinir ve sistemdeki güncel bilgi yazılır. Devam edilsin mi?','Yenile'))return;
     try{await wrLoadAll();}catch(x){/* eldeki veriyle devam */}
-    wrRefreshSection(k);
+    await wrRefreshSection(k);
   }
 });
 document.addEventListener('click',async e=>{
@@ -4092,6 +4117,7 @@ document.addEventListener('click',async e=>{
     if(t.closest('#wrSave')){wrSave();return;}
     if(t.closest('#wrPrint')){window.print();return;}
     if(t.closest('#wrClose')){wrClose();return;}
+    const cv=t.closest('[data-wcover]');if(cv){wr.doc.cover=cv.dataset.wcover==='on'?WR_COVER:'';wr.dirty=true;wrPaint(true);return;}
     const a=t.closest('[data-wadd]');if(a){const k=a.dataset.wadd;wr.doc[k].push(wrBlank[k]());wr.dirty=true;wrPaint(true);return;}
     const r=t.closest('[data-wdel]');if(r){const p=r.dataset.wdel.split('.'),arr=wr.doc[p[0]];arr.splice(+p[1],1);if(!arr.length&&wrBlank[p[0]])arr.push(wrBlank[p[0]]());wr.dirty=true;wrPaint(true);return;}
     return;
@@ -4103,7 +4129,7 @@ document.addEventListener('click',async e=>{
   if(t.closest('#wrCreate')){
     const b=$('wrCreate');b.disabled=true;b.textContent=I18N.t('Hazırlanıyor…');
     try{await wrLoadAll();}catch(x){/* eldeki veriyle */}
-    wrOpen(wrBuild(wrWeekFrom(wr.from)),'','');b.disabled=false;b.textContent=I18N.t('Raporu Oluştur');return;
+    wrOpen(await wrBuild(wrWeekFrom(wr.from)),'','');b.disabled=false;b.textContent=I18N.t('Raporu Oluştur');return;
   }
   const del=t.closest('[data-wrdel]');
   if(del){
@@ -4144,7 +4170,8 @@ function renderWeekly(){
   $('view').innerHTML=`<section class="box"><h3>Yeni Haftalık Rapor<small>Sistemden otomatik dolar; sonra her yeri düzenleyebilirsiniz</small></h3>
     <div class="wr-new no-print"><button type="button" id="wrPrev" class="ghost" aria-label="Önceki hafta">‹</button><b id="wrWeekLbl"></b><button type="button" id="wrNextWk" class="ghost" aria-label="Sonraki hafta">›</button><button type="button" id="wrThis" class="ghost">Bu Hafta</button><button type="button" id="wrCreate" class="primary">Raporu Oluştur</button></div>
     <p class="note" id="wrHave"></p>
-    <p class="note">Rapor; proje durumları, sözleşme, teklif, sevkiyat, toplantı ve görev kayıtlarından hazırlanır. Oluşturduktan sonra metin, sayı ve satırları değiştirebilir, ekleyip silebilir, kaydedip PDF olarak yazdırabilirsiniz.</p></section>
+    <p class="note">Hafta Pazartesi–Cuma arasıdır. Önceki raporun ardından gelen hafta sonu kayıtları da bu rapora girer; bu haftanın hafta sonu bir sonraki rapora kalır.</p>
+    <p class="note">Rapor; proje durumları, aşama değişimleri, sözleşme, teklif, sevkiyat, toplantı ve görev kayıtlarından hazırlanır. Oluşturduktan sonra metin, sayı ve satırları değiştirebilir, ekleyip silebilir, kaydedip PDF olarak yazdırabilirsiniz.</p></section>
     <section class="box"><h3>Kayıtlı Raporlar<small id="wrCount"></small></h3><div id="wrList"></div></section>`;
   wrPaintList();wrLoadList();
 }
