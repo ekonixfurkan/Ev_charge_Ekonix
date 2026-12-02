@@ -2,6 +2,7 @@
 // Toplantı notları da burada (Hobby planda işlev sayısı sınırlı): ?meeting=list (GET) · ?meeting=new (POST) · ?meeting=ID (PATCH, DELETE)
 import { sql, readJson } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
+import { handleReport } from '../lib/reports.js';
 import { ensureUsers } from '../lib/users.js';
 import { logActivity } from '../lib/activity.js';
 import { trashPut, rowsOf } from '../lib/trash.js';
@@ -143,12 +144,13 @@ export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
   try {
     // Toplantı Notları "Kayıtlar" grubundadır; proje notları (?site=) değildir.
-    const user = await requireAuth(req, res, { records: req.query?.meeting !== undefined });
+    const user = await requireAuth(req, res, { records: req.query?.meeting !== undefined || req.query?.report !== undefined });
     if (!user) return;
     if (!process.env.DATABASE_URL) return res.status(503).json({ error: 'Notlar için veritabanı gerekli' });
     await ensureNotes();
     const s = sql();
     if (req.query?.meeting !== undefined) return await meetingHandler(req, res, user, s);
+    if (req.query?.report !== undefined) return await handleReport(req, res, user, s, req.query);
 
     if (req.method === 'GET') {
       if (req.query?.recent !== undefined) {
