@@ -127,8 +127,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
 .pt-date.late{--c:var(--no)}.pt-date.soon{--c:var(--risk)}.pt-date.ok{--c:var(--navy)}.pt-date.none{--c:var(--muted)}
 .pt-due{display:flex;align-items:center;gap:10px}
 .pt-empty{margin:0;padding:26px 14px;text-align:center;font-size:12px;color:var(--muted)}
-.pt-quickrow{display:flex;gap:8px;padding:10px 14px}
-#ptRoot .pt-quickrow input{flex:1;height:36px;font-size:13px}
+.pt-addrow{display:flex;justify-content:center;padding:12px 14px}
 .pt-sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px;align-items:start}
 .pt-sites .box{margin:0;padding:0}
 .pt-sitehead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--hair)}
@@ -168,7 +167,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
 .pt-facts label{display:block;margin-bottom:10px}
 #ptRoot .pt-facts input,#ptRoot .pt-facts select{width:100%}
 .pt-link{display:block;margin-top:6px}
-#ptDlg{width:min(560px,94vw)}.pt-trow{display:flex;gap:8px;margin-bottom:8px}#ptDlg .pt-trow input{flex:1}#ptDlg .pt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}#ptDlg .full{grid-column:1/-1}
+#ptDlg{width:min(620px,94vw)}#ptDlg textarea{width:100%;resize:vertical;font-family:var(--font)}.pt-trow{display:flex;gap:8px;margin-bottom:8px}#ptDlg .pt-trow input{flex:1}#ptDlg .pt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}#ptDlg .full{grid-column:1/-1}
 @media (max-width:1500px){.pt-detail{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1700px){.pt-page{grid-template-columns:minmax(0,1fr) 300px}.pt-tbl col:nth-child(1){width:38%!important}.pt-tbl col:nth-child(2){width:23%!important}.pt-tbl col:nth-child(3){width:18%!important}.pt-tbl col:nth-child(4){width:21%!important}.pt-tbl col:nth-child(5),.pt-tbl th:nth-child(5),.pt-tbl td:nth-child(5){display:none}}
 @media (max-width:1250px){.pt-page{grid-template-columns:minmax(0,1fr)}.pt-page>.pt-side{position:static;max-height:none}}
@@ -211,7 +210,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
         <input type="search" id="ptQ" value="${e_(st.q)}" placeholder="Konu ya da kişi ara…" autocomplete="off" aria-label="Ara">
         <select id="ptPerson" aria-label="Kişi"><option value="">Herkes</option>${people.map((p) => `<option ${st.person === p ? 'selected' : ''}>${e_(p)}</option>`).join('')}</select></div>
         ${rows ? `<table class="pt-tbl"><colgroup><col style="width:36%"><col style="width:18%"><col style="width:17%"><col style="width:16%"><col style="width:13%"></colgroup><thead><tr><th>Konu</th><th>Durum</th><th>Takip Eden</th><th>Son Tarih</th><th>Son Hareket</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="pt-empty">Bu görünümde konu yok.</p>'}
-        <div class="pt-quickrow"><input type="text" id="ptQuick" maxlength="200" autocomplete="off" placeholder="Hızlı ekle: konuyu yazıp Enter'a bas"></div></section>`;
+        <div class="pt-addrow"><button type="button" class="primary pt-sm" data-ptnew>${svg(I.plus, 15)} Yeni Konu</button></div></section>`;
   }
 
   function detail(c) {
@@ -274,7 +273,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
   function paint() {
     const root = $$('ptRoot');
     remember();
-    const a = document.activeElement, keep = a && root.contains(a) && (a.id === 'ptQ' || a.id === 'ptQuick' || a.id === 'ptLog') ? [a.id, a.selectionStart] : null;
+    const a = document.activeElement, keep = a && root.contains(a) && (a.id === 'ptQ' || a.id === 'ptLog') ? [a.id, a.selectionStart] : null;
     const scroll = root.scrollTop;
     const topics = topicItems(), tasks = taskItems();
     const cur = st.open && S.cards.find((c) => c.id === st.open);
@@ -290,12 +289,18 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
 
   function openNew() {
     const d = $$('ptDlg');
-    d.innerHTML = `<h3 style="margin:0 0 10px">Yeni Konu</h3><div class="pt-grid">
-      <label class="full">Konu<input id="ptnTitle" maxlength="200" autocomplete="off"></label>
-      <label>Başlık<select id="ptnTopic">${topicDefs().map(([t]) => `<option ${st.topic === t ? 'selected' : ''}>${e_(t)}</option>`).join('')}</select></label>
-      <label>Takip Eden<input id="ptnOwner" maxlength="80" value="${e_(mine())}"></label>
-      <label>Son Tarih<input id="ptnDue" type="date"></label></div>
-      <div class="row"><button type="button" data-ptclose>Vazgeç</button><button type="button" class="primary" data-ptadd>Ekle</button></div>`;
+    const people = [...new Set([mine(), ...((T && T.list) || []).map((x) => x.assigneeName), ...S.cards.flatMap((x) => [who(x.owner), x.wait])].filter(Boolean))];
+    d.innerHTML = `<h3 style="margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--hair)">Yeni Konu</h3><div class="pt-grid">
+      <label class="full">Konu<input id="ptnTitle" maxlength="200" autocomplete="off" placeholder="Ne takip edilecek?"></label>
+      <label>Başlık<select id="ptnTopic"><option value="">Başlıksız</option>${topicDefs().map(([n]) => `<option ${st.topic === n ? 'selected' : ''}>${e_(n)}</option>`).join('')}</select></label>
+      <label>Durum<select id="ptnCol">${COLS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label>
+      <label>Takip Eden<input id="ptnOwner" list="ptnPeople" maxlength="80" value="${e_(st.person || mine())}"></label>
+      <label>Dönüş Beklenen<input id="ptnWait" list="ptnPeople" maxlength="80" placeholder="Ekipten ya da dışarıdan"></label>
+      <label class="full">Son Tarih<input id="ptnDue" type="date"></label>
+      <label class="full">İlk Not<textarea id="ptnNote" rows="3" maxlength="500" placeholder="Konunun şu anki durumu (isteğe bağlı)"></textarea></label></div>
+      <datalist id="ptnPeople">${people.map((n) => `<option value="${e_(n)}">`).join('')}</datalist>
+      <p class="alert" id="ptnErr" role="alert" hidden>Konu boş olamaz.</p>
+      <div class="row"><button type="button" data-ptclose>Vazgeç</button><button type="button" class="primary" data-ptadd>Konuyu Ekle</button></div>`;
     d.showModal();
     $$('ptnTitle').focus();
   }
@@ -319,8 +324,9 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
     S.cards.forEach((c) => { if (c.topic) c.topic = rename.get(c.topic) || ''; });
     S.topics = next; st.topic = ''; save();
   }
-  function addCard(title, topic, owner, due) {
-    const c = { id: newId(), col: 'yap', topic, title, owner: owner === mine() ? 'BEN' : owner, wait: '', due, since: today(), touched: today(), done: '', log: [] };
+  function addCard(f) {
+    const c = { id: newId(), col: f.col, topic: f.topic, title: f.title, owner: f.owner === mine() ? 'BEN' : f.owner, wait: f.wait, due: f.due, since: today(), touched: today(),
+      done: f.col === 'bitti' ? today() : '', log: f.note ? [{ d: today(), by: 'BEN', t: f.note }] : [] };
     S.cards.push(c); save(); return c;
   }
   function move(c, col) {
@@ -400,11 +406,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
       paint();
     });
     root.addEventListener('keydown', (e) => {
-      if (e.target.id === 'ptQuick' && e.key === 'Enter') {
-        const title = e.target.value.trim();
-        if (!title) return;
-        addCard(title, st.topic, st.person || mine(), ''); e.target.value = ''; st.show = 'open'; st.q = ''; paint(); $$('ptQuick').focus();
-      } else if (e.target.id === 'ptLog' && e.key === 'Enter') addLog();
+      if (e.target.id === 'ptLog' && e.key === 'Enter') addLog();
       else if (e.target.dataset && e.target.dataset.ptopen && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); st.open = e.target.dataset.ptopen; paint(); }
     });
     root.addEventListener('input', (e) => { if (e.target.id === 'ptQ') { st.q = e.target.value; paint(); } });
@@ -424,10 +426,15 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
       if (e.target.closest('[data-pttsave]')) { saveTopics(); dlg.close(); paint(); return; }
       if (!e.target.closest('[data-ptadd]')) return;
       const title = $$('ptnTitle').value.trim();
-      if (!title) { $$('ptnTitle').focus(); return; }
-      const c = addCard(title, $$('ptnTopic').value, $$('ptnOwner').value.trim(), $$('ptnDue').value);
-      dlg.close(); st.hub = 'konu'; st.open = c.id; paint();
+      if (!title) { $$('ptnErr').hidden = false; $$('ptnTitle').focus(); return; }
+      const val = (id) => $$(id).value.trim();
+      const c = addCard({ title, topic: val('ptnTopic'), col: val('ptnCol'), owner: val('ptnOwner'), wait: val('ptnWait'), due: val('ptnDue'), note: val('ptnNote') });
+      dlg.close(); st.hub = 'konu'; st.open = ''; st.q = ''; st.show = c.col === 'bitti' ? 'done' : 'open';
+      if (st.topic && st.topic !== c.topic) st.topic = '';
+      if (st.person && st.person !== who(c.owner)) st.person = '';
+      paint();
     });
+    dlg.addEventListener('input', (e) => { if (e.target.id === 'ptnTitle') $$('ptnErr').hidden = true; });
     dlg.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'ptnTitle') { e.preventDefault(); dlg.querySelector('[data-ptadd]').click(); } });
   }
 
