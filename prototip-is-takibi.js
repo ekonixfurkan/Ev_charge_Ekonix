@@ -36,6 +36,16 @@
   const initials = (n) => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toLocaleUpperCase('tr');
   const avatar = (n) => `<i class="pt-av${n ? '' : ' no'}" title="${e_(n || 'Atanmamış')}">${n ? e_(initials(n)) : '?'}</i>`;
 
+  // Sorumlu listesi sabittir: aktif kullanıcılar; kullanıcı kararıyla bir kişi listede yer almaz.
+  // (Depo herkese açık olduğu için ad yazılmaz, ilk adın özeti karşılaştırılır.)
+  const HIDDEN = 2090320351;
+  const hash = (v) => [...v].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381);
+  const team = () => ((typeof people !== 'undefined' && people) || []).filter((p) => hash(String(p.name || p.email).trim().split(/[\s.@]+/)[0].toLocaleLowerCase('tr')) !== HIDDEN);
+  const nameOptions = (sel) => {
+    const list = [...new Set([mine(), ...team().map((p) => p.name || p.email)])];
+    if (sel && !list.includes(sel)) list.push(sel); // daha önce elle yazılmış ad kaybolmasın
+    return `<option value="">Sorumlu seçin</option>${list.map((n) => `<option ${n === sel ? 'selected' : ''}>${e_(n)}</option>`).join('')}`;
+  };
   const BASE_TOPICS = TOPICS.map(([n, i]) => [n, i]);
   const topicDefs = () => (S && Array.isArray(S.topics) ? S.topics : BASE_TOPICS);
   let S = null, T = null; // S: genel konular, T: proje görevleri (salt okunur)
@@ -230,7 +240,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
         <ul class="pt-line">${[...c.log].reverse().map((x) => `<li>${avatar(who(x.by))}<div><small>${e_(who(x.by))} · ${dmy(x.d)}</small><p>${e_(x.t)}</p></div></li>`).join('') || '<li><small>Henüz gelişme girilmedi.</small></li>'}</ul></section>
       <section class="box pt-facts"><h3>Bilgiler<small>${rel(c.due)}</small></h3>
         <label>Konu<select data-ptf="topic"><option value="">Konusuz</option>${topicDefs().map(([t]) => `<option ${c.topic === t ? 'selected' : ''}>${e_(t)}</option>`).join('')}</select></label>
-        <label>Sorumlu<input data-ptf="owner" list="ptPeople" maxlength="80" value="${e_(who(c.owner))}"></label>
+        <label>Sorumlu<select data-ptf="owner">${nameOptions(who(c.owner))}</select></label>
         <label>Dönüş Beklenen<input data-ptf="wait" list="ptPeople" maxlength="80" value="${e_(c.wait)}" placeholder="Ekipten ya da dışarıdan"></label>
         <label>Son Tarih<input type="date" data-ptf="due" value="${e_(c.due)}"></label>
         <datalist id="ptPeople">${people.map((p) => `<option value="${e_(p)}">`).join('')}</datalist>
@@ -304,7 +314,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
       <label class="full">Görev<input id="ptnTitle" maxlength="200" autocomplete="off" placeholder="Ne takip edilecek?"></label>
       <label>Konu<select id="ptnTopic"><option value="">Konu seçin</option>${topicDefs().map(([n]) => `<option ${pre === n ? 'selected' : ''}>${e_(n)}</option>`).join('')}</select></label>
       <label>Durum<select id="ptnCol">${COLS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label>
-      <label>Sorumlu<input id="ptnOwner" list="ptnPeople" maxlength="80" value="${e_(st.person || mine())}"></label>
+      <label>Sorumlu<select id="ptnOwner">${nameOptions(st.person || mine())}</select></label>
       <label>Dönüş Beklenen<input id="ptnWait" list="ptnPeople" maxlength="80" placeholder="Ekipten ya da dışarıdan"></label>
       <label class="full">Son Tarih<input id="ptnDue" type="date"></label>
       <label class="full">İlk Not<textarea id="ptnNote" rows="3" maxlength="500" placeholder="Görevin şu anki durumu (isteğe bağlı)"></textarea></label></div>
@@ -318,7 +328,7 @@ body.pt-on aside .nav-sub button.on{background:transparent;font-weight:500}
   function openNewTask() {
     const d = $$('ptDlg');
     const sites = [...db.sites].sort((a, b) => String(a.code || '~').localeCompare(String(b.code || '~'), 'tr', { numeric: true }));
-    const list = typeof people !== 'undefined' ? people : [];
+    const list = team();
     d.innerHTML = `<h3 style="margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--hair)">Yeni Görev</h3><div class="pt-grid">
       <label class="full">Proje<select id="ptkSite"><option value="">Proje seçin</option>${sites.map((x) => `<option value="${e_(x.id)}">${e_((x.code || '—') + ' · ' + (x.name || 'Adsız Proje'))}</option>`).join('')}</select></label>
       <label class="full">Görev<textarea id="ptkTitle" rows="3" maxlength="200" placeholder="Ör. Cumaya kadar teklif iletilecek"></textarea></label>
