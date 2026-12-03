@@ -2,6 +2,18 @@
    D: Türkçe metin → Çince. rules(sub): sayı/ad içeren metinler için desenler (i18n.js içindeki İngilizce desenlerle aynı düzenli ifadeler). */
 window.I18N_ZH = {
   D: {
+    "Fırsatlar": "商机",
+    "Fırsat": "商机",
+    "Fırsat Listesi": "商机列表",
+    "Toplam Fırsat": "商机总数",
+    "fırsat": "个商机",
+    "Aşamalara Göre Fırsatlar": "按阶段统计商机",
+    "İllere Göre Fırsatlar": "按省份统计商机",
+    "Pasif Fırsatları Filtrele": "过滤非活跃商机",
+    "Pasif fırsatlar hesaba katılmıyor; tıklayınca hepsi gösterilir": "已排除非活跃商机；点击显示全部",
+    "Pasif fırsatları (Uygun Değil, Kaybedildi, İptal) hesaplardan çıkar": "从统计中排除非活跃商机（不合格、已丢失、已取消）",
+    "Fırsatlar Yükleniyor": "正在加载商机",
+    "Kayıtlı fırsatlar buluttan getiriliyor.": "正在从云端加载商机。",
     "+ Ekle:": "+ 添加:",
     "Benzer bir isim kayıtlı. Aynı kişiyse onu seçin:": "已有相似的名称。如果是同一人，请选择：",
     "Yine de Ekle:": "仍然添加:",
@@ -1830,6 +1842,8 @@ window.I18N_ZH = {
   },
   rules: function (sub) {
     var PZ = [
+      [/^([\d.,]+) Fırsat$/, function (m) { return m[1] + ' 个商机'; }],
+      [/^(.+): ([\d.,]+) fırsat$/, function (m) { return m[1] + '：' + m[2] + ' 个商机'; }],
       [/^([\d.,]+) Görev$/, function (m) { return m[1] + ' 项任务'; }],
       [/^([\d.,]+) Açık( ·)?$/, function (m) { return m[1] + ' 项未完成' + (m[2] || ''); }],
       [/^([\d.,]+) Gecikmiş$/, function (m) { return m[1] + ' 项逾期'; }],

@@ -22,6 +22,18 @@
 
   /* ---------- Sözlük (tam eşleşme) ---------- */
   var D = {
+    "Fırsatlar": "Opportunities",
+    "Fırsat": "Opportunity",
+    "Fırsat Listesi": "Opportunity List",
+    "Toplam Fırsat": "Total Opportunities",
+    "fırsat": "opportunities",
+    "Aşamalara Göre Fırsatlar": "Opportunities by Stage",
+    "İllere Göre Fırsatlar": "Opportunities by Province",
+    "Pasif Fırsatları Filtrele": "Filter Out Inactive Opportunities",
+    "Pasif fırsatlar hesaba katılmıyor; tıklayınca hepsi gösterilir": "Inactive opportunities are excluded; click to show all",
+    "Pasif fırsatları (Uygun Değil, Kaybedildi, İptal) hesaplardan çıkar": "Exclude inactive opportunities (DD Failed, Lost, Cancelled) from the figures",
+    "Fırsatlar Yükleniyor": "Loading Opportunities",
+    "Kayıtlı fırsatlar buluttan getiriliyor.": "Loading saved opportunities from the cloud.",
     "+ Ekle:": "+ Add:",
     "Benzer bir isim kayıtlı. Aynı kişiyse onu seçin:": "A similar name is on record. If it is the same person, pick it:",
     "Yine de Ekle:": "Add Anyway:",
@@ -1223,6 +1235,8 @@
   var tr; // aşağıda tanımlı
   function sub(s) { return tr(String(s).trim()); }
   var P = [
+    [/^([\d.,]+) Fırsat$/, function (m) { return m[1] + ' Opportunities'; }],
+    [/^(.+): ([\d.,]+) fırsat$/, function (m) { return m[1] + ': ' + m[2] + ' opportunities'; }],
       [/^([\d.,]+) Görev$/, function (m) { return m[1] + ' Tasks'; }],
       [/^([\d.,]+) Açık( ·)?$/, function (m) { return m[1] + ' Open' + (m[2] || ''); }],
       [/^([\d.,]+) Gecikmiş$/, function (m) { return m[1] + ' Overdue'; }],
