@@ -339,7 +339,7 @@ aside .sb-user .lang-sw button{font-size:11.5px}
 /* Daraltılmış menüde kaydırma kapalı: simge ipuçları menünün dışına taşabilsin, yatay çubuk çıkmasın */
 @media (min-width:901px){body.sb-collapsed .shell>aside,body.sb-collapsed .shell>aside>.nav{overflow:visible}}
 /* Kısa ekran: aralıklar sıkılaşır, hepsi kaydırmadan sığar */
-@media (min-width:901px) and (max-height:900px){
+@media (min-width:901px) and (max-height:1050px){
 aside .brand{padding-top:10px;padding-bottom:10px}
 aside .nav-item{padding-top:5px;padding-bottom:5px;margin-top:1px}
 aside .nav-item .nv-tx{line-height:1.2}
@@ -3036,7 +3036,7 @@ function paintNavSubs(){
   });
 }
 // Menüde bölümlerin alt sayfaları: hep açık durur (Toplantılar ve Yönetim listelenmez, kendi sayfalarındaki kutulardan açılır; "Yeni Proje Ekle" menüde yoktur; Projeler sayfasındaki kutudan açılır).
-const NAV_SUBS=['work','market'];
+const NAV_SUBS=['work','market','meet'];
 function paintNavSubLists(){
   const cur_=view==='site'?'list':view==='ship'?'ships':view==='contract'?'contracts':view==='quote'?'quotes':Object.keys(HUB_VIEW).find(k=>HUB_VIEW[k]===view)||'';
   for(const h of NAV_SUBS){
@@ -4669,7 +4669,7 @@ function wkPaint(){
   wkPaintTop();
   const m=$('wkMain');if(!m||wk.hub!=='konu')return;
   const a=document.activeElement,keep=a&&(a.id==='wkQ'||a.id==='wkLog')?[a.id,a.value,a.selectionStart]:null;
-  if(wk.open&&!wkCur())wk.open='';
+  if(wk.loaded&&wk.open&&!wkCur())wk.open='';
   if(wk.topic&&!wkTopic(wk.topic))wk.topic='';
   m.innerHTML=!wk.loaded?`<section class="box"><p class="wk-empty">${wk.err?esc(wk.err):'Yükleniyor…'}</p></section>`:wk.open?wkDetail(wkCur()):wkList();
   if(keep&&$(keep[0])){const el=$(keep[0]);el.value=keep[1];el.focus();try{el.setSelectionRange(keep[2],keep[2]);}catch(e){}}
@@ -5119,8 +5119,8 @@ const HUB_VIEW={work:'work',weekly:'weekly',quotes:'quotes',contracts:'contracts
 let hubKey='proj';
 // Hesabın görebildiği kutucuklar (Kısıtlı Kullanıcı Kayıtlar sayfalarını ve yazma işlemlerini görmez).
 const hubCan=k=>k==='users'||k==='activity'||k==='trash'?!!me.owner:k==='add'?!isRO():REC_NAV.includes(k)?!isRestricted():true;
-// İş Takibi ve İş Geliştirme alt sayfaları (menüde ve kutucuklarda) ekrandaki ada göre alfabetik dizilir.
-const hubItems=h=>{const l=(HUBS[h]?HUBS[h].items:[]).filter(x=>hubCan(x[0]));return h==='market'||h==='work'?l.sort((a,b)=>I18N.t(a[1]).localeCompare(I18N.t(b[1]),LOC)):l;};
+// İş Takibi, İş Geliştirme ve Toplantılar alt sayfaları (menüde ve kutucuklarda) ekrandaki ada göre alfabetik dizilir.
+const hubItems=h=>{const l=(HUBS[h]?HUBS[h].items:[]).filter(x=>hubCan(x[0]));return h==='market'||h==='work'||h==='meet'?l.sort((a,b)=>I18N.t(a[1]).localeCompare(I18N.t(b[1]),LOC)):l;};
 const hubOf=v=>{const k=Object.keys(HUB_VIEW).find(x=>HUB_VIEW[x]===v);return k?Object.keys(HUBS).find(h=>HUBS[h].items.some(x=>x[0]===k)):'';};
 function hubGo(k){
   if(k==='add'){openAdd();return;}
@@ -6108,9 +6108,10 @@ function notifChanges(n){
 const NOTIF_TAB={'Şarj Üniteleri':'units','Saha Keşfi':'infra','Trafo kVA':'infra','Finansman Kalemleri':'credit:yapi','Gelir Modeli / Paylaşım':'credit:gelir','Skor Hesaplama':'check'};
 const NOTIF_ACT_TAB=a=>/^dosya-/.test(a)?'files':/^gorev-/.test(a)?'task':'';
 function notifGroupHtml(n){
-  const ch=notifChanges(n),k=ch?ch.length:1,cls=(n.unread||bell.newIds.has(n.id))?' unread':'';
-  const attrs=`data-bellent="${esc(n.entity||'lokasyon')}" data-bellsite="${esc(n.entity_id||'')}" data-bellact="${esc(n.action)}" tabindex="0"`;
-  const head=`<td rowspan="${k}" style="white-space:nowrap">${esc(fmtTs(n.at))}</td><td rowspan="${k}">${actWho(n)}</td><td rowspan="${k}" class="c-code">${esc(n.site_code||'—')}</td><td rowspan="${k}"><span class="p1">${esc(n.entity_name||'—')}</span></td>`;
+  const work=n.entity==='is',ch=notifChanges(n),k=ch?ch.length:1,cls=(n.unread||bell.newIds.has(n.id))?' unread':'';
+  const attrs=`data-bellent="${esc(n.entity||'lokasyon')}" data-bellsite="${esc(n.entity_id||'')}" data-bellact="${esc(n.action)}"${n.entity==='is'&&/^Konu /.test(n.summary||'')?' data-belltopic="1"':''} tabindex="0"`;
+  const head=`<td rowspan="${k}" style="white-space:nowrap">${esc(fmtTs(n.at))}</td><td rowspan="${k}">${actWho(n)}</td><td rowspan="${k}" class="c-code">${work?'İş Takibi':esc(n.site_code||'—')}</td><td rowspan="${k}"><span class="p1">${esc(n.entity_name||'—')}</span></td>`;
+  if(!ch&&work)return `<tr class="grp-first${cls}" ${attrs} data-belltab="">${head}<td colspan="3">${n.action==='not-ekle'?'<span>Not eklendi</span>: <span translate="no">'+esc(n.summary||'')+'</span>':esc(n.summary||'')}</td></tr>`;
   if(!ch)return `<tr class="grp-first${cls}" ${attrs} data-belltab="${NOTIF_ACT_TAB(n.action)}">${head}<td colspan="3">${esc((NOTIF_MSG[n.action]||n.summary||'')+(/^(dosya|gorev|toplanti)-/.test(n.action)&&n.summary?': '+n.summary:''))}</td></tr>`;
   // İlk satırın sol hücreleri (zaman, kişi, proje) tüm satırları kapsar; oraya tıklanınca ilk "Genel dışı" değişikliğin sekmesi açılır.
   const first=(ch.map(c=>NOTIF_TAB[c.alan]).find(Boolean))||'';
@@ -6147,6 +6148,8 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#bellRead')){markBellRead().then(paintNotifRows);return;}
   const it=e.target.closest('#notifRows [data-bellact]');
   if(it){const id=it.dataset.bellsite,act=it.dataset.bellact,ent=it.dataset.bellent;
+    if(ent==='is'){ // Genel Konular: görevin kendisi açılır; konu kayıtlarında ve silinenlerde liste
+      wkLoad().then(()=>guard(()=>{wkHub('konu');wk.open=act==='sil'||id==='0'||it.dataset.belltopic?'':id;view='work';render();window.scrollTo(0,0);}));return;} // önce güncel liste: yeni eklenen görev de açılsın
     if(ent==='kisi'){guard(()=>{view='contacts';render();window.scrollTo(0,0);});return;}
     if(id&&act!=='sil'&&db.sites.some(x=>x.id===id)){
       // Tıklanan hücre o satırın "Alan/Eski/Yeni" hücresiyse o alanın sekmesi; soldaki ortak hücrelerse grubun ilk özel sekmesi.

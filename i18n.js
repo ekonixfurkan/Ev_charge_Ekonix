@@ -22,6 +22,8 @@
 
   /* ---------- Sözlük (tam eşleşme) ---------- */
   var D = {
+    "Sorumlu değişti": "Assignee changed",
+    "Not eklendi": "Note added",
     "Takip Edilen İşler": "Work Being Tracked",
     "Genel konular ve proje görevleri.": "General topics and project tasks.",
     "+ Yeni Proje Ekle": "+ Add New Project",

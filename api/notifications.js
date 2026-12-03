@@ -1,4 +1,4 @@
-// /api/notifications — başkalarının projelerdeki güncellemeleri (oluşturma, güncelleme, silme, şirket içi not). Giriş, görüntüleme gibi işlemler yalnız işlem geçmişindedir. GET: okunmamış sayısı + son 100 kayıt · POST: tümünü okundu say
+// /api/notifications — başkalarının projelerdeki ve İş Takibi'ndeki güncellemeleri (oluşturma, güncelleme, silme, şirket içi not). Giriş, görüntüleme gibi işlemler yalnız işlem geçmişindedir. GET: okunmamış sayısı + son 100 kayıt · POST: tümünü okundu say
 import { sql } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
 import { ensureActivity } from '../lib/activity.js';
@@ -17,7 +17,7 @@ function ensureSeen() {
 }
 
 const ACTIONS = ['olustur', 'guncelle', 'sil', 'not-ekle', 'dosya-ekle', 'dosya-sil', 'gorev-ekle', 'gorev-tamam', 'gorev-ata', 'gorev-sil', 'toplanti-ekle', 'toplanti-sil'];
-const ENTITIES = ['lokasyon'];
+const ENTITIES = ['lokasyon', 'is']; // 'is' = İş Takibi > Genel Konular
 
 export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
