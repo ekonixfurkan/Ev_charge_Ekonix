@@ -2,6 +2,15 @@
    D: Türkçe metin → Çince. rules(sub): sayı/ad içeren metinler için desenler (i18n.js içindeki İngilizce desenlerle aynı düzenli ifadeler). */
 window.I18N_ZH = {
   D: {
+    "Yeni Fırsat": "新建商机",
+    "Fırsat adı *": "商机名称 *",
+    "İlk Fırsatı Ekleyin": "添加第一个商机",
+    "Bu gruba yeni fırsat ekle": "向该组添加新商机",
+    "Fırsat Ekle": "添加商机",
+    "+ Yeni Fırsat Ekle": "+ 新建商机",
+    "Yeni Fırsat Ekle": "新建商机",
+    "Fırsat Kodu": "商机编号",
+    "Yeni fırsat eklendi": "已添加新商机",
     "Fırsatlar": "商机",
     "Fırsat": "商机",
     "Fırsat Listesi": "商机列表",

@@ -22,6 +22,15 @@
 
   /* ---------- Sözlük (tam eşleşme) ---------- */
   var D = {
+    "Yeni Fırsat": "New Opportunity",
+    "Fırsat adı *": "Opportunity Name *",
+    "İlk Fırsatı Ekleyin": "Add Your First Opportunity",
+    "Bu gruba yeni fırsat ekle": "Add a new opportunity to this group",
+    "Fırsat Ekle": "Add Opportunity",
+    "+ Yeni Fırsat Ekle": "+ Add New Opportunity",
+    "Yeni Fırsat Ekle": "Add New Opportunity",
+    "Fırsat Kodu": "Opportunity Code",
+    "Yeni fırsat eklendi": "New opportunity added",
     "Fırsatlar": "Opportunities",
     "Fırsat": "Opportunity",
     "Fırsat Listesi": "Opportunity List",

@@ -1716,10 +1716,10 @@ html.ro #saveStatus::after{content:' · Salt okunur';font-weight:600}
 <dialog id="ask"><form method="dialog"><p id="askMsg" style="margin:0 0 6px;font-size:14px"></p><div class="row"><button value="no" id="askNo">Vazgeç</button><button value="yes" class="primary" id="askYes">Tamam</button></div></form></dialog>
 <dialog id="dlg">
   <form id="dlgForm">
-    <h2>Yeni Proje</h2>
+    <h2>Yeni Fırsat</h2>
     <p class="dsub">Temel bilgileri girin. Üniteler, altyapı ve finansman detayı kayıttan sonra proje sayfasında doldurulur.</p>
     <div class="dgrid">
-      <label class="span2">Proje adı *<input id="dlgName" required maxlength="120" autocomplete="off"></label>
+      <label class="span2">Fırsat adı *<input id="dlgName" required maxlength="120" autocomplete="off"></label>
       <div class="span2" style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="ghost pick-btn" id="dlgNewContact">Yeni Kişi</button><button type="button" class="ghost pick-btn" id="dlgPickContact">Kişilerden Seç</button></div>
       <label>İletişim kişisi *<input id="dlgContact" maxlength="120" autocomplete="off" data-locked readonly placeholder="Kişilerden seçin ya da yeni kişi ekleyin"></label>
       <label>Telefon *<input id="dlgPhone" data-phone type="tel" inputmode="tel" maxlength="22" placeholder="+90 (5__) ___ __ __" autocomplete="off" data-locked readonly></label>
@@ -2236,7 +2236,7 @@ function setPageTitle(){
   document.title=pt+' · Saha Değerlendirme';
 }
 function renderPipe(){$('pipeLegend').innerHTML=legendHtml();}
-const emptyHtml=()=>`<div class="emptystate"><div class="eicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div><h2>İlk Projeyi Ekleyin</h2><p>Gelen saha tekliflerini buraya kaydedin; üniteleri ve kontrol listesini proje detayında doldurun.</p><button class="primary" onclick="openAdd()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Proje ekle</button></div>`;
+const emptyHtml=()=>`<div class="emptystate"><div class="eicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div><h2>İlk Fırsatı Ekleyin</h2><p>Gelen saha tekliflerini buraya kaydedin; üniteleri ve kontrol listesini proje detayında doldurun.</p><button class="primary" onclick="openAdd()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Proje ekle</button></div>`;
 function sumOf(list){
   const T={dcU:0,acU:0,dcKw:0,acKw:0,sock:0};
   list.forEach(s=>{const t=totals(s);T.dcU+=t.dcUnits;T.acU+=t.acUnits;T.dcKw+=t.dcKw;T.acKw+=t.acKw;T.sock+=t.sockets;});
@@ -2255,7 +2255,7 @@ function arrangeGroups(list){
 }
 function grpHeadHtml(g,all){
   const m=all.filter(x=>grpOf(x)===g),T=sumOf(m),open=!grp.closed.has(g)||hasFilter();
-  return `<tr class="grp-head" data-grp="${esc(g)}" tabindex="0" aria-expanded="${open}" title="Grubun Şirket İçi Bilgilendirmesini aç (ok işareti: grubu aç/kapat)"><td><span class="grp-chev" role="button" aria-label="Grubu aç / kapat" title="Grubu aç / kapat">${open?'▾':'▸'}</span></td><td class="c-msg">${msgBtn('data-gmsg="'+esc(g)+'"',g)}</td><td colspan="6"><span class="grp-name">${esc(g)}</span><small>${m.length} proje</small><span class="grp-acts"><button type="button" class="ghost grp-x" data-grpadd="${esc(g)}" title="Bu gruba yeni proje ekle">Proje Ekle</button> <button type="button" class="ghost grp-x" data-grpdel="${esc(g)}" title="Grubu dağıt (projeler silinmez)">Grubu Dağıt</button></span></td>
+  return `<tr class="grp-head" data-grp="${esc(g)}" tabindex="0" aria-expanded="${open}" title="Grubun Şirket İçi Bilgilendirmesini aç (ok işareti: grubu aç/kapat)"><td><span class="grp-chev" role="button" aria-label="Grubu aç / kapat" title="Grubu aç / kapat">${open?'▾':'▸'}</span></td><td class="c-msg">${msgBtn('data-gmsg="'+esc(g)+'"',g)}</td><td colspan="6"><span class="grp-name">${esc(g)}</span><small>${m.length} proje</small><span class="grp-acts"><button type="button" class="ghost grp-x" data-grpadd="${esc(g)}" title="Bu gruba yeni fırsat ekle">Fırsat Ekle</button> <button type="button" class="ghost grp-x" data-grpdel="${esc(g)}" title="Grubu dağıt (projeler silinmez)">Grubu Dağıt</button></span></td>
     <td class="num">${T.dcU}</td><td class="num">${df.format(T.dcKw)}</td><td class="num">${T.acU}</td><td class="num">${df.format(T.acKw)}</td><td class="num">${T.sock}</td><td></td><td></td><td class="num">${df.format(T.dcKw+T.acKw)}</td>
     <td></td></tr>`;
 }
@@ -2353,9 +2353,9 @@ function renderLocations(){
       <button type="button" id="grpToggle" aria-pressed="false">Gruplandır</button>
       <button type="button" id="grpGo" class="save grp-go" hidden>Seçilenleri Gruplandır</button>
       <button type="button" id="locClear" class="ghost" hidden>Filtreleri Temizle</button>
-      ${isRO()?'':'<button type="button" class="primary" id="locAdd" style="margin-left:auto">+ Yeni Proje Ekle</button>'}
+      ${isRO()?'':'<button type="button" class="primary" id="locAdd" style="margin-left:auto">+ Yeni Fırsat Ekle</button>'}
     </div>
-    <div class="ovw-grid"><div><div class="scroll"><table class="portfolio ovwtbl loclist m-cards"><thead><tr><th>Proje Kodu</th><th class="c-msg" aria-label="Şirket içi bilgilendirme"></th><th>Proje</th><th>Aşama</th><th>İl / İlçe</th><th class="sp"></th><th>Sorumlu</th><th>Referans</th><th class="num">DC Ünite</th><th class="num">DC kW</th><th class="num">AC Ünite</th><th class="num">AC kW</th><th class="num">Soket</th><th class="num">Skor</th><th>Durum</th><th class="num">Toplam kW</th><th>Güncelleme</th></tr></thead><tbody id="locRows"></tbody><tfoot id="locFoot"></tfoot></table></div><div id="locPager"></div></div><div class="kpi-col" id="locKpi"></div></div></section>`;
+    <div class="ovw-grid"><div><div class="scroll"><table class="portfolio ovwtbl loclist m-cards"><thead><tr><th>Fırsat Kodu</th><th class="c-msg" aria-label="Şirket içi bilgilendirme"></th><th>Fırsat</th><th>Aşama</th><th>İl / İlçe</th><th class="sp"></th><th>Sorumlu</th><th>Referans</th><th class="num">DC Ünite</th><th class="num">DC kW</th><th class="num">AC Ünite</th><th class="num">AC kW</th><th class="num">Soket</th><th class="num">Skor</th><th>Durum</th><th class="num">Toplam kW</th><th>Güncelleme</th></tr></thead><tbody id="locRows"></tbody><tfoot id="locFoot"></tfoot></table></div><div id="locPager"></div></div><div class="kpi-col" id="locKpi"></div></div></section>`;
   paintLocRows();
 }
 // Süzgeç çubuğu (.locbar) sayfa başlığıyla aynı satıra, üst çubuğa taşınır (tüm sayfalarda).
@@ -4329,7 +4329,7 @@ async function renderActivity(){
       <label class="lf lchk"><input type="checkbox" id="actOwn" ${actOwn?'checked':''}>Kendi güncellemelerimi göster</label>
       <button type="button" id="actClear" class="ghost" hidden>Filtreleri Temizle</button>
     </div>
-    <div class="scroll"><table class="portfolio loctbl act-tbl m-cards"><thead><tr><th>Zaman</th><th>Kullanıcı</th><th>İşlem</th><th>Proje Kodu</th><th>Kayıt</th><th>Özet</th></tr></thead><tbody id="actRows"></tbody></table></div>
+    <div class="scroll"><table class="portfolio loctbl act-tbl m-cards"><thead><tr><th>Zaman</th><th>Kullanıcı</th><th>İşlem</th><th>Fırsat Kodu</th><th>Kayıt</th><th>Özet</th></tr></thead><tbody id="actRows"></tbody></table></div>
     <div class="row-actions"><button type="button" id="actMore" hidden>Daha Fazla Yükle</button></div>
     <p class="note">Günlük sunucuda tutulur; kayıtlar arayüzden silinemez veya düzenlenemez.${me&&me.role==='admin'?'':' Bu sayfada proje işlemleri görünür.'}</p></section>`;
   paintActivity();
@@ -5152,7 +5152,7 @@ NAV_ICON.weekly='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 NAV_ICON.quotes='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>';
 NAV_ICON.contracts='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h6"/><path d="m8 18 2-2 2 2 4-4"/></svg>';
 const HUBS={
-  proj:{t:'Projeler',items:[['add','Yeni Proje Ekle','Yeni bir saha projesi kaydı açın.'],['list','Fırsat Listesi','Tüm projeler: aşama, durum, güç ve skor.']]},
+  proj:{t:'Projeler',items:[['add','Yeni Fırsat Ekle','Yeni bir saha projesi kaydı açın.'],['list','Fırsat Listesi','Tüm projeler: aşama, durum, güç ve skor.']]},
   meet:{t:'Toplantılar',items:[['daily','Daily Toplantı Notları','Bugün konuşulacaklar: gecikmiş görevler, yeni notlar, güncellenmeyen projeler.'],['meetings','Toplantı Notları','Yapılan toplantıların kayıtları.'],['weekly','Haftalık Rapor','Yöneticilere iletilen haftalık takip raporu: sistemden otomatik dolar, elle düzenlenir.']]},
   work:{t:'İş Takibi',items:[['work','Görevler ve Konular','Genel konular ve proje görevleri.'],['contracts','Sözleşme Takibi','NDA, MoU ve diğer sözleşmeler: aşaması, kimde beklediği ve bitiş tarihi.'],['quotes','Teklif Takibi','Firmalara gönderilen teklifler: numara, revizyon, durum ve belgeler.']]},
   market:{t:'İş Geliştirme',items:[['ships','Sevkiyatlar','Çin\'den gelen konteynerler, içindeki ürünler ve hangi projeye gidecekleri.'],['leads','Lead Havuzu','Aranacak firma listesi ve arama notları.'],['prospects','Aday Müşteriler','Henüz temas etmediğiniz, kendi seçtiğiniz firma ve kişiler.'],['contacts','Müşteri Bilgileri','Şirketler ve iletişim kişileri.'],['rakip','Rakip Analizi','Çevredeki şarj istasyonları ve anlık doluluk.'],['roi','ROI Hesaplayıcı','Gelir paylaşımı ve geri dönüş senaryoları.']]},
@@ -6139,7 +6139,7 @@ function paintBell(){
   paintNavSubs();
   if(view==='notifs')paintNotifRows();
 }
-const NOTIF_MSG={olustur:'Yeni proje eklendi',sil:'Proje silindi','not-ekle':'Şirket içi not eklendi','dosya-ekle':'Dosya eklendi','dosya-sil':'Dosya silindi','gorev-ekle':'Görev eklendi','gorev-tamam':'Görev tamamlandı','gorev-ata':'Görev atandı','gorev-sil':'Görev silindi','toplanti-ekle':'Toplantı notu eklendi','toplanti-sil':'Toplantı notu silindi'};
+const NOTIF_MSG={olustur:'Yeni fırsat eklendi',sil:'Proje silindi','not-ekle':'Şirket içi not eklendi','dosya-ekle':'Dosya eklendi','dosya-sil':'Dosya silindi','gorev-ekle':'Görev eklendi','gorev-tamam':'Görev tamamlandı','gorev-ata':'Görev atandı','gorev-sil':'Görev silindi','toplanti-ekle':'Toplantı notu eklendi','toplanti-sil':'Toplantı notu silindi'};
 // Güncelleme: her değişen alan ayrı satır (Alan · Eski Değer · Yeni Değer); diğer işlemler tek satır.
 function notifChanges(n){
   if(n.action!=='guncelle')return null;
@@ -6172,7 +6172,7 @@ async function renderNotifs(){
       <label class="lchk nt-own"><input type="checkbox" id="ntOwn" ${bell.own?'checked':''}>Kendi güncellemelerimi göster</label>
       <select id="ntSite" aria-label="Proje"><option value="">Tüm projeler</option>${siteOptions('')}</select>
       <button type="button" id="ntClear" class="ghost" hidden>Filtreyi Temizle</button></span></h3>
-    <div class="scroll"><table class="portfolio loctbl notif-tbl m-cards"><thead><tr><th>Zaman</th><th>Kullanıcı</th><th>Proje Kodu</th><th>Proje</th><th>Alan</th><th>Eski Değer</th><th>Yeni Değer</th></tr></thead><tbody id="notifRows"><tr><td colspan="7" class="note" style="padding:24px;text-align:center">Yükleniyor…</td></tr></tbody></table></div>
+    <div class="scroll"><table class="portfolio loctbl notif-tbl m-cards"><thead><tr><th>Zaman</th><th>Kullanıcı</th><th>Fırsat Kodu</th><th>Fırsat</th><th>Alan</th><th>Eski Değer</th><th>Yeni Değer</th></tr></thead><tbody id="notifRows"><tr><td colspan="7" class="note" style="padding:24px;text-align:center">Yükleniyor…</td></tr></tbody></table></div>
     <div class="row-actions"><button type="button" id="bellRead" hidden>Tümünü Okundu Say</button></div></section>`;
   paintNotifRows();
   await pollBell(true);
