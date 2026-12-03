@@ -22,6 +22,10 @@
 
   /* ---------- Sözlük (tam eşleşme) ---------- */
   var D = {
+    "+ Ekle:": "+ Add:",
+    "Benzer bir isim kayıtlı. Aynı kişiyse onu seçin:": "A similar name is on record. If it is the same person, pick it:",
+    "Yine de Ekle:": "Add Anyway:",
+    "Önce isim uyarısını yanıtlayın.": "Answer the name warning first.",
     "Sorumlu değişti": "Assignee changed",
     "Not eklendi": "Note added",
     "Takip Edilen İşler": "Work Being Tracked",
