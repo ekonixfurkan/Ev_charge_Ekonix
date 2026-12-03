@@ -2222,7 +2222,7 @@ function legendHtml(){
   return mk('Nitelikli Müşteri',total)+`<div class="mk split">${half('active','Aktif',active)}${half('passive','Pasif',passive)}</div>`;
 }
 // Üst başlık: proje sayfasında proje adı (altında il/ilçe), diğer sayfalarda uygulama adı.
-const PAGE_TITLES={weekly:'Haftalık Rapor',quotes:'Teklif Takibi',contracts:'Sözleşme Takibi',prospects:'Aday Müşteriler',trash:'Çöp Kutusu',ovw:'Ana Sayfa',port:'Portföy Özeti',locations:'Proje Listesi',users:'Kullanıcı Yönetimi',activity:'İşlem Geçmişi',contacts:'Müşteri Bilgileri',notifs:'Bildirimler',work:'İş Takibi',meetings:'Toplantı Notları',rakip:'Rakip Analizi',leads:'Lead Havuzu',daily:'Daily Toplantı Notları',roi:'ROI Hesaplayıcı',ships:'Sevkiyatlar'};
+const PAGE_TITLES={weekly:'Haftalık Rapor',quotes:'Teklif Takibi',contracts:'Sözleşme Takibi',prospects:'Aday Müşteriler',trash:'Çöp Kutusu',ovw:'Ana Sayfa',port:'Portföy Özeti',locations:'Fırsat Listesi',users:'Kullanıcı Yönetimi',activity:'İşlem Geçmişi',contacts:'Müşteri Bilgileri',notifs:'Bildirimler',work:'İş Takibi',meetings:'Toplantı Notları',rakip:'Rakip Analizi',leads:'Lead Havuzu',daily:'Daily Toplantı Notları',roi:'ROI Hesaplayıcı',ships:'Sevkiyatlar'};
 // Üst başlık: proje sayfasında proje adı (altında kod ve il/ilçe), diğer sayfalarda seçilen menü başlığı.
 function setPageTitle(){
   const x=view==='site'?cur():null,sub2=x?[x.code,[x.district,x.city].filter(Boolean).join(', ')].filter(Boolean).join(' · '):'';
@@ -5152,7 +5152,7 @@ NAV_ICON.weekly='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 NAV_ICON.quotes='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>';
 NAV_ICON.contracts='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h6"/><path d="m8 18 2-2 2 2 4-4"/></svg>';
 const HUBS={
-  proj:{t:'Projeler',items:[['add','Yeni Proje Ekle','Yeni bir saha projesi kaydı açın.'],['list','Proje Listesi','Tüm projeler: aşama, durum, güç ve skor.']]},
+  proj:{t:'Projeler',items:[['add','Yeni Proje Ekle','Yeni bir saha projesi kaydı açın.'],['list','Fırsat Listesi','Tüm projeler: aşama, durum, güç ve skor.']]},
   meet:{t:'Toplantılar',items:[['daily','Daily Toplantı Notları','Bugün konuşulacaklar: gecikmiş görevler, yeni notlar, güncellenmeyen projeler.'],['meetings','Toplantı Notları','Yapılan toplantıların kayıtları.'],['weekly','Haftalık Rapor','Yöneticilere iletilen haftalık takip raporu: sistemden otomatik dolar, elle düzenlenir.']]},
   work:{t:'İş Takibi',items:[['work','Görevler ve Konular','Genel konular ve proje görevleri.'],['contracts','Sözleşme Takibi','NDA, MoU ve diğer sözleşmeler: aşaması, kimde beklediği ve bitiş tarihi.'],['quotes','Teklif Takibi','Firmalara gönderilen teklifler: numara, revizyon, durum ve belgeler.']]},
   market:{t:'İş Geliştirme',items:[['ships','Sevkiyatlar','Çin\'den gelen konteynerler, içindeki ürünler ve hangi projeye gidecekleri.'],['leads','Lead Havuzu','Aranacak firma listesi ve arama notları.'],['prospects','Aday Müşteriler','Henüz temas etmediğiniz, kendi seçtiğiniz firma ve kişiler.'],['contacts','Müşteri Bilgileri','Şirketler ve iletişim kişileri.'],['rakip','Rakip Analizi','Çevredeki şarj istasyonları ve anlık doluluk.'],['roi','ROI Hesaplayıcı','Gelir paylaşımı ve geri dönüş senaryoları.']]},
@@ -5528,7 +5528,7 @@ let dyBack=false,taskFrom=null; // taskFrom: Proje sayfasındaki kısayoldan Gö
 function backTarget(){
   if(view==='work'&&taskFrom&&!dyBack&&db.sites.some(x=>x.id===taskFrom))return {label:'Projeye Dön',go:()=>{const id=taskFrom;taskFrom=null;activeId=id;view='site';sub='info';}};
   if(dyBack&&view!=='daily')return {label:'Daily Toplantı Notları',go:()=>{dyBack=false;view='daily';}};
-  if(view==='site')return {label:'Proje Listesi',go:()=>{view='locations';}};
+  if(view==='site')return {label:'Fırsat Listesi',go:()=>{view='locations';}};
   if(view==='contract')return {label:'Sözleşme Takibi',go:()=>{view='contracts';}};
   if(view==='quote')return {label:'Teklif Takibi',go:()=>{view='quotes';}};
   if(view==='ship')return {label:'Sevkiyatlar',go:()=>{view='ships';}};
