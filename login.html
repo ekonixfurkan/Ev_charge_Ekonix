@@ -20,8 +20,8 @@
 :root{color-scheme:light;--navy:#0b2e57;--navy-d:#082244;--teal:#13a08a;--ink:#10202e;--muted:#5b6a7a;--hair:#dde4eb;--hair-strong:#c3ced9;--no:#a33327;--no-soft:#fbeae7;--side:#0a2440}
 *{box-sizing:border-box}
 html{min-height:100%;background:#f2f5f8}
-body{margin:0;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:minmax(100vh,auto);grid-template-rows:minmax(100dvh,auto);background:#f2f5f8;color:var(--ink);font:13px/1.5 "Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-.brand{grid-column:2;grid-row:1;position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding:48px 0 0 48px;color:#fff;background:linear-gradient(135deg,#071b33,var(--side) 55%,#0d2d52)}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(100vh,auto);grid-template-rows:minmax(100dvh,auto);background:#f2f5f8;color:var(--ink);font:13px/1.5 "Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.brand{grid-column:1;grid-row:1;position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding:48px 0 0;color:#fff;background:linear-gradient(135deg,#071b33,var(--side) 55%,#0d2d52)}
 .brand::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(110deg,transparent 0 63px,rgba(19,160,138,.09) 63px 64px),radial-gradient(circle at 20% 10%,rgba(19,160,138,.22),transparent 65%),radial-gradient(circle at 95% 100%,rgba(19,160,138,.14),transparent 55%);pointer-events:none}
 .brand>*{position:relative}
 .brand .lg{display:inline-flex;align-self:flex-start;background:#fff;border-radius:12px;padding:14px 22px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
@@ -34,7 +34,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;display:grid;grid-template-colu
 .brand li span{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;border:1px solid rgba(19,160,138,.45);background:rgba(19,160,138,.14);color:#5fd3bf}
 .brand li svg{width:16px;height:16px}
 .brand .copy{margin:0;font-size:12px;font-weight:600;color:#8aa0b6}
-.right{grid-column:1;grid-row:1;position:relative;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.right{grid-column:2;grid-row:1;position:relative;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:40px 24px}
 .card{width:100%;max-width:420px}
 .mlogo{display:flex;justify-content:center;margin-bottom:28px}
 .mlogo span{display:inline-flex;background:var(--side);border-radius:12px;padding:10px 16px}
@@ -44,7 +44,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;display:grid;grid-template-colu
 @media (max-width:1023px){body{grid-template-columns:1fr}.brand{display:none}.right{grid-column:1}}
 /* Tasarım %75 tarayıcı yakınlaştırmasına göre: geniş ve yüksek ekranda her şey büyütülür (yoksa sayfa boş ve küçük kalır). */
 @media (min-width:1700px) and (min-height:850px){
-.brand{padding:72px 0 0 80px}.brand .copy{padding:0 80px 36px 0}.brand .head{padding-right:80px}.mlogo span i img{height:52px}
+.brand{padding:72px 0 0}.brand .copy{padding:0 80px 36px}.brand .head{padding:0 80px}.mock{margin-right:80px}.mlogo span i img{height:52px}
 .brand .bar{width:84px;height:6px;margin-bottom:28px}
 .brand h2{font-size:48px}
 .brand .tag{font-size:22px;margin-top:24px;max-width:40rem}
@@ -63,16 +63,15 @@ button.go{height:60px;font-size:17.5px;border-radius:8px}
 }
 
 /* Sağ vitrin: uygulamanın gerçek ekranına benzeyen, yalnızca HTML/CSS ile çizilmiş örnek (her çözünürlükte net; gerçek veri yok). */
-.brand .copy{padding:0 48px 24px 0}
-.brand .head{padding-right:48px}
-.mock{--u:clamp(8px,.74vw,15px);position:relative;flex:1 1 auto;min-height:0;margin-top:32px;overflow:hidden;font-size:var(--u)}
-.brand::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(rgba(8,30,56,0),rgba(8,30,56,.96) 78%);pointer-events:none}
+.brand .copy{padding:0 48px 24px}
+.brand .head{padding:0 48px}
+.mock{--u:clamp(8px,.74vw,15px);position:relative;flex:1 1 auto;min-height:0;margin:32px 48px 0 0;overflow:hidden;font-size:var(--u)}
 .brand .copy{z-index:1}
-.mk-win{width:calc(100% - 2px);min-width:60em;max-width:none;border-radius:1em 0 0 0;background:#f2f5f8;box-shadow:0 2.4em 5em rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08);overflow:hidden;color:var(--ink)}
+.mk-win{width:calc(100% - 2px);min-width:60em;max-width:none;border-radius:0 1em 0 0;background:#f2f5f8;box-shadow:0 2.4em 5em rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08);overflow:hidden;color:var(--ink)}
 .mk-bar{display:flex;align-items:center;gap:.5em;padding:.8em 1em;background:#e6ecf2;border-bottom:1px solid var(--hair)}
 .mk-bar i{width:.8em;height:.8em;border-radius:50%;background:#c3ced9}
 .mk-bar span{margin-left:.8em;padding:.25em 1.2em;border-radius:.4em;background:#fff;color:var(--muted);font-size:.9em;font-weight:600}
-.mk-app{display:grid;grid-template-columns:12.5em minmax(0,1fr)}
+.mk-app{display:grid;grid-template-columns:11em minmax(0,1fr);min-height:27em}
 .mk-side{padding:1.2em .8em;background:var(--side);color:#c9d6e3;display:flex;flex-direction:column;gap:.35em}
 .mk-side b{display:block;margin:0 .5em 1em;font-size:1.15em;font-weight:800;color:#fff;letter-spacing:.02em}
 .mk-side div{display:flex;align-items:center;gap:.7em;padding:.65em .7em;border-radius:.45em;font-size:.95em;font-weight:600}
@@ -81,18 +80,18 @@ button.go{height:60px;font-size:17.5px;border-radius:8px}
 .mk-side div.on{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 3px 0 0 var(--teal)}
 .mk-main{padding:1.3em 1.4em;display:grid;align-content:start;gap:1em}
 .mk-main h4{margin:0;font-size:1.35em;font-weight:800}
-.mk-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8em}
+.mk-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em}
 .mk-kpi{padding:.9em 1em;border:1px solid var(--hair);border-left:3px solid var(--c,var(--navy));border-radius:.5em;background:#fff}
 .mk-kpi span{display:block;font-size:.8em;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .mk-kpi strong{display:block;margin-top:.3em;font-size:2em;font-weight:800;line-height:1.1}
 .mk-kpi small{font-size:.5em;font-weight:700;color:var(--muted);margin-left:.3em}
 .mk-card{padding:1.1em 1.2em;border:1px solid var(--hair);border-radius:.6em;background:#fff}
 .mk-card h5{margin:0 0 .8em;font-size:1.05em;font-weight:800}
-.mk-row{display:grid;grid-template-columns:17em minmax(0,1fr) 3em;align-items:center;gap:1em;padding:.42em 0;font-size:.95em;font-weight:600}
+.mk-row{display:grid;grid-template-columns:10em minmax(0,1fr) 3em;align-items:center;gap:1em;padding:.42em 0;font-size:.95em;font-weight:600}
 .mk-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mk-row b{color:var(--muted);font-weight:700;margin-right:.5em}
 .mk-row i{display:block;height:.8em;border-radius:.4em;background:var(--c);width:var(--w)}
 .mk-row em{font-style:normal;font-weight:800;text-align:right}
-.mk-float{position:absolute;right:2em;top:31em;width:27em;padding:1.1em 1.2em;border-radius:.8em;background:#fff;color:var(--ink);box-shadow:0 2em 4em rgba(0,0,0,.4),0 0 0 1px rgba(11,46,87,.08);animation:mkf 7s ease-in-out infinite}
+.mk-float{position:absolute;right:2em;top:24.5em;width:27em;padding:1.1em 1.2em;border-radius:.8em;background:#fff;color:var(--ink);box-shadow:0 2em 4em rgba(0,0,0,.4),0 0 0 1px rgba(11,46,87,.08);animation:mkf 7s ease-in-out infinite}
 .mk-float h5{margin:0 0 .7em;font-size:1.05em;font-weight:800}
 .mk-fr{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.55em 0;border-top:1px solid var(--hair);font-size:.95em;font-weight:600}
 .mk-fr small{display:block;font-size:.85em;color:var(--muted);font-weight:600}
@@ -144,35 +143,28 @@ button.go:disabled{opacity:.6;cursor:wait}
     <div class="mk-win">
       <div class="mk-bar"><i></i><i></i><i></i><span>Orbit</span></div>
       <div class="mk-app">
-        <div class="mk-side"><b>EKONIX</b><div class="on">Ana Sayfa</div><div>İş Takibi</div><p>Görevler ve Konular</p><p>Sözleşme Takibi</p><p>Teklif Takibi</p><div>Fırsatlar</div><div>İş Geliştirme</div><p>Aday Müşteriler</p><p>Lead Havuzu</p><p>Müşteri Bilgileri</p><p>Rakip Analizi</p><p>ROI Hesaplayıcı</p><p>Sevkiyatlar</p><div>Toplantılar</div><p>Daily Toplantı Notları</p><p>Haftalık Rapor</p><p>Toplantı Notları</p><div>Yönetim</div></div>
+        <div class="mk-side"><b>EKONIX</b><div class="on">Ana Sayfa</div><div>İş Takibi</div><div>Fırsatlar</div><div>Toplantılar</div></div>
         <div class="mk-main">
           <h4>Ana Sayfa</h4>
           <div class="mk-kpis">
             <div class="mk-kpi" style="--c:var(--navy)"><span>Toplam Fırsat</span><strong>24</strong></div>
             <div class="mk-kpi" style="--c:#3c9a57"><span>Aktif</span><strong>19</strong></div>
-            <div class="mk-kpi" style="--c:var(--no)"><span>Pasif</span><strong>5</strong></div>
             <div class="mk-kpi" style="--c:var(--teal)"><span>Toplam Güç</span><strong>6.480<small>kW</small></strong></div>
           </div>
           <div class="mk-card"><h5>Aşamalara Göre Fırsatlar</h5>
-            <div class="mk-row" style="--c:#8896a5;--w:58%"><span><b>01</b>Proje Önerisi</span><i></i><em>3</em></div>
-            <div class="mk-row" style="--c:#5f7fa6;--w:78%"><span><b>02</b>Ön Değerlendirme</span><i></i><em>4</em></div>
-            <div class="mk-row" style="--c:#2f6fb5;--w:100%"><span><b>03</b>Fizibilite</span><i></i><em>5</em></div>
-            <div class="mk-row" style="--c:#1c8ca8;--w:62%"><span><b>04</b>StarCharge Değerlendirmesi</span><i></i><em>3</em></div>
-            <div class="mk-row" style="--c:#13a08a;--w:80%"><span><b>05</b>Sözleşme Süreci</span><i></i><em>4</em></div>
-            <div class="mk-row" style="--c:#3c9a57;--w:44%"><span><b>06</b>Sözleşme İmzalandı</span><i></i><em>2</em></div>
-            <div class="mk-row" style="--c:#b58a1c;--w:60%"><span><b>08</b>Kurulum</span><i></i><em>3</em></div>
-          </div>
-          <div class="mk-card"><h5>Durum Dağılımı</h5>
-            <div class="mk-cols"><div style="--h:100%;--c:#3c9a57"><em>19</em><i></i><span>Aktif</span></div><div style="--h:18%;--c:#b58a1c"><em>2</em><i></i><span>Beklemede</span></div><div style="--h:22%;--c:#13a08a"><em>3</em><i></i><span>Kuruldu</span></div><div style="--h:10%;--c:#8896a5"><em>1</em><i></i><span>Uygun Değil</span></div><div style="--h:8%;--c:#a33327"><em>1</em><i></i><span>Kaybedildi</span></div><div style="--h:4%;--c:#5b6a7a"><em>0</em><i></i><span>İptal</span></div></div>
+            <div class="mk-row" style="--c:#5f7fa6;--w:62%"><span>Ön Değerlendirme</span><i></i><em>4</em></div>
+            <div class="mk-row" style="--c:#2f6fb5;--w:100%"><span>Fizibilite</span><i></i><em>6</em></div>
+            <div class="mk-row" style="--c:#13a08a;--w:78%"><span>Sözleşme</span><i></i><em>5</em></div>
+            <div class="mk-row" style="--c:#7e9b2e;--w:50%"><span>Kurulum</span><i></i><em>3</em></div>
           </div>
         </div>
       </div>
     </div>
     <div class="mk-float">
       <h5>Fırsat Listesi</h5>
-      <div class="mk-fr"><span>EKO-26014<small>İstanbul / Kadıköy</small></span><span class="mk-bd" style="--c:#2f6fb5">03 Fizibilite</span></div>
-      <div class="mk-fr"><span>EKO-26011<small>Ankara / Çankaya</small></span><span class="mk-bd" style="--c:#13a08a">05 Sözleşme Süreci</span></div>
-      <div class="mk-fr"><span>EKO-26007<small>İzmir / Bornova</small></span><span class="mk-bd" style="--c:#3c9a57">06 Sözleşme İmzalandı</span></div>
+      <div class="mk-fr"><span>Fırsat 1</span><span class="mk-bd" style="--c:#2f6fb5">Fizibilite</span></div>
+      <div class="mk-fr"><span>Fırsat 2</span><span class="mk-bd" style="--c:#13a08a">Sözleşme</span></div>
+      <div class="mk-fr"><span>Fırsat 3</span><span class="mk-bd" style="--c:#7e9b2e">Kurulum</span></div>
     </div>
   </div>
   <p class="copy">© <span id="yr"></span> Ekonix Teknoloji A.Ş.</p>
