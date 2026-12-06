@@ -21,7 +21,7 @@
 *{box-sizing:border-box}
 html{min-height:100%;background:#f2f5f8}
 body{margin:0;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:minmax(100vh,auto);grid-template-rows:minmax(100dvh,auto);background:#f2f5f8;color:var(--ink);font:13px/1.5 "Plus Jakarta Sans","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-.brand{order:2;position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding:48px 0 0 48px;color:#fff;background:linear-gradient(135deg,#071b33,var(--side) 55%,#0d2d52)}
+.brand{grid-column:2;grid-row:1;position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding:48px 0 0 48px;color:#fff;background:linear-gradient(135deg,#071b33,var(--side) 55%,#0d2d52)}
 .brand::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(110deg,transparent 0 63px,rgba(19,160,138,.09) 63px 64px),radial-gradient(circle at 20% 10%,rgba(19,160,138,.22),transparent 65%),radial-gradient(circle at 95% 100%,rgba(19,160,138,.14),transparent 55%);pointer-events:none}
 .brand>*{position:relative}
 .brand .lg{display:inline-flex;align-self:flex-start;background:#fff;border-radius:12px;padding:14px 22px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
@@ -34,14 +34,14 @@ body{margin:0;min-height:100vh;min-height:100dvh;display:grid;grid-template-colu
 .brand li span{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;border:1px solid rgba(19,160,138,.45);background:rgba(19,160,138,.14);color:#5fd3bf}
 .brand li svg{width:16px;height:16px}
 .brand .copy{margin:0;font-size:12px;font-weight:600;color:#8aa0b6}
-.right{order:1;position:relative;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.right{grid-column:1;grid-row:1;position:relative;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:40px 24px}
 .card{width:100%;max-width:420px}
 .mlogo{display:flex;justify-content:center;margin-bottom:28px}
 .mlogo span{display:inline-flex;background:var(--side);border-radius:12px;padding:10px 16px}
 .mlogo span i{display:inline-flex;background:#fff;border-radius:8px;padding:6px 12px}
 .mlogo img{display:block;height:36px;width:auto}
 .note{margin:16px 0 0;padding:10px 12px;border-radius:6px;border:1px solid var(--hair-strong);background:#fff;color:var(--muted);font-size:11px;font-weight:600;text-align:center}
-@media (max-width:1023px){body{grid-template-columns:1fr}.brand{display:none}}
+@media (max-width:1023px){body{grid-template-columns:1fr}.brand{display:none}.right{grid-column:1}}
 /* Tasarım %75 tarayıcı yakınlaştırmasına göre: geniş ve yüksek ekranda her şey büyütülür (yoksa sayfa boş ve küçük kalır). */
 @media (min-width:1700px) and (min-height:850px){
 .brand{padding:72px 0 0 80px}.brand .copy{padding:0 80px 36px 0}.brand .head{padding-right:80px}.mlogo span i img{height:52px}
@@ -65,7 +65,9 @@ button.go{height:60px;font-size:17.5px;border-radius:8px}
 /* Sağ vitrin: uygulamanın gerçek ekranına benzeyen, yalnızca HTML/CSS ile çizilmiş örnek (her çözünürlükte net; gerçek veri yok). */
 .brand .copy{padding:0 48px 24px 0}
 .brand .head{padding-right:48px}
-.mock{--u:clamp(8px,.74vw,15px);position:relative;flex:1 1 auto;min-height:0;margin-top:32px;overflow:hidden;font-size:var(--u);-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.mock{--u:clamp(8px,.74vw,15px);position:relative;flex:1 1 auto;min-height:0;margin-top:32px;overflow:hidden;font-size:var(--u)}
+.brand::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(rgba(8,30,56,0),rgba(8,30,56,.96) 78%);pointer-events:none}
+.brand .copy{z-index:1}
 .mk-win{width:calc(100% - 2px);min-width:60em;max-width:none;border-radius:1em 0 0 0;background:#f2f5f8;box-shadow:0 2.4em 5em rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08);overflow:hidden;color:var(--ink)}
 .mk-bar{display:flex;align-items:center;gap:.5em;padding:.8em 1em;background:#e6ecf2;border-bottom:1px solid var(--hair)}
 .mk-bar i{width:.8em;height:.8em;border-radius:50%;background:#c3ced9}
