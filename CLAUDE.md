@@ -11,7 +11,7 @@ Bu depoda değişiklik yaparken (insan ya da yapay zekâ) şunlara uy.
 - Arayüz %75 tarayıcı yakınlaştırmasına göre tasarlanır; şifreyle her girişte ekranı kaplayan yakınlaştırma uyarısını (`#zmDlg`; `login.html` `saha-zoom-notice` işaretini bırakır) ve tablo başlıklarındaki `nowrap`'ı kaldırma. Menüde sabit uyarı kutusu yoktur. Başlık ile hücre aynı yana hizalı olmalı.
 - Başlıklar Türkçe Başlık Düzeni (her kelime büyük; ve/ile/için küçük).
 - **Sürüm:** kullanıcı kararıyla sistemde sürüm numarası görünür (`v3.7`): giriş sayfasında sağ altta (`.ver`), uygulamada sol menünün en altında (`.sb-ver`). Her yeni sürümde iki yerdeki yazıyı birlikte güncelle; sürümü kullanıcı verir, kendin yükseltme.
-- Giriş sayfası (`login.html`): solda form, sağda uygulamayı tanıtan vitrin (`.mock`, yalnızca HTML/CSS; resim ya da gerçek veri yok, kodlar ve sayılar örnektir). Ana Sayfa ya da sol menü adları değişirse oradaki örnek de güncellenir. Dar ekranda (1023px altı) vitrin gizlenir.
+- Giriş sayfası (`login.html`): solda uygulamayı tanıtan vitrin (`.mock`, yalnızca HTML/CSS), sağda form (kullanıcı kararı). Vitrin bilerek sade: iç aşama adları (ör. StarCharge), proje kodları, şehir ve müşteri adı yok; yalnızca genel aşamalar ve örnek sayılar. Ana Sayfa ya da sol menü adları değişirse oradaki örnek de güncellenir. Dar ekranda (1023px altı) vitrin gizlenir.
 
 ## Dil (TR / EN / 中文)
 - Kaynak dil Türkçe; İngilizce `i18n.js` içindeki sözlükle çalışma anında çevrilir. Yeni bir ekran metni/mesaj eklenince `i18n.js`'e İngilizce karşılığı da eklenir (başlıklar English Title Case). Sözlükte olmayan metin Türkçe kalır.
