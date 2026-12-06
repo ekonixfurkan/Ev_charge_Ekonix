@@ -34,7 +34,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;position:relative;display:flex;
 .pn h2{margin:10px 0 0;font-size:clamp(18px,1.75vw,30px);line-height:1.15;font-weight:800;letter-spacing:-.01em}
 .pn p{margin:10px 0 0;max-width:24em;font-size:clamp(12px,.9vw,15px);font-weight:600;color:#c9d6e3}
 .pn:nth-child(2) p{color:var(--muted)}
-.pn .shot{position:absolute;left:var(--px);right:0;bottom:0;border-radius:10px 0 0 0;overflow:hidden;box-shadow:0 -6px 40px rgba(0,0,0,.28),0 0 0 1px rgba(16,32,46,.12);background:#fff}
+.pn .shot{position:relative;margin:clamp(20px,4vh,40px) calc(-1*var(--px)) 0 0;border-radius:10px 0 0 10px;overflow:hidden;box-shadow:0 -6px 40px rgba(0,0,0,.28),0 0 0 1px rgba(16,32,46,.12);background:#fff}
 .pn .shot img{display:block;width:100%;height:auto}
 .right{position:relative;z-index:1;width:100%;display:flex;justify-content:center}
 .card{width:100%;max-width:380px;background:#fff;border:1px solid var(--hair);border-radius:14px;padding:26px 28px 18px;box-shadow:0 24px 70px rgba(7,27,51,.18)}
