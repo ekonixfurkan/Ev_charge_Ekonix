@@ -10,6 +10,7 @@ Bu depoda değişiklik yaparken (insan ya da yapay zekâ) şunlara uy.
 - Renk, köşe, gölge, rozet, sekme stilleri `index.html` içindeki `design-v1` CSS jetonlarındandır; yeni renk uydurma.
 - Arayüz %75 tarayıcı yakınlaştırmasına göre tasarlanır; şifreyle her girişte ekranı kaplayan yakınlaştırma uyarısını (`#zmDlg`; `login.html` `saha-zoom-notice` işaretini bırakır) ve tablo başlıklarındaki `nowrap`'ı kaldırma. Menüde sabit uyarı kutusu yoktur. Başlık ile hücre aynı yana hizalı olmalı.
 - Başlıklar Türkçe Başlık Düzeni (her kelime büyük; ve/ile/için küçük).
+- Giriş sayfası (`login.html`): solda form, sağda uygulamayı tanıtan vitrin (`.mock`, yalnızca HTML/CSS; resim ya da gerçek veri yok, kodlar ve sayılar örnektir). Ana Sayfa ya da sol menü adları değişirse oradaki örnek de güncellenir. Dar ekranda (1023px altı) vitrin gizlenir.
 
 ## Dil (TR / EN / 中文)
 - Kaynak dil Türkçe; İngilizce `i18n.js` içindeki sözlükle çalışma anında çevrilir. Yeni bir ekran metni/mesaj eklenince `i18n.js`'e İngilizce karşılığı da eklenir (başlıklar English Title Case). Sözlükte olmayan metin Türkçe kalır.
