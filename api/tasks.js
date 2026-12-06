@@ -8,6 +8,7 @@ import { requireAuth } from '../lib/auth.js';
 import { ensureUsers } from '../lib/users.js';
 import { logActivity } from '../lib/activity.js';
 import { handleWork } from '../lib/work.js';
+import { trashPut, rowsOf } from '../lib/trash.js';
 
 let _ready = null;
 function ensureTasks() {
@@ -128,6 +129,9 @@ export default async function handler(req, res) {
 
     if (req.method === 'DELETE') {
       if (!user.owner) return res.status(403).json({ error: 'Silme yetkisi yalnızca sahip hesaptadır' });
+      // Çöp Kutusu'na kopyalanamazsa silme de yapılmaz (trashPut hata fırlatır).
+      const copy = await s`SELECT to_jsonb(t) AS r FROM site_tasks t WHERE id = ${id}::bigint`;
+      await trashPut(s, { kind: 'ptask', title: o.title || 'Görev', context: name, tables: { site_tasks: rowsOf(copy) }, by: user.email });
       await s`DELETE FROM site_tasks WHERE id = ${id}::bigint`;
       if (o.title) await logActivity({ actor: user.email, action: 'gorev-sil', entity: 'lokasyon', entityId: o.site_id, entityName: name, summary: o.title });
       return res.status(200).json({ ok: true });

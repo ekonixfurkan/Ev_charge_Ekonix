@@ -237,6 +237,8 @@
     // Menüde yalnızca ortağın girebildiği bölümler kalır; diğer her öğe (ve kimlikleri) kaldırılır.
     aside.querySelectorAll('.nav-item').forEach((b) => { if (b.dataset.nav !== 'ovw' && b.dataset.nav !== 'hub:proj') b.remove(); });
     aside.querySelectorAll('#bellBtn,#saveStatus,#whoami,#installBtn').forEach((e) => e.remove());
+    // Sürüm numarası ana uygulamada Sürüm Notları'nı açar; ortak sayfasında yalnızca yazı olarak kalır.
+    aside.querySelectorAll('#sbVer').forEach((v) => { v.disabled = true; v.style.cursor = 'default'; v.removeAttribute('id'); v.removeAttribute('title'); });
     const label = (b, text, small) => { b.querySelector(':scope>span').outerHTML = `<span class="nv-tx"><span>${text}</span><small>${small}</small></span>`; };
     const home = aside.querySelector('[data-nav="ovw"]'), proj = aside.querySelector('[data-nav="hub:proj"]');
     label(home, 'Ana Sayfa', 'Genel Özet');
