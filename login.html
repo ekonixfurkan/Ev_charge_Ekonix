@@ -106,6 +106,8 @@ label{display:block;font-size:10.5px;font-weight:600;color:var(--muted);letter-s
 .field>svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted);pointer-events:none}
 input{width:100%;height:44px;padding:0 14px 0 38px;border-radius:6px;border:1px solid var(--hair-strong);background:#fff;color:var(--ink);font:inherit;font-size:13px}
 input::placeholder{color:#8a97a5}
+/* Tarayıcının kayıtlı bilgiyi doldurması kutuyu sarıya/maviye boyamasın: kutu hep beyaz kalır */
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);caret-color:var(--ink);box-shadow:0 0 0 1000px #fff inset;transition:background-color 9999s}
 input:focus{outline:2px solid var(--navy);outline-offset:0;border-color:var(--navy)}
 input[type=password],input.pw{padding-right:44px}
 .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;padding:0}
