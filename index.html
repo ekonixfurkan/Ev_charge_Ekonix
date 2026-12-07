@@ -3646,6 +3646,12 @@ const SZ_AT={biz:'Bizde',avukat:'Avukatta',karsi:'Karşı Tarafta'};
 const SZ_DEF_BALL={taslak:'avukat',gonderildi:'karsi',inceleme:'avukat',onay:'biz',imza:'biz'};
 const SZ_WARN=60;
 const sz={rows:[],types:['NDA','MoU'],loaded:false,busy:false,err:'',owner:false,f:{q:'',type:'',state:'',ball:'',owner:''},id:'',one:null,edit:'',up:[],pickEvent:''};
+// Küçük tarih seçme penceresi (aşama tarihini düzeltmek için); vazgeçilirse '' döner.
+function szDatePick(cur){return new Promise(res=>{
+  const d=document.createElement('dialog');d.innerHTML=`<h3 style="margin:0 0 10px">Aşama Tarihini Düzelt</h3><label class="lf">Tarih<input type="date" id="szDpV" value="${esc(cur||'')}"></label><div class="row" style="margin-top:14px"><button type="button" id="szDpNo">Vazgeç</button><button type="button" class="primary" id="szDpOk">Kaydet</button></div>`;
+  document.body.appendChild(d);const done=v=>{d.close();d.remove();res(v);};
+  d.querySelector('#szDpNo').onclick=()=>done('');d.querySelector('#szDpOk').onclick=()=>done(d.querySelector('#szDpV').value);d.addEventListener('cancel',()=>done(''));d.showModal();
+});}
 async function szApi(method,qs,body){
   const r=await fetch('/api/files?'+qs,{method,credentials:'same-origin',headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
   if(r.status===401){location.replace('/login.html');throw new Error('401');}
@@ -3735,7 +3741,7 @@ function paintContract(){
     ${x.note?`<div class="sz-row sz-wide"><span>Not</span><p translate="no">${esc(x.note)}</p></div>`:''}</section>`;
   const filesOf=eid=>d.files.filter(f=>f.eventId===eid);
   const fileLink=f=>`<a class="sz-flink" href="/api/files?download=${esc(f.id)}&con=1&inline=1" target="_blank" rel="noopener" translate="no">${esc(f.label||f.name)}</a>`;
-  const tline=[...d.events].reverse().map(e=>`<li><div class="sz-ev-h"><span class="badge" style="--c:${(SZ_ST[e.stage]||SZ_ST.taslak)[1]}">${esc((SZ_ST[e.stage]||SZ_ST.taslak)[0])}</span><b>${esc(fmtDate(e.date))}</b>${sz.owner&&d.events.length>1?`<button type="button" class="ghost sz-evdel" data-szevdel="${esc(e.id)}" title="Yanlış girilen aşama kaydını sil">Sil</button>`:''}</div>
+  const tline=[...d.events].reverse().map(e=>`<li><div class="sz-ev-h"><span class="badge" style="--c:${(SZ_ST[e.stage]||SZ_ST.taslak)[1]}">${esc((SZ_ST[e.stage]||SZ_ST.taslak)[0])}</span><b>${esc(fmtDate(e.date))}</b>${sz.owner?`<button type="button" class="ghost sz-evdel" data-szevdate="${esc(e.id)}" data-d="${esc(e.date)}" title="Aşama tarihini düzelt">Tarihi Düzelt</button>`:''}${sz.owner&&d.events.length>1?`<button type="button" class="ghost sz-evdel" data-szevdel="${esc(e.id)}" title="Yanlış girilen aşama kaydını sil">Sil</button>`:''}</div>
     <small>${e.ball?esc(SZ_AT[e.ball])+' · ':''}<span translate="no">${esc(e.by)}</span></small>${e.note?`<p translate="no">${esc(e.note)}</p>`:''}<div class="sz-ev-f">${filesOf(e.id).map(fileLink).join('')}${ro?'':`<button type="button" class="sz-add" data-szevfile="${esc(e.id)}" title="Bu aşamanın belgesini yükle">+ Belge</button>`}</div></li>`).join('');
   const evOf=f=>d.events.find(e=>e.id===f.eventId);
   const stageCell=f=>{const e=evOf(f);return e?`<span class="badge" style="--c:${(SZ_ST[e.stage]||SZ_ST.taslak)[1]}">${esc((SZ_ST[e.stage]||SZ_ST.taslak)[0])}</span><small class="sz-sub">${esc(fmtDate(e.date))}</small>`:'<span class="sz-sub">Genel</span>';};
@@ -3892,6 +3898,7 @@ document.addEventListener('click',async e=>{
   try{
     if(t.closest('#szDelBtn')){if(!await ask(x.code+' silinsin mi? Çöp Kutusu\'na taşınır; sahip hesap 30 gün içinde geri alabilir.','Sözleşmeyi Sil'))return;await szApi('DELETE','contract='+encodeURIComponent(x.id));toast('Sözleşme silindi.');sz.loaded=false;view='contracts';render();return;}
     const fd=t.closest('[data-szfdel]');if(fd){const f=sz.one.files.find(v=>v.id===fd.dataset.szfdel);if(!await ask((f?f.label||f.name:'Bu belge')+' silinsin mi? Çöp Kutusu\'na taşınır; sahip hesap 30 gün içinde geri alabilir.','Belgeyi Sil'))return;await szApi('DELETE','cfile='+encodeURIComponent(fd.dataset.szfdel));toast('Belge silindi.');await loadContract();return;}
+    const dd=t.closest('[data-szevdate]');if(dd){const nv=await szDatePick(dd.dataset.d);if(!nv||nv===dd.dataset.d)return;await szApi('PUT','cevent='+encodeURIComponent(dd.dataset.szevdate),{date:nv});toast('Aşama tarihi düzeltildi.');sz.loaded=false;await loadContract();return;}
     const ed=t.closest('[data-szevdel]');if(ed){if(!await ask('Bu aşama kaydı silinsin mi? Yanlış girilen kayıtlar için kullanın; geri alınamaz.','Sil'))return;await szApi('DELETE','cevent='+encodeURIComponent(ed.dataset.szevdel));toast('Aşama kaydı silindi.');sz.loaded=false;await loadContract();}
   }catch(err){toast(err.message);}
 });
