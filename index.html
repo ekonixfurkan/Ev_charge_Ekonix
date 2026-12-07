@@ -2349,13 +2349,20 @@ document.addEventListener('keydown',e=>{
   const r=e.target.closest&&e.target.closest('#locRows [data-gsel],#locRows .grp-head');
   if(r&&e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click();}
 });
-// Fırsat Listesi geniş ekranda yan yana iki tablodur: soldaki dolunca sağdaki devam eder (sütun başına 15 satır, sayfa başına iki sütun).
-const LOC_HALF=15;
+// Fırsat Listesi geniş ekranda yan yana iki tablodur: soldaki dolunca sağdaki devam eder (sayfa başına iki sütun).
+// Sütundaki satır sayısı ekran yüksekliğine göre belirlenir; sayfanın altı boş kalmaz, kaydırma da gerekmez.
+function locHalf(){
+  const box=$('locRows');if(!box||innerWidth<1500)return 15;   // tablolar alt alta dizildiğinde sayfa zaten kayar
+  const top=box.getBoundingClientRect().top+scrollY;   // başlık çubuğu yerine oturmuş olmalı
+  return Math.max(10,Math.min(40,Math.floor((innerHeight-top-LOC_CHROME)/50.5)));
+}
+const LOC_CHROME=162;   // tablo başlığı, sayfa düğmeleri ve alt boşluklar (px)
+let locFit;addEventListener('resize',()=>{clearTimeout(locFit);locFit=setTimeout(()=>{if(view==='locations'&&$('locRows'))paintLocRows();},150);});
 // Sütunlar proje sayısına göre değil ekranda görünen satıra göre dolar, iki yan aynı yerde biter:
 // kapalı grup tek satırdır, sütuna bölünen açık grubun başlığı yeni sütunda tekrarlanır ve satır sayılır.
 function locColumns(list){
-  const cols=[];let col=null,head=null,shut=null;
-  const room=()=>{if(!col||col.lines>=LOC_HALF){cols.push(col={lines:0,rows:[],n:0});head=null;}};
+  const cols=[],half=locHalf();let col=null,head=null,shut=null;
+  const room=()=>{if(!col||col.lines>=half){cols.push(col={lines:0,rows:[],n:0});head=null;}};
   for(const s of list){
     const g=grpOf(s);
     if(g&&grp.closed.has(g)&&!hasFilter()){
@@ -2405,7 +2412,7 @@ function renderLocations(){
       ${isRO()?'':'<button type="button" class="primary" id="locAdd" style="margin-left:auto">+ Yeni Fırsat Ekle</button>'}
     </div>
     <div id="locRows" class="loc-split"></div><div id="locPager"></div></section>`;
-  paintLocRows();
+  dockBar();paintLocRows();   // süzgeç çubuğu başlığa taşındıktan sonra ölçülür; yoksa satır sayısı sayfadan sayfaya değişir
 }
 // Süzgeç çubuğu (.locbar) sayfa başlığıyla aynı satıra, üst çubuğa taşınır (tüm sayfalarda).
 function dockBar(){
