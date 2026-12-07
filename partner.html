@@ -122,7 +122,7 @@
     const sel = (label, key, items) => `<label class="lf">${label}<select data-lf="${key}"><option value="">Tümü</option>${items.map(([v, t]) => opt(v, F[key], t)).join('')}</select></label>`;
     $('hdrTools').innerHTML = `<div class="locbar no-print"><label class="lf lq">Ara<input type="search" data-lf="q" id="locQ" value="${esc(F.q)}" placeholder="Ad, kod, il, ilçe…" autocomplete="off"></label>
       <button type="button" id="lfToggle" class="lf-toggle" aria-expanded="false">Filtreler</button>
-      ${sel('Aşama', 'stage', STAGES.map(([k, t]) => [k, k + ' ' + t]))}${sel('Durum', 'status', uniq('status').map((v) => [v, v]))}${sel('Şehir', 'city', uniq('city').map((v) => [v, v]))}${sel('Saha Tipi', 'type', uniq('type').map((v) => [v, v]))}
+      ${sel('Aşama', 'stage', STAGES.map(([k, t]) => [k, k + ' ' + t]))}${sel('Durum', 'status', uniq('status').map((v) => [v, v]))}${sel('Şehir', 'city', uniq('city').map((v) => [v, v]))}
       <label class="lf">Sırala<select data-lf="sort">${Object.entries(SORTS).map(([k, [t]]) => opt(k, F.sort, t)).join('')}</select></label>
       <button type="button" id="locClear" class="ghost" hidden>Filtreleri Temizle</button></div>`;
     $('view').innerHTML = `<section class="box"><div><div class="scroll"><table class="portfolio ovwtbl loclist ptlist"><thead><tr><th>Proje Kodu</th><th>Proje</th><th>Aşama</th><th>İl / İlçe</th><th>Saha Tipi</th><th class="sp"></th><th class="num">DC Ünite</th><th class="num">DC kW</th><th class="num">AC Ünite</th><th class="num">AC kW</th><th class="num">Soket</th><th>Durum</th><th class="num">Toplam kW</th><th>Güncelleme</th></tr></thead><tbody id="locRows"></tbody><tfoot id="locFoot"></tfoot></table></div><div id="locPager"></div></div></section>`;
