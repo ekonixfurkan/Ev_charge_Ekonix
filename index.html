@@ -1496,6 +1496,15 @@ body.sk-open{overflow:hidden}
 .hub-cards{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:16px;min-height:calc(100vh - 230px);max-width:1172px;margin:0 auto}   /* üçerli; artan kutular ortalanır */
 .hub-card{position:relative;flex:0 0 calc((100% - 32px) / 3);box-sizing:border-box;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;min-height:182px;padding:20px 22px 16px;text-align:center;background:var(--card);border:1px solid var(--hair-strong);border-radius:var(--radius);color:var(--ink);font-weight:400;cursor:pointer;transition:border-color .12s,background .12s,transform .12s}
 @media (max-width:1000px){.hub-card{flex-basis:calc(50% - 8px)}}
+/* İş Takibi giriş sayfası: üç sütun, ekran boyunca; listeler kendi içinde kayar */
+.ih{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;height:calc(100vh - 150px);min-height:460px}
+.ih-col{display:flex;flex-direction:column;gap:16px;min-width:0;min-height:0}
+.hub-card.ih-card{flex:none;flex-direction:row;align-items:center;gap:14px;min-height:0;padding:18px 20px;text-align:left}
+.ih-card .hc-ic{flex:none;margin:0}.ih-tx{display:grid;gap:7px;flex:1;min-width:0}.ih-chips{display:flex;flex-wrap:wrap;gap:6px;min-height:22px}.ih-chips .badge b{font-size:inherit}
+.ih-num{display:grid;justify-items:end;flex:none}.ih-num strong{font-size:30px;font-weight:700;line-height:1;color:var(--navy);font-variant-numeric:tabular-nums}.ih-num small{margin-top:4px;white-space:nowrap}
+.box.ih-box{flex:1;display:flex;flex-direction:column;min-height:0;margin:0;padding:16px 0 6px}.ih-box h3{margin:0 20px 8px}.ih-list{flex:1;min-height:0;overflow:auto}
+#view .ih-list .wk-item{padding:10px 20px;border-bottom:1px solid var(--hair)}.ih-list .wk-item .x small{flex-wrap:wrap;column-gap:10px}.ih-list .wk-item>.badge{flex:none}
+@media (max-width:1100px){.ih{grid-template-columns:minmax(0,1fr);height:auto}.ih-list{max-height:420px}}
 @media (max-width:700px){.hub-card{flex-basis:100%;max-width:420px}}
 .hub-card::before{content:"";position:absolute;top:-1px;left:-1px;width:12px;height:12px;border-top:2px solid var(--teal);border-left:2px solid var(--teal);border-top-left-radius:var(--radius);pointer-events:none}
 .hub-card:hover{border-color:var(--navy);background:var(--navy-soft);transform:translateY(-1px)}
@@ -5369,9 +5378,46 @@ function hubStat(k){
     return late?nf.format(late)+' gecikmiş görev':'';}
   return '';
 }
+/* ---------- İş Takibi giriş sayfası (ön ek ih): üç sütun; üstte sayılı kutu (sayfaya gider), altında bana atananlar ve bekleyen işler ---------- */
+let ihFail=false;
+function ihPaint(){
+  if(view!=='hub'||hubKey!=='work')return;
+  const box=$('ihRoot');if(!box)return;
+  const keep=[...box.querySelectorAll('.ih-list')].map(e=>e.scrollTop);
+  const wait=ok=>ok?'':`<p class="wk-empty">${ihFail?'Liste yüklenemedi.':'Yükleniyor…'}</p>`;
+  const stat=(n,label,tone)=>`<span class="badge" style="--c:${n?tone:'var(--muted)'}"><b>${n}</b>&nbsp;<span>${label}</span></span>`;
+  const col=(k,title,ok,num,numLabel,chips,head,rows,empty)=>`<div class="ih-col"><button type="button" class="hub-card ih-card" data-hubgo="${k}"><span class="hc-ic">${NAV_ICON[k]||''}</span><span class="ih-tx"><b>${title}</b><span class="ih-chips">${ok?chips:''}</span></span><span class="ih-num"><strong>${ok?num:'–'}</strong><small>${numLabel}</small></span></button>
+    <section class="box ih-box"><h3>${head}</h3><div class="ih-list">${wait(ok)||rows||`<p class="wk-empty">${empty}</p>`}</div></section></div>`;
+  const item=(attr,lead,title,sub,end)=>`<button type="button" class="wk-item" data-ihgo="${attr}">${lead}<span class="x"><b translate="no">${title}</b><small>${sub}</small></span>${end}</button>`;
+  // Görevler: genel konular + proje görevleri
+  const tOk=wk.loaded&&pl.loaded,all=tOk?[...wkKonuItems(),...wkProjItems()]:[],mine=all.filter(x=>x.mine).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+  const tasks=mine.map(x=>item(x.kind+':'+esc(x.id),wkDate(x.due),esc(x.title),`<span translate="no">${esc(x.src)}</span>${wkLate(x)?`<span class="wk-late">${wkRel(x.due)}</span>`:''}`,'')).join('');
+  // Sözleşmeler: süreçte olanlar (en uzun bekleyen üstte) ve süresi yaklaşan imzalılar
+  const open=sz.loaded?sz.rows.filter(szOpen).sort((a,b)=>String(a.since||'9999').localeCompare(String(b.since||'9999'))):[],ending=sz.loaded?sz.rows.filter(x=>szExpiry(x)==='yakin'):[];
+  const contracts=[...ending,...open].map(x=>item('sz:'+esc(x.id),'',esc(x.company||x.code),`<span>${esc(x.code)}</span><span>${szOpen(x)?esc(szWait(x)):esc(szDays(x.endsOn)+' gün kaldı')}</span>`,szBadge(x))).join('');
+  // Teklifler: yanıtlanmamış olanlar (geçerliliği dolan üstte)
+  const quotes=tq.loaded?tq.rows.filter(tqOpen).sort((a,b)=>tqExpired(b)-tqExpired(a)||String(a.validUntil||'9999').localeCompare(String(b.validUntil||'9999'))):[];
+  const qrows=quotes.map(x=>item('tq:'+esc(x.id),'',esc(x.company||x.code),`<span>${esc(x.code)}</span><span translate="no">${esc(x.subject||'')}</span>`,tqBadge(tqState(x)))).join('');
+  box.innerHTML=col('work','Görevler ve Konular',tOk,all.length,'Açık Görev',stat(all.filter(wkLate).length,'Geciken','var(--no)')+stat(mine.length,'Bana Atanan','var(--navy)'),'Bana Atananlar',tasks,'Sana atanmış açık iş yok.')
+    +col('contracts','Sözleşme Takibi',sz.loaded,open.length,'Süreçte',stat(ending.length,'Süresi Yaklaşan','var(--risk)'),'Bekleyen Sözleşmeler',contracts,'Bekleyen sözleşme yok.')
+    +col('quotes','Teklif Takibi',tq.loaded,quotes.length,'Açık Teklif',stat(quotes.filter(tqExpired).length,'Süresi Dolan','var(--no)'),'Açık Teklifler',qrows,'Açık teklif yok.');
+  box.querySelectorAll('.ih-list').forEach((e,i)=>{e.scrollTop=keep[i]||0;});
+}
+function renderWorkHub(){
+  $('view').innerHTML='<div class="ih" id="ihRoot"></div>';ihFail=false;ihPaint();
+  const step=p=>p.then(ihPaint).catch(()=>{ihFail=true;ihPaint();});   // her giriş güncel veriyle
+  step(wkLoad());step(loadTasks());step(loadContracts()||Promise.resolve());step(loadQuotes()||Promise.resolve());
+}
+document.addEventListener('click',e=>{
+  const x=e.target.closest('[data-ihgo]');if(!x||view!=='hub')return;
+  const i=x.dataset.ihgo.indexOf(':'),kind=x.dataset.ihgo.slice(0,i),id=x.dataset.ihgo.slice(i+1);
+  if(kind==='sz')szGo(id);else if(kind==='tq')tqGo(id);else if(kind==='proje')goTasks(id);
+  else guard(()=>{wkHub('konu');view='work';wk.open=id;render();window.scrollTo(0,0);});
+});
 function renderHub(){
   if(!HUBS[hubKey])hubKey='proj';
   const it=hubItems(hubKey);
+  if(hubKey==='work'&&mode==='cloud'&&it.length){renderWorkHub();return;}
   $('view').innerHTML=it.length?`<div class="hub-cards">${it.map(([k,t,d])=>`<button type="button" class="hub-card" data-hubgo="${k}"><span class="hc-ic">${NAV_ICON[k]||''}</span><b>${esc(t)}</b><small>${esc(d)}</small><em data-hubstat="${k}">${esc(hubStat(k))}</em></button>`).join('')}</div>`
     :'<section class="box"><p class="note">Bu bölümde görebileceğiniz sayfa yok.</p></section>';
   if(it.some(x=>x[0]==='ships')&&!sh.loaded)shLoad();
