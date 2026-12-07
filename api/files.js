@@ -6,6 +6,7 @@
 //   POST {action:'folder', site, name}                        yeni klasör
 //   DELETE ?id=ID                    dosyayı sil (yalnızca sahip hesap)
 //   DELETE ?site=ID&folder=AD        boş özel klasörü sil
+// Talepler (gelen istek takibi): ?desk / ?deskfile (bkz. lib/desk.js)
 // Sevkiyatlar (konteyner, ürün atamaları, belgeler) da burada: ?ships / ?ship / ?shipfiles / ?shipfile (bkz. lib/shipments.js)
 import { sql, readJson } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
@@ -15,6 +16,7 @@ import { trashPut, rowsOf } from '../lib/trash.js';
 import { handleShipQuery, registerShipFile, shipFileRow, shipExists } from '../lib/shipments.js';
 import { handleContractQuery, registerContractFile, contractFileRow, contractExists } from '../lib/contracts.js';
 import { handleQuoteQuery, registerQuoteFile, quoteFileRow, quoteExists } from '../lib/quotes.js';
+import { handleDeskQuery, registerDeskFile, deskFileRow, deskExists, isDeskName, DESK_MAX } from '../lib/desk.js';
 import { _deps, MAX_BYTES, MAX_VIDEO_BYTES, VIDEO_TYPES, isVideoName, maxBytesFor, ALLOWED_TYPES, DEFAULT_FOLDERS, TYPES, cleanName, cleanFolder, extOf, isAllowedName, signedGetUrl } from '../lib/files.js';
 
 let _ready = null;
@@ -68,11 +70,12 @@ export default async function handler(req, res) {
     if (await handleShipQuery(req, res, user, s, q)) return;
     if (await handleContractQuery(req, res, user, s, q)) return;
     if (await handleQuoteQuery(req, res, user, s, q)) return;
+    if (await handleDeskQuery(req, res, user, s, q)) return;
 
     if (req.method === 'GET' && q.download) {
       const id = String(q.download);
       if (!/^\d+$/.test(id)) return res.status(400).json({ error: 'id gerekli' });
-      const r = q.quo === '1' ? [await quoteFileRow(s, id)].filter(Boolean) : q.con === '1' ? [await contractFileRow(s, id)].filter(Boolean) : q.ship === '1' ? [await shipFileRow(s, id)].filter(Boolean) : await s`SELECT name, mime, pathname FROM site_files WHERE id = ${id}::bigint`;
+      const r = q.desk === '1' ? (user.role === 'restricted' ? [] : [await deskFileRow(s, id)].filter(Boolean)) : q.quo === '1' ? [await quoteFileRow(s, id)].filter(Boolean) : q.con === '1' ? [await contractFileRow(s, id)].filter(Boolean) : q.ship === '1' ? [await shipFileRow(s, id)].filter(Boolean) : await s`SELECT name, mime, pathname FROM site_files WHERE id = ${id}::bigint`;
       if (!r.length) return res.status(404).json({ error: 'Dosya bulunamadı' });
       const inline = q.inline === '1';
       // proxy=1: tarayıcı depodaki adrese doğrudan erişemezse (toplu ZIP indirme) dosya sunucu üzerinden akıtılır.
@@ -120,7 +123,14 @@ export default async function handler(req, res) {
             request: req,
             onBeforeGenerateToken: async (pathname) => {
               // yol biçimi: sites/{proje id}/{rastgele}-{dosya adı}  ya da  ships/{sevkiyat id}/{rastgele}-{dosya adı}
-              const m = /^(sites|ships|contracts|quotes)\/([^/]+)\/([^/]+)$/.exec(pathname);
+              const m = /^(sites|ships|contracts|quotes|desk)\/([^/]+)\/([^/]+)$/.exec(pathname);
+              if (m && m[1] === 'desk') {
+                // Talepler: yalnızca sahip yükler; video, ses ve resim dahil.
+                if (!user.owner || user.role === 'restricted') throw new Error('Bu işlem yalnızca sahip hesaba açıktır');
+                if (!isDeskName(m[3])) throw new Error('Bu dosya türü desteklenmiyor');
+                if (!(await deskExists(s, m[2]))) throw new Error('Talep bulunamadı');
+                return { allowedContentTypes: ALLOWED_TYPES, maximumSizeInBytes: DESK_MAX, addRandomSuffix: false, allowOverwrite: false, tokenPayload: JSON.stringify({ by: user.email }) };
+              }
               if (!m || !(isAllowedName(m[3]) || (m[1] === 'sites' && isVideoName(m[3])))) throw new Error('Bu dosya türü desteklenmiyor (Excel, PDF, Word, JPG, PNG, MP4, MOV)');
               if (m[1] === 'quotes') { if (!(await quoteExists(s, m[2]))) throw new Error('Teklif bulunamadı'); }
               else if (m[1] === 'contracts') { if (!(await contractExists(s, m[2]))) throw new Error('Sözleşme bulunamadı'); }
@@ -137,6 +147,7 @@ export default async function handler(req, res) {
       if (b.action === 'shipfile') return await registerShipFile(res, user, s, b);
       if (b.action === 'contractfile') return await registerContractFile(res, user, s, b);
       if (b.action === 'quotefile') return await registerQuoteFile(res, user, s, b);
+      if (b.action === 'deskfile') return await registerDeskFile(res, user, s, b);
       const site = typeof b.site === 'string' ? b.site : '';
       const name = await siteName(s, site);
       if (name == null) return res.status(404).json({ error: 'Proje bulunamadı' });
