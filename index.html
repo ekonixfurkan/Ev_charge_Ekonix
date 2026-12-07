@@ -5385,7 +5385,7 @@ function ihPaint(){
   const box=$('ihRoot');if(!box)return;
   const keep=[...box.querySelectorAll('.ih-list')].map(e=>e.scrollTop);
   const wait=ok=>ok?'':`<p class="wk-empty">${ihFail?'Liste yüklenemedi.':'Yükleniyor…'}</p>`;
-  const stat=(n,label,tone)=>`<span class="badge" style="--c:${n?tone:'var(--muted)'}"><b>${n}</b>&nbsp;<span>${label}</span></span>`;
+  const stat=(n,label,tone)=>`<span class="badge" style="--c:${n?tone:'var(--muted)'}"><b>${n}</b><span>${label}</span></span>`;
   const col=(k,title,ok,num,numLabel,chips,head,rows,empty)=>`<div class="ih-col"><button type="button" class="hub-card ih-card" data-hubgo="${k}"><span class="hc-ic">${NAV_ICON[k]||''}</span><span class="ih-tx"><b>${title}</b><span class="ih-chips">${ok?chips:''}</span></span><span class="ih-num"><strong>${ok?num:'–'}</strong><small>${numLabel}</small></span></button>
     <section class="box ih-box"><h3>${head}</h3><div class="ih-list">${wait(ok)||rows||`<p class="wk-empty">${empty}</p>`}</div></section></div>`;
   const item=(attr,lead,title,sub,end)=>`<button type="button" class="wk-item" data-ihgo="${attr}">${lead}<span class="x"><b translate="no">${title}</b><small>${sub}</small></span>${end}</button>`;
