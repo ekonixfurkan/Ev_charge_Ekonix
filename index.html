@@ -984,11 +984,12 @@ table.portfolio.loclist{width:100%}
 .loc-split{display:grid;grid-template-columns:minmax(0,1fr);gap:0 18px;align-items:start}
 @media (min-width:1500px){.loc-split.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 table.portfolio.loc5{width:100%}
+table.portfolio.ovwtbl.loc5 tbody tr{height:50px}table.portfolio.ovwtbl.loc5 .grp-acts{flex-wrap:nowrap}
 table.portfolio.loc5 :is(th,td):not(:nth-child(2)){width:1%;white-space:nowrap}
 table.portfolio.loc5 td:nth-child(2){width:100%;max-width:0}
 table.portfolio.ovwtbl.loc5 :is(th,td){padding-left:9px;padding-right:9px}table.portfolio.ovwtbl.loc5 :is(th,td):first-child{padding-left:14px}
 table.portfolio.loc5 td.c-name .p1{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-table.portfolio.loc5 tr.grp-head td[colspan]{max-width:none;white-space:normal}
+table.portfolio.loc5 tr.grp-head td[colspan]{max-width:none;white-space:nowrap}
 @media (max-width:900px){table.portfolio.loc5 td:nth-child(2){max-width:none}table.portfolio.loc5 td.c-name .p1{white-space:normal}}
 table.portfolio.loclist :is(th,td):is(:nth-child(1),:nth-child(2),:nth-child(4),:nth-child(5),:nth-child(6)){width:1%;white-space:nowrap}
 table.portfolio.loclist td:nth-child(9){max-width:none}
@@ -2320,7 +2321,7 @@ function saveGrp(fixed){
   let n=0;db.sites.forEach(s=>{if(grp.sel.has(s.id)&&grpOf(s)!==name){s.group=name;touched(s);n++;}});
   if($('grpDlg').open)$('grpDlg').close();grp.sel.clear();grp.on=false;grp.target='';grp.closed.delete(name);
   // Gruplu projeler grubun ilk üyesinin yanına dizilir; o sayfada olmayabilir. Listeyi grubun bulunduğu sayfaya götür.
-  let at='';{const all=arrangeGroups(visibleSites()),i=all.findIndex(x=>grpOf(x)===name);if(i>=0){pg.loc=Math.floor(i/LOC_SIZE)+1;at=pg.loc;}}
+  let at='';{const all=arrangeGroups(visibleSites()),i=locColumns(all).findIndex(c=>c.rows.some(x=>grpOf(x)===name));if(i>=0){pg.loc=Math.floor(i/2)+1;at=pg.loc;}}
   paintLocRows();paintGrpBar();pageFx();toast(n?`${n} proje "${name}" grubuna alındı${at?` (${at}. sayfada)`:''}.`:'Seçilen projeler zaten bu grupta.');
 }
 document.addEventListener('click',async e=>{
@@ -2348,16 +2349,35 @@ document.addEventListener('keydown',e=>{
   const r=e.target.closest&&e.target.closest('#locRows [data-gsel],#locRows .grp-head');
   if(r&&e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();r.click();}
 });
-// Fırsat Listesi geniş ekranda yan yana iki tablodur: soldaki dolunca sağdaki devam eder (sayfa başına 2×15).
-const LOC_HALF=15,LOC_SIZE=LOC_HALF*2;
+// Fırsat Listesi geniş ekranda yan yana iki tablodur: soldaki dolunca sağdaki devam eder (sütun başına 15 satır, sayfa başına iki sütun).
+const LOC_HALF=15;
+// Sütunlar proje sayısına göre değil ekranda görünen satıra göre dolar, iki yan aynı yerde biter:
+// kapalı grup tek satırdır, sütuna bölünen açık grubun başlığı yeni sütunda tekrarlanır ve satır sayılır.
+function locColumns(list){
+  const cols=[];let col=null,head=null,shut=null;
+  const room=()=>{if(!col||col.lines>=LOC_HALF){cols.push(col={lines:0,rows:[],n:0});head=null;}};
+  for(const s of list){
+    const g=grpOf(s);
+    if(g&&grp.closed.has(g)&&!hasFilter()){
+      if(g!==shut){room();col.rows.push(s);col.lines++;shut=head=g;}
+      col.n++;continue;
+    }
+    room();
+    if(g&&g!==head){col.lines++;head=g;room();}
+    if(g&&!head){col.lines++;head=g;}
+    if(!g)head=null;
+    col.rows.push(s);col.lines++;col.n++;
+  }
+  return cols;
+}
 const locTable=body=>`<div class="scroll"><table class="portfolio ovwtbl loc5 m-cards"><thead><tr><th>Fırsat Kodu</th><th>Fırsat</th><th>Aşama</th><th>İl / İlçe</th><th>Durum</th></tr></thead><tbody>${body}</tbody></table></div>`;
 // "Bugün", "Dün", "3 gün önce"; 30 günden eskiyse tarih.
 function agoText(v){const t=new Date(v);if(!v||isNaN(t))return '—';const a=new Date(),d0=new Date(a.getFullYear(),a.getMonth(),a.getDate()),d1=new Date(t.getFullYear(),t.getMonth(),t.getDate()),n=Math.round((d0-d1)/864e5);
   return n<=0?'Bugün':n===1?'Dün':n<=30?n+' gün önce':t.toLocaleDateString(LOC);}
 const fmtDate=v=>{if(!v)return '';const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v)),d=m?new Date(+m[1],+m[2]-1,+m[3]):new Date(v);return isNaN(d)?String(v):d.toLocaleDateString(LOC);};
 function paintLocRows(){
-  const list=arrangeGroups(visibleSites()),pi=pageOf(list,'loc',LOC_SIZE);
-  const parts=pi.rows.length>LOC_HALF?[pi.rows.slice(0,LOC_HALF),pi.rows.slice(LOC_HALF)]:[pi.rows];
+  const list=arrangeGroups(visibleSites()),cols=locColumns(list),cp=pageOf(cols,'loc',2),parts=cp.rows.map(c=>c.rows);
+  const count=a=>a.reduce((n,c)=>n+c.n,0),from=count(cols.slice(0,cp.from)),pi={page:cp.page,pages:cp.pages,total:list.length,from,rows:list.slice(from,from+count(cp.rows)),size:cp.pages>1?-1:list.length};
   $('locRows').classList.toggle('two',parts.length>1);
   $('locRows').innerHTML=list.length?parts.map(p=>locTable(locRowsHtml(p,list))).join(''):locTable('<tr><td colspan="5" class="note" style="padding:24px;text-align:center">Bu filtrelere uyan proje yok.</td></tr>');
   $('locPager').innerHTML=pagerHtml('loc',pi);
