@@ -29,7 +29,7 @@
   const stageNo = (r) => String(r.stage || '').slice(0, 2);
   const PAGE_SIZE = 15;
   let rows = [], view = 'ovw', noPassive = false, page = 1, ref = '';
-  const closedGroups = new Set();
+  const openGroups = new Set();   // gruplar kapalı gelir
   // Ana uygulamadaki kuralın aynısı: gruplu projeler, sıralamada ilk üyenin bulunduğu yerde art arda dizilir.
   const grpOf = (r) => String(r.group || '').trim();
   function arrangeGroups(list) {
@@ -95,14 +95,14 @@
     const cut = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), T = sumOf(list);
     // Grup başlığı: o gruptaki (süzgece uyan) projelerin toplamları; tıklayınca açılır/kapanır. Süzgeç açıkken kapalı grup gizlemez.
     const head = (g) => {
-      const m = list.filter((x) => grpOf(x) === g), G = sumOf(m), open = !closedGroups.has(g) || hasFilter();
+      const m = list.filter((x) => grpOf(x) === g), G = sumOf(m), open = openGroups.has(g) || hasFilter();
       return `<tr class="grp-head" data-grp="${esc(g)}" tabindex="0" aria-expanded="${open}" title="Grubu aç / kapat"><td><span class="grp-chev">${open ? '▾' : '▸'}</span></td><td colspan="5"><span class="grp-name" translate="no">${esc(g)}</span><small>${m.length} proje</small></td><td class="num">${G.dcU}</td><td class="num">${df.format(G.dcKw)}</td><td class="num">${G.acU}</td><td class="num">${df.format(G.acKw)}</td><td class="num">${G.sock}</td><td></td><td class="num">${df.format(G.dcKw + G.acKw)}</td><td></td></tr>`;
     };
     let prevGroup = null;
     const rowsHtml = cut.map((r) => {
       const g = grpOf(r), headHtml = g && g !== prevGroup ? head(g) : '';
       prevGroup = g;
-      if (g && closedGroups.has(g) && !hasFilter()) return headHtml;
+      if (g && !openGroups.has(g) && !hasFilter()) return headHtml;
       return headHtml + rowHtml(r);
     }).join('');
     function rowHtml(r) {
@@ -262,7 +262,7 @@
     const pt = t.closest('[data-ptab]');
     if (pt) { tab = pt.dataset.ptab; return render(); }
     const gh = t.closest('tr[data-grp]');
-    if (gh) { const g = gh.dataset.grp; if (closedGroups.has(g)) closedGroups.delete(g); else closedGroups.add(g); return paintRows(); }
+    if (gh) { const g = gh.dataset.grp; if (openGroups.has(g)) openGroups.delete(g); else openGroups.add(g); return paintRows(); }
     const row = t.closest('tr[data-open]');
     if (row) return openProject(row.dataset.open);
     if (t.closest('[data-nav="ovw"]')) return go('ovw');
