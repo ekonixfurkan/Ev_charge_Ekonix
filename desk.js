@@ -24,7 +24,7 @@ async function dkLoad(){
   try{const d=await dkApi('GET','desk=list');dk.rows=d.requests||[];dk.owner=!!d.owner;dk.err='';}
   catch(e){dk.err=e.message;}
   dk.loaded=true;dk.busy=false;
-  if(view==='desk'&&!dk.id)dkPaintList();
+  if(view==='desk'&&!dk.id){const had=!!$('dkNew'),q=$('dkQ'),focus=document.activeElement===q;if(had!==dk.owner){dkPaintHead();if(focus){const n=$('dkQ');n.focus();n.setSelectionRange(n.value.length,n.value.length);}}dkPaintList();}   // sahiplik sunucudan gelince "Yeni Talep" düğmesi eklenir
 }
 function renderDesk(){
   setPageTitle();
