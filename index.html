@@ -3667,6 +3667,11 @@ function szWait(x){
   if(!szOpen(x))return '';const n=x.since?Math.max(0,-szDays(x.since)):0,who=SZ_AT[x.ball]||'';
   return (who?who+', ':'')+(n===0?'bugünden beri':n+' gündür');
 }
+// Aynı aşamada not/hatırlatma girildiyse bekleme sıfırlanmaz; son kaydın ne zaman girildiği ayrıca gösterilir.
+function szLast(x){
+  if(!szOpen(x)||!x.lastOn||x.lastOn===x.since)return '';const n=Math.max(0,-szDays(x.lastOn));
+  return n===0?'Son kayıt: bugün':'Son kayıt: '+n+' gün önce';
+}
 function szEndText(x){
   if(x.openEnded)return 'Süresiz';if(!x.endsOn)return '—';
   const e=szExpiry(x),n=szDays(x.endsOn);
@@ -3749,7 +3754,7 @@ function paintContract(){
     <td class="pr-act">${v?`<a class="ic ic-view" href="${u}&inline=1" target="_blank" rel="noopener" title="Önizle" aria-label="Önizle">${SH_I.view}</a>`:''}<a class="ic ic-dl" href="${u}" title="İndir" aria-label="İndir">${SH_I.dl}</a>${sz.owner?`<button type="button" class="ic ic-del" data-szfdel="${esc(f.id)}" title="Sil" aria-label="Sil">${SH_I.del}</button>`:''}</td></tr>`;}).join('');
   const vc=(l,v)=>`<div class="vcell"><span>${l}</span><strong style="font-size:14px">${v}</strong></div>`;
   w.innerHTML=`<div class="site-bar"><div class="sz-name">${szTypeBadge(x.type)}${x.subject?`<b translate="no">${esc(x.subject)}</b>`:''}</div>
-    <div class="site-head"><div class="verdict">${vc('Aşama',szBadge(x))}${szOpen(x)?vc('Top Kimde',esc(szWait(x))+(x.round>1?`<small class="sz-sub">${x.round}. kez gönderildi</small>`:'')):''}${vc('İmza Tarihi',x.signedOn?esc(fmtDate(x.signedOn)):'—')}${vc('Bitiş Tarihi',szEndText(x))}</div>
+    <div class="site-head"><div class="verdict">${vc('Aşama',szBadge(x))}${szOpen(x)?vc('Top Kimde',esc(szWait(x))+(szLast(x)?`<small class="sz-sub">${esc(szLast(x))}</small>`:'')+(x.round>1?`<small class="sz-sub">${x.round}. kez gönderildi</small>`:'')):''}${vc('İmza Tarihi',x.signedOn?esc(fmtDate(x.signedOn)):'—')}${vc('Bitiş Tarihi',szEndText(x))}</div>
     <div class="edit-actions no-print">${ro?'':`<button type="button" class="save" id="szStageBtn">Aşama Güncelle</button><button type="button" class="primary" id="szEditBtn">${ICON_EDIT}Düzenle</button>`}${sz.owner?'<button type="button" class="danger" id="szDelBtn">Sil</button>':''}</div></div></div>
     <section class="box sz-steps${closed?' closed':''}"><ol>${steps}</ol>${closed?`<p class="alert warn">${x.stage==='fesih'?'Bu sözleşme feshedildi.':'Bu sözleşmeden vazgeçildi.'}</p>`:''}</section>
     <div class="sz-grid"><div>
