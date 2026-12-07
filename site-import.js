@@ -67,6 +67,12 @@ function siContactOptions(selected){
   return '<option value="">Seçiniz</option>'+[...ct.rows].sort((a,b)=>ctName(a).localeCompare(ctName(b),'tr'))
     .map(c=>`<option value="${esc(c.id)}" translate="no" ${c.id===selected?'selected':''}>${esc(ctName(c)+(c.company?' · '+c.company:''))}</option>`).join('');
 }
+// Referans, Müşteri Bilgileri'ndeki şirket ya da kişi adından seçilir (kullanıcı kararı; elle yazılmaz).
+function siRefOptions(selected){
+  const uniq=list=>{const m=new Map();list.map(siClean).filter(Boolean).forEach(v=>{if(!m.has(refFold(v)))m.set(refFold(v),v);});return [...m.values()].sort((a,b)=>a.localeCompare(b,'tr'));};
+  const group=(label,list)=>list.length?`<optgroup label="${label}">${list.map(v=>`<option value="${esc(v)}" translate="no" ${v===selected?'selected':''}>${esc(v)}</option>`).join('')}</optgroup>`:'';
+  return '<option value="">Seçiniz</option>'+group('Şirketler',uniq(ct.rows.map(c=>c.company)))+group('Kişiler',uniq(ct.rows.map(ctName)));
+}
 const siKey=(name,il)=>refFold(name)+'|'+refFold(il);
 async function siOpen(file){
   try{
@@ -80,7 +86,7 @@ async function siOpen(file){
     d.innerHTML=`<h3>Excel'den Fırsat Ekle</h3>
       <p class="note">Hepsi 01 aşamasında ayrı fırsat olarak eklenir. Adları burada düzeltebilirsiniz; aynı ad ve ilde kayıt varsa işaretsiz gelir.</p>
       <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:0 0 12px">
-        <label>Referans<input id="siRef" maxlength="120" autocomplete="off" list="siRefList"><datalist id="siRefList">${refNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
+        <label>Referans<select id="siRef">${siRefOptions('')}</select></label>
         <label>İletişim Kişisi<select id="siContact">${siContactOptions('')}</select></label>
         <button type="button" id="siNewContact">+ Yeni Kişi</button>
         <label>Sorumlu<select id="siLead"><option value="">Seçiniz</option>${people.map(x=>x.name||x.email).map(n=>`<option value="${esc(n)}" translate="no">${esc(n)}</option>`).join('')}</select></label>
@@ -119,7 +125,7 @@ async function siSave(){
 async function siFixRef(){
   const bad=t=>{const el=$('siErr');el.textContent=t;el.hidden=false;};
   const ref=siClean($('siRef').value);
-  if(!ref)return bad('Referans yazılmalıdır.');
+  if(!ref)return bad('Referans seçilmelidir.');
   const want=new Set(siRows.map(r=>siKey(r.name,r.il))),hit=db.sites.filter(s=>want.has(siKey(s.name,s.city))),change=hit.filter(s=>(s.survey.partner||'')!==ref);
   if(!change.length)return bad(hit.length?'Eşleşen kayıtların referansı zaten bu.':'Dosyadaki adlarla eşleşen kayıt bulunamadı.');
   const old=[...new Set(change.map(s=>s.survey.partner||'—'))].join(', ');
@@ -135,6 +141,6 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#locImport')){
     const f=document.createElement('input');f.type='file';f.accept='.xlsx';f.onchange=()=>{if(f.files[0])siOpen(f.files[0]);};f.click();return;}
   if(e.target.closest('#siCancel')){$('siDlg').close();return;}
-  if(e.target.closest('#siNewContact')){openCtNew(c=>{$('siContact').innerHTML=siContactOptions(c.id);});return;}
+  if(e.target.closest('#siNewContact')){openCtNew(c=>{const ref=$('siRef').value;$('siContact').innerHTML=siContactOptions(c.id);$('siRef').innerHTML=siRefOptions(ref);});return;}
   if(e.target.closest('#siSave'))siSave();
 });
