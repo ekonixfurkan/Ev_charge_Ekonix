@@ -91,7 +91,7 @@ async function siOpen(file){
         <td translate="no">${esc([r.il||'?',r.ilce||'?'].join(' / '))}</td><td translate="no">${esc(r.unitNote)}</td></tr>`;}).join('')}
       </tbody></table></div>
       <p class="alert" id="siErr" role="alert" hidden></p>
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" id="siCancel">Vazgeç</button><button type="button" class="primary" id="siSave">Fırsatları Ekle</button></div>`;
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" id="siFixRef" style="margin-right:auto">Kayıtlıların Referansını Güncelle</button><button type="button" id="siCancel">Vazgeç</button><button type="button" class="primary" id="siSave">Fırsatları Ekle</button></div>`;
     d.showModal();
   }catch(e){await ask('İçe aktarılamadı: '+e.message,'Tamam');}
 }
@@ -115,7 +115,23 @@ async function siSave(){
   toast(pending.size?'Kayıt sürüyor; üstte "Sunucuda Kayıtlı" yazana kadar sayfayı kapatmayın.':`${picked.length} fırsat eklendi.`);
   render();
 }
+// Yanlış referansla eklenen kayıtlar için: yalnızca dosyadaki satırlarla adı ve ili eşleşen fırsatların Referans alanı değişir.
+async function siFixRef(){
+  const bad=t=>{const el=$('siErr');el.textContent=t;el.hidden=false;};
+  const ref=siClean($('siRef').value);
+  if(!ref)return bad('Referans yazılmalıdır.');
+  const want=new Set(siRows.map(r=>siKey(r.name,r.il))),hit=db.sites.filter(s=>want.has(siKey(s.name,s.city))),change=hit.filter(s=>(s.survey.partner||'')!==ref);
+  if(!change.length)return bad(hit.length?'Eşleşen kayıtların referansı zaten bu.':'Dosyadaki adlarla eşleşen kayıt bulunamadı.');
+  const old=[...new Set(change.map(s=>s.survey.partner||'—'))].join(', ');
+  if(!await ask(`Dosyada ${siRows.length} satır var, ${hit.length} kayıt eşleşti. ${change.length} kaydın referansı değişecek: ${old} → ${ref}. Onaylıyor musunuz?`,'Güncelle'))return;
+  change.forEach(s=>{s.survey.partner=ref;s.updatedAt=now();queue(s.id,'save');});
+  $('siDlg').close();render();
+  await flush();
+  toast(pending.size?'Kayıt sürüyor; üstte "Sunucuda Kayıtlı" yazana kadar sayfayı kapatmayın.':`${change.length} kaydın referansı güncellendi.`);
+  render();
+}
 document.addEventListener('click',e=>{
+  if(e.target.closest('#siFixRef')){siFixRef();return;}
   if(e.target.closest('#locImport')){
     const f=document.createElement('input');f.type='file';f.accept='.xlsx';f.onchange=()=>{if(f.files[0])siOpen(f.files[0]);};f.click();return;}
   if(e.target.closest('#siCancel')){$('siDlg').close();return;}
