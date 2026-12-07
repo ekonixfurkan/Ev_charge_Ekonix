@@ -203,8 +203,6 @@
     if (view !== 'p') notes(false);
     $('hdrTools').replaceChildren();
     document.querySelectorAll('aside .nav-item').forEach((b) => b.classList.toggle('active', b.dataset.nav === (view === 'ovw' ? 'ovw' : 'hub:proj')));
-    const sub = document.querySelector('.nav-sub button');
-    if (sub) sub.classList.toggle('on', view !== 'ovw');
     if (view === 'ovw') paintHome(); else if (view === 'p') paintProject(); else paintList();
     history.replaceState(null, '', location.pathname + location.search + (view === 'ovw' ? '#/ovw' : view === 'p' ? '#/p/' + encodeURIComponent(openId) : '#/list'));
   }
@@ -237,16 +235,10 @@
     // Menüde yalnızca ortağın girebildiği bölümler kalır; diğer her öğe (ve kimlikleri) kaldırılır.
     aside.querySelectorAll('.nav-item').forEach((b) => { if (b.dataset.nav !== 'ovw' && b.dataset.nav !== 'hub:proj') b.remove(); });
     aside.querySelectorAll('#bellBtn,#saveStatus,#whoami,#installBtn').forEach((e) => e.remove());
-    // Sürüm numarası ana uygulamada Sürüm Notları'nı açar; ortak sayfasında yalnızca yazı olarak kalır.
-    aside.querySelectorAll('#sbVer').forEach((v) => { v.disabled = true; v.style.cursor = 'default'; v.removeAttribute('id'); v.removeAttribute('title'); });
     const label = (b, text, small) => { b.querySelector(':scope>span').outerHTML = `<span class="nv-tx"><span>${text}</span><small>${small}</small></span>`; };
     const home = aside.querySelector('[data-nav="ovw"]'), proj = aside.querySelector('[data-nav="hub:proj"]');
     label(home, 'Ana Sayfa', 'Genel Özet');
     label(proj, 'Projeler', `${rows.length} Proje`);
-    const box = document.createElement('div');
-    box.className = 'nav-sub';
-    box.innerHTML = `<button type="button" data-navsub="list">${proj.querySelector('svg').outerHTML}<span>Proje Listesi</span></button>`;
-    proj.after(box);
     const who = document.createElement('span');
     who.className = 'whoami'; who.textContent = name || ''; who.setAttribute('translate', 'no');
     aside.querySelector('.lang-sw').after(who);
@@ -279,7 +271,7 @@
     const row = t.closest('tr[data-open]');
     if (row) return openProject(row.dataset.open);
     if (t.closest('[data-nav="ovw"]')) return go('ovw');
-    if (t.closest('[data-nav="hub:proj"],[data-navsub="list"]')) return go('list');
+    if (t.closest('[data-nav="hub:proj"]')) return go('list');
     if (t.closest('#sbToggle')) { if (window.innerWidth <= 700) document.body.classList.toggle('m-nav-open'); else document.body.classList.toggle('sb-collapsed'); return; }
     if (t.closest('#logoutBtn')) { try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } finally { toLogin(); } return; }
     if (t.closest('#ovwFlt')) { noPassive = !noPassive; return paintHome(); }
