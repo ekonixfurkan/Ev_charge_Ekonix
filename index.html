@@ -12,6 +12,7 @@
 <script defer src="/vendor/vercel-blob-client.js"></script>
 <link rel="stylesheet" href="/desk.css">
 <script defer src="/desk.js"></script>
+<script defer src="/site-import.js"></script>
 <style>html.pending body{visibility:hidden}</style>
 <script>document.documentElement.classList.add("pending")</script>
 <style>
@@ -1979,7 +1980,7 @@ function unit(kind,kw,sockets,qty,model=''){return {id:uid(),kind,kw,sockets,qty
 const cabUnit=()=>unit('CAB',0,0,1,'');
 function blankSite(name){
   return {id:uid(),name,city:'',district:'',address:'',type:'Other',host:'',code:'',contact:'',contactCompany:'',lat:'',lng:'',recordDate:todayStr(),phone:'',contractBase:'',contractExt:'',
-    status:'active',stage:'01',score:'',nextAction:'',nextActionDate:'',blocker:'',blockerTr:'',statusTr:'',needs:'',siteFiles:'',manHours:'',evseKw:'',pvbess:'',approvalDate:'',cpoPartner:'',fx:{},gridKva:0,gridNote:'',contractYears:0,notes:'',units:[],dd:{},survey:{},amg:{scores:{},notes:{}},att:{},sign:{},fin:{...FIN_DEFAULT},tranches:defaultTranches(),createdAt:now(),updatedAt:now()};
+    status:'active',stage:'01',score:'',nextAction:'',nextActionDate:'',blocker:'',blockerTr:'',statusTr:'',needs:'',siteFiles:'',manHours:'',evseKw:'',pvbess:'',approvalDate:'',cpoPartner:'',fx:{},gridKva:0,gridNote:'',contractYears:0,notes:'',unitNote:'',units:[],dd:{},survey:{},amg:{scores:{},notes:{}},att:{},sign:{},fin:{...FIN_DEFAULT},tranches:defaultTranches(),createdAt:now(),updatedAt:now()};
 }
 /* ---------- storage: REST API (/api) + polling, localStorage fallback ---------- */
 let db={version:1,sites:[]},activeId=null,view='portfolio',F={q:'',act:'',stage:'',status:'',city:'',type:'',owner:'',partner:''},sortKey='stage',loaded=false,mode='none',canWrite=true,me={email:'',role:''};
@@ -1999,7 +2000,7 @@ function migrateSite(s){
   if(!s.recordDate)s.recordDate=String(s.createdAt||'').slice(0,10);
   s.nextAction=nextStageOf(s);
   if(s.amg&&s.amg.scores){const dn=amgScore(s);if(dn.complete){s.score=dn.total;s.scoreSrc='amg';}}
-  for(const k of ['phone','nextAction','nextActionDate','blocker','blockerTr','statusTr','needs','siteFiles','manHours','evseKw','pvbess','approvalDate','cpoPartner'])if(s[k]==null)s[k]='';
+  for(const k of ['phone','nextAction','nextActionDate','blocker','blockerTr','statusTr','needs','siteFiles','manHours','evseKw','pvbess','approvalDate','cpoPartner','unitNote'])if(s[k]==null)s[k]='';
   if(s.score==null||!Number.isFinite(+s.score)||s.score==='')s.score='';
   s.fx=s.fx||{};
   s.fin={...FIN_DEFAULT,...(s.fin||{})};syncEko(s.fin);
@@ -2388,6 +2389,7 @@ function renderLocations(){
       <button type="button" id="grpGo" class="save grp-go" hidden>Seçilenleri Gruplandır</button>
       <button type="button" id="locClear" class="ghost" hidden>Filtreleri Temizle</button>
       ${isRO()?'':'<button type="button" class="primary" id="locAdd" style="margin-left:auto">+ Yeni Fırsat Ekle</button>'}
+      ${me.owner?'<button type="button" id="locImport">Excel İçe Aktar</button>':''}
     </div>
     <div class="ovw-grid"><div><div class="scroll"><table class="portfolio ovwtbl loclist m-cards"><thead><tr><th>Fırsat Kodu</th><th class="c-msg" aria-label="Şirket içi bilgilendirme"></th><th>Fırsat</th><th>Aşama</th><th>İl / İlçe</th><th class="sp"></th><th>Sorumlu</th><th>Referans</th><th class="num">DC Ünite</th><th class="num">DC kW</th><th class="num">AC Ünite</th><th class="num">AC kW</th><th class="num">Soket</th><th class="num">Skor</th><th>Durum</th><th class="num">Toplam kW</th><th>Güncelleme</th></tr></thead><tbody id="locRows"></tbody><tfoot id="locFoot"></tfoot></table></div><div id="locPager"></div></div><div class="kpi-col" id="locKpi"></div></div></section>`;
   paintLocRows();
@@ -2926,6 +2928,7 @@ function renderSite(){
   <tbody id="unitBody">${s.units.map(u=>unitRow(u)).join('')||`<tr><td colspan="7" style="color:var(--muted);padding:14px 6px">Henüz ünite yok. Aşağıdan DC veya AC ünite ekleyin.</td></tr>`}</tbody>
   <tfoot id="unitFoot"></tfoot></table></div>
   <div class="unit-actions"><button id="addDC">+ DC ünite</button><button id="addAC">+ AC ünite</button><button id="addCab">+ Dağıtım Kabini</button><button id="addCat" type="button">Katalogdan Seç</button></div>
+  <label class="notes-fill">Açıklama<textarea data-f="unitNote" rows="3" maxlength="2000">${esc(s.unitNote)}</textarea></label>
   <div class="capacity">
     <div class="cap-head"><strong>Şebeke Kapasitesi</strong><span id="capstat"></span></div>
     <div id="capview">
