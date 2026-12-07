@@ -49,7 +49,6 @@
   let detail = null, openId = '', tab = 'info', openSeq = 0;
 
   const sumOf = (list) => list.reduce((T, r) => { T.dcU += r.dcUnits; T.acU += r.acUnits; T.dcKw += r.dcKw; T.acKw += r.acKw; T.sock += r.sockets; return T; }, { dcU: 0, acU: 0, dcKw: 0, acKw: 0, sock: 0 });
-  const mkTile = (l, v, u) => `<div class="mk"><span>${l}</span><strong>${v}${u ? `<small>${u}</small>` : ''}</strong></div>`;
   const barRow = (l, v, max, c, sub, go) => `<div class="hb"${go ? ` data-dgo="${esc(go)}" role="button" tabindex="0"` : ''}><span class="hb-l">${l}</span><span class="hb-t"><i style="width:${max ? Math.max(v ? 2 : 0, v / max * 100) : 0}%;background:${c}"></i></span><span class="hb-v">${v}${sub ? `<small>${sub}</small>` : ''}</span></div>`;
 
   // ---------- Ana Sayfa: ana uygulamadaki dört kart ----------
@@ -114,10 +113,6 @@
     $('locRows').innerHTML = cut.length ? rowsHtml
       : `<tr><td colspan="14" class="note" style="padding:24px;text-align:center">${rows.length ? 'Bu filtrelere uyan proje yok.' : 'Henüz referansınızla kayıtlı proje yok.'}</td></tr>`;
     $('locFoot').innerHTML = `<tr><td colspan="3">Toplam</td><td></td><td></td><td class="sp"></td><td class="num">${T.dcU}</td><td class="num">${df.format(T.dcKw)}</td><td class="num">${T.acU}</td><td class="num">${df.format(T.acKw)}</td><td class="num">${T.sock}</td><td></td><td class="num">${df.format(T.dcKw + T.acKw)}</td><td></td></tr>`;
-    const active = rows.filter(isOpen).length;
-    const half = (k, l, n) => `<button type="button" data-act="${k}" aria-pressed="${F.act === k}"><span>${l}</span><strong>${n}</strong></button>`;
-    $('locKpi').innerHTML = `<div class="mk"><span>Nitelikli Müşteri</span><strong>${rows.length}</strong></div><div class="mk split">${half('active', 'Aktif', active)}${half('passive', 'Pasif', rows.length - active)}</div>`
-      + mkTile('DC Ünite', T.dcU) + mkTile('AC Ünite', T.acU) + mkTile('Toplam Ünite', T.dcU + T.acU) + mkTile('Toplam Soket', T.sock) + mkTile('Toplam Güç', nf.format(T.dcKw + T.acKw), 'kW');
     $('locPager').innerHTML = pages > 1 ? `<div class="pager no-print">${Array.from({ length: pages }, (_, i) => `<button type="button" data-page="${i + 1}" class="${i + 1 === page ? 'primary' : ''}">${i + 1}</button>`).join(' ')}</div>` : '';
     $('locClear').hidden = !hasFilter();
   }
@@ -130,7 +125,7 @@
       ${sel('Aşama', 'stage', STAGES.map(([k, t]) => [k, k + ' ' + t]))}${sel('Durum', 'status', uniq('status').map((v) => [v, v]))}${sel('Şehir', 'city', uniq('city').map((v) => [v, v]))}${sel('Saha Tipi', 'type', uniq('type').map((v) => [v, v]))}
       <label class="lf">Sırala<select data-lf="sort">${Object.entries(SORTS).map(([k, [t]]) => opt(k, F.sort, t)).join('')}</select></label>
       <button type="button" id="locClear" class="ghost" hidden>Filtreleri Temizle</button></div>`;
-    $('view').innerHTML = `<section class="box"><div class="ovw-grid"><div><div class="scroll"><table class="portfolio ovwtbl loclist ptlist"><thead><tr><th>Proje Kodu</th><th>Proje</th><th>Aşama</th><th>İl / İlçe</th><th>Saha Tipi</th><th class="sp"></th><th class="num">DC Ünite</th><th class="num">DC kW</th><th class="num">AC Ünite</th><th class="num">AC kW</th><th class="num">Soket</th><th>Durum</th><th class="num">Toplam kW</th><th>Güncelleme</th></tr></thead><tbody id="locRows"></tbody><tfoot id="locFoot"></tfoot></table></div><div id="locPager"></div></div><div class="kpi-col" id="locKpi"></div></div></section>`;
+    $('view').innerHTML = `<section class="box"><div><div class="scroll"><table class="portfolio ovwtbl loclist ptlist"><thead><tr><th>Proje Kodu</th><th>Proje</th><th>Aşama</th><th>İl / İlçe</th><th>Saha Tipi</th><th class="sp"></th><th class="num">DC Ünite</th><th class="num">DC kW</th><th class="num">AC Ünite</th><th class="num">AC kW</th><th class="num">Soket</th><th>Durum</th><th class="num">Toplam kW</th><th>Güncelleme</th></tr></thead><tbody id="locRows"></tbody><tfoot id="locFoot"></tfoot></table></div><div id="locPager"></div></div></section>`;
     paintRows();
   }
 
@@ -277,8 +272,6 @@
     if (t.closest('#ovwFlt')) { noPassive = !noPassive; return paintHome(); }
     const g = t.closest('[data-dgo]');
     if (g) { const [k, ...v] = g.dataset.dgo.split(':'); Object.assign(F, { q: '', act: '', stage: '', status: '', city: '', type: '' }); F[k] = v.join(':'); return go('list'); }
-    const a = t.closest('#locKpi [data-act]');
-    if (a) { F.act = F.act === a.dataset.act ? '' : a.dataset.act; page = 1; return paintRows(); }
     const p = t.closest('[data-page]');
     if (p) { page = +p.dataset.page; return paintRows(); }
     if (t.closest('#lfToggle')) { const bar = t.closest('.locbar'); t.closest('#lfToggle').setAttribute('aria-expanded', String(bar.classList.toggle('lf-open'))); return; }

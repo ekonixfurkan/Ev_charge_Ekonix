@@ -2350,7 +2350,7 @@ const fmtDate=v=>{if(!v)return '';const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(Strin
 function paintLocRows(){
   const list=arrangeGroups(visibleSites()),pi=pageOf(list,'loc');
   $('locRows').innerHTML=list.length?locRowsHtml(pi.rows,list):'<tr><td colspan="17" class="note" style="padding:24px;text-align:center">Bu filtrelere uyan proje yok.</td></tr>';
-  const T=sumOf(list);$('locFoot').innerHTML=locFootHtml(T);$('locKpi').innerHTML=legendHtml()+kpiTilesHtml(T);
+  const T=sumOf(list);$('locFoot').innerHTML=locFootHtml(T);
   $('locPager').innerHTML=pagerHtml('loc',pi);
   $('locClear').hidden=!hasFilter();{const tg=$('lfToggle');if(tg)tg.classList.toggle('on',hasFilter());}paintGrpBar();
 }
@@ -2376,7 +2376,7 @@ function renderLocations(){
       <button type="button" id="locClear" class="ghost" hidden>Filtreleri Temizle</button>
       ${isRO()?'':'<button type="button" class="primary" id="locAdd" style="margin-left:auto">+ Yeni Fırsat Ekle</button>'}
     </div>
-    <div class="ovw-grid"><div><div class="scroll"><table class="portfolio ovwtbl loclist m-cards"><thead><tr><th>Fırsat Kodu</th><th class="c-msg" aria-label="Şirket içi bilgilendirme"></th><th>Fırsat</th><th>Aşama</th><th>İl / İlçe</th><th class="sp"></th><th>Sorumlu</th><th>Referans</th><th class="num">DC Ünite</th><th class="num">DC kW</th><th class="num">AC Ünite</th><th class="num">AC kW</th><th class="num">Soket</th><th class="num">Skor</th><th>Durum</th><th class="num">Toplam kW</th><th>Güncelleme</th></tr></thead><tbody id="locRows"></tbody><tfoot id="locFoot"></tfoot></table></div><div id="locPager"></div></div><div class="kpi-col" id="locKpi"></div></div></section>`;
+    <div><div class="scroll"><table class="portfolio ovwtbl loclist m-cards"><thead><tr><th>Fırsat Kodu</th><th class="c-msg" aria-label="Şirket içi bilgilendirme"></th><th>Fırsat</th><th>Aşama</th><th>İl / İlçe</th><th class="sp"></th><th>Sorumlu</th><th>Referans</th><th class="num">DC Ünite</th><th class="num">DC kW</th><th class="num">AC Ünite</th><th class="num">AC kW</th><th class="num">Soket</th><th class="num">Skor</th><th>Durum</th><th class="num">Toplam kW</th><th>Güncelleme</th></tr></thead><tbody id="locRows"></tbody><tfoot id="locFoot"></tfoot></table></div><div id="locPager"></div></div></section>`;
   paintLocRows();
 }
 // Süzgeç çubuğu (.locbar) sayfa başlığıyla aynı satıra, üst çubuğa taşınır (tüm sayfalarda).
