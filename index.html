@@ -559,12 +559,7 @@ table.portfolio.notif-tbl :is(th,td){min-width:0}
 .fl-up.bad small{color:var(--no)}
 /* ---------- İş Takibi ---------- */
 #view .wk-sm{min-height:34px;padding:0 12px;font-size:12px;display:inline-flex;align-items:center;gap:6px}
-.wk-page{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
 .wk-main{min-width:0}
-.wk-hubs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
-#view .wk-hub{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px;min-height:0;height:auto}
-#view .wk-hub .ct-ic{width:38px;height:38px}
-#view .wk-hub .ct-tx{flex:1 1 130px}#view .wk-hub .ct-tx b{font-size:15px}
 .wk-chips{display:flex;flex-wrap:wrap;gap:6px}
 .wk-big{display:flex;align-items:baseline;gap:5px;min-width:62px;justify-content:flex-end;font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--navy)}
 .wk-big small{font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
@@ -580,11 +575,17 @@ ms-pick .ms-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ms-warn{margin-top:6px;padding:8px 10px;border:1px solid var(--risk);border-radius:var(--radius);background:var(--card);font-size:12px;color:var(--ink);text-transform:none;letter-spacing:0}.ms-warn b{display:block;font-weight:700}.ms-warn div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ms-warn button,#wkDlg .ms-warn button{min-height:30px;padding:3px 10px;border:1px solid var(--hair-strong);border-radius:var(--radius);background:var(--soft);color:var(--ink);font-size:12px;font-weight:600;text-align:left}.ms-warn button:hover{border-color:var(--navy);background:var(--navy-soft)}.ms-warn [data-wncancel]{background:transparent;border-color:transparent;color:var(--muted)}
 .pl-task .pl-meta{flex-wrap:wrap}.pl-task .pl-meta ms-pick{order:9;flex:0 0 100%}.pl-task .pl-meta .ghost{margin-left:auto}.ms-lb{margin-bottom:10px}#ntDlg .ms-lb{margin-top:8px}
 .wk-avs{display:inline-flex;flex:none}.wk-avs .wk-av+.wk-av{margin-left:-8px;border:2px solid var(--card)}#wkDlg .wk-mv{flex:none;min-width:34px;padding:0 8px}
-.wk-topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
-#view .wk-topic{flex-direction:row;align-items:center;gap:10px;min-height:0;height:auto;padding:9px 12px}
-#view .wk-topic .ct-tx{text-align:right;justify-items:end}
-#view .wk-topic .ct-ic{width:34px;height:34px}
-#view .wk-topic .ct-tx b{font-size:12.5px;line-height:1.3}
+.wk-switch{display:flex;gap:4px;margin-bottom:14px;border-bottom:1px solid var(--hair-strong)}
+#view .wk-sw{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;font-size:14px;font-weight:700;color:var(--muted)}
+#view .wk-sw.on{border-bottom-color:var(--navy);color:var(--navy)}
+.wk-sw b,.wk-topic b{font-size:12px;font-variant-numeric:tabular-nums}.wk-sw i,.wk-topic i{font-style:normal;font-size:11px;font-weight:700;color:var(--no);border:1px solid var(--no);border-radius:99px;padding:0 6px;line-height:16px}
+.wk-split{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px;min-height:calc(100vh - 200px)}
+.box.wk-topics{display:flex;flex-direction:column;margin:0;padding:12px 0}.wk-topics h3{margin:0 14px 6px}
+#view .wk-topic{display:flex;align-items:center;gap:8px;width:100%;height:auto;min-height:36px;padding:7px 14px;border:0;border-left:3px solid transparent;border-radius:0;background:transparent;text-align:left;font-size:12.5px;font-weight:600;color:var(--ink)}
+#view .wk-topic:hover{background:var(--navy-soft)}#view .wk-topic.on{background:var(--navy-soft);border-left-color:var(--navy);color:var(--navy)}
+.wk-topic span{flex:1;min-width:0}
+.wk-tacts{display:grid;gap:6px;margin-top:auto;padding:12px 14px 0}
+.wk-when{white-space:nowrap}.wk-when.late{color:var(--no);font-weight:700}.wk-when.soon{color:var(--risk)}.wk-when.late small{color:var(--no)}
 .wk-late{color:var(--no);font-weight:700}
 .wk-panel{padding:0!important;margin:0!important}
 .wk-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--hair)}
@@ -609,16 +610,13 @@ ms-pick .ms-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk-due{display:flex;align-items:center;gap:10px}
 .wk-empty{margin:0;padding:26px 14px;text-align:center;font-size:12px;color:var(--muted)}
 
-.wk-page>.wk-side{position:sticky;top:72px;max-height:calc(100vh - 96px);display:flex;flex-direction:column;padding:0!important;margin:0!important}
 .wk-me{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
 .wk-me .wk-av{width:38px;height:38px;font-size:13px;background:var(--navy);color:#fff}
 .wk-me b{display:block;font-size:14px}.wk-me small{font-size:11.5px;color:var(--muted)}
 .wk-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:0 16px 8px;border:1px solid var(--hair);border-radius:var(--radius)}
 .wk-stats div{padding:8px 6px;text-align:center;border-right:1px solid var(--hair)}.wk-stats div:last-child{border-right:0}
 .wk-stats b{display:block;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--c)}.wk-stats small{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.wk-side .wk-tabs{margin:0;padding:0 16px;border-bottom:1px solid var(--hair)}
 .wk-scroll{overflow:auto;padding:4px 0 10px}
-.wk-group{margin:10px 16px 4px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 #view .wk-item{display:flex;align-items:center;gap:12px;width:100%;height:auto;min-height:0;padding:8px 16px;border:0;border-radius:0;background:transparent;text-align:left;font-weight:400;color:var(--ink)}
 #view .wk-item:hover{background:var(--navy-soft)}
 .wk-item .x{flex:1;min-width:0}.wk-item .x b{display:block;font-size:12.5px;font-weight:600;line-height:1.35}
@@ -641,11 +639,9 @@ ms-pick .ms-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk-link{display:block;margin-top:6px}
 #wkDlg{width:min(620px,94vw)}#wkDlg textarea{width:100%;resize:vertical;font-family:var(--font)}.wk-trow{display:flex;gap:8px;margin-bottom:8px}#wkDlg .wk-trow input{flex:1}#wkDlg .wk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}#wkDlg .full{grid-column:1/-1}
 @media (max-width:1500px){.wk-detail{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:1700px){.wk-page{grid-template-columns:minmax(0,1fr) 300px}.wk-tbl col:nth-child(1){width:38%!important}.wk-tbl col:nth-child(2){width:23%!important}.wk-tbl col:nth-child(3){width:18%!important}.wk-tbl col:nth-child(4){width:21%!important}.wk-tbl col:nth-child(5),.wk-tbl th:nth-child(5),.wk-tbl td:nth-child(5){display:none}}
-@media (max-width:1250px){.wk-page{grid-template-columns:minmax(0,1fr)}.wk-page>.wk-side{position:static;max-height:none}}
-@media (max-width:900px){.wk-hubs{grid-template-columns:minmax(0,1fr)}.wk-topics{grid-template-columns:repeat(2,minmax(0,1fr))}.wk-steps{grid-template-columns:repeat(1,minmax(0,1fr))}
+@media (max-width:900px){.wk-split{grid-template-columns:minmax(0,1fr);min-height:0}.wk-tacts{margin-top:8px}.wk-steps{grid-template-columns:repeat(1,minmax(0,1fr))}
 .wk-tbl thead{display:none}.wk-tbl,.wk-tbl tbody,.wk-tbl tr,.wk-tbl td{display:block;width:100%}.wk-tbl tr{border-bottom:1px solid var(--hair-strong);padding:6px 0}.wk-tbl td{border:0;padding:4px 14px}#wkDlg .wk-grid{grid-template-columns:minmax(0,1fr)}}
-#view .wk-side .wk-tabs button{flex:none}.wk-main .pl-board{margin-top:0}
+.wk-main .pl-board{margin-top:0}
 .locbar .wk-acts{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
 .pl-chips{display:flex;gap:8px;flex-wrap:wrap}
 .pl-chip{display:inline-flex;align-items:baseline;gap:6px;padding:4px 12px;border:1px solid var(--hair);border-radius:999px;background:var(--soft);font-size:11px;font-weight:500;color:var(--muted)}
@@ -4745,7 +4741,7 @@ const WK_ICON={all:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" 
   site:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
   chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>',
   back:'<path d="m15 18-6-6 6-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="m5 12 5 5L20 7"/>'};
-const wk={names:[],hub:'konu',topic:'',person:'',q:'',show:'open',open:'',side:'mine',topics:[],items:[],loaded:false,err:'',me:'',owner:false,importing:false};
+const wk={names:[],hub:'konu',topic:'',person:'',q:'',show:'open',open:'',topics:[],items:[],loaded:false,err:'',me:'',owner:false,importing:false};
 try{if(localStorage.getItem('saha-is-hub')==='proje')wk.hub='proje';}catch(e){}
 function wkHub(h){wk.hub=h;wk.open='';try{localStorage.setItem('saha-is-hub',h);}catch(e){}}
 const wkSvg=(k,n)=>`<svg viewBox="0 0 24 24" width="${n||22}" height="${n||22}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WK_ICON[k]||WK_ICON.other}</svg>`;
@@ -4755,7 +4751,6 @@ const wkTone=due=>!due?'none':due<todayStr()?'late':due<=plAddDays(todayStr(),2)
 const wkDate=due=>`<span class="wk-date ${wkTone(due)}">${due?`<b>${due.slice(8)}</b><small>${esc(new Date(due+'T12:00:00').toLocaleDateString(LOC,{month:'short'}).replace('.',''))}</small>`:'<b>–</b><small>Tarih</small>'}</span>`;
 const wkAv=n=>`<i class="wk-av${n?'':' no'}" translate="no" title="${esc(n||'')}">${n?esc(String(n).split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toLocaleUpperCase('tr')):'?'}</i>`;
 const wkLate=x=>!!x.due&&x.due<todayStr();
-const wkWeek=x=>!!x.due&&x.due>=todayStr()&&x.due<=plAddDays(todayStr(),7);
 const wkTopic=id=>wk.topics.find(t=>t.id===id);
 const wkTopicName=c=>{const t=wkTopic(c.topicId);return t?t.name:'';};
 const wkCur=()=>wk.items.find(c=>c.id===wk.open);
@@ -4788,41 +4783,49 @@ async function wkImport(){
   }catch(e){toast(e.message);}
   wk.importing=false;
 }
-function wkHubCard(key,icon,title,items){
-  const late=items.filter(wkLate).length,week=items.filter(wkWeek).length,rest=items.length-late-week;
-  const parts=[[late,'var(--no)','Gecikmiş'],[week,'var(--risk)','Bu Hafta'],[rest,'var(--navy)','Diğer']];
-  return `<button type="button" class="comp-tile wk-hub${wk.hub===key?' on':''}" data-wkhub="${key}" aria-pressed="${wk.hub===key}"><span class="ct-ic">${wkSvg(icon,20)}</span><span class="ct-tx"><b>${title}</b></span>
-    <span class="wk-chips">${parts.map(([n,c,l])=>`<span class="badge" style="--c:${n?c:'var(--muted)'}">${n} ${l}</span>`).join('')}</span><span class="wk-big">${items.length}<small>Açık</small></span></button>`;
+// Üstteki geçiş: Genel Konular / Proje Görevleri
+function wkTab(key,title,items){
+  const late=items.filter(wkLate).length;
+  return `<button type="button" class="wk-sw${wk.hub===key?' on':''}" data-wkhub="${key}" aria-pressed="${wk.hub===key}"><span>${title}</span><b>${items.length}</b>${late?`<i title="Gecikmiş">${late}</i>`:''}</button>`;
 }
 function wkTiles(){
   const open=wk.items.filter(c=>c.col!=='bitti');
-  return [['','Tüm Konular','all'],...wk.topics.map(t=>[t.id,t.name,t.name])].map(([id,name,icon])=>{
+  return [['','Tüm Konular'],...wk.topics.map(t=>[t.id,t.name])].map(([id,name])=>{
     const l=open.filter(c=>!id||c.topicId===id),late=l.filter(wkLate).length;
-    return `<button type="button" class="comp-tile wk-topic${wk.topic===id?' on':''}" data-wktopic="${esc(id)}"${wk.owner&&id?' draggable="true" title="Sıralamak için sürükleyin"':''}><span class="ct-ic">${wkSvg(icon,17)}</span><span class="ct-tx"><b>${esc(name)}</b><small>${l.length} Açık${late?` · <span class="wk-late">${late} Gecikmiş</span>`:''}</small></span></button>`;
+    return `<button type="button" class="wk-topic${wk.topic===id?' on':''}" data-wktopic="${esc(id)}"${wk.owner&&id?' draggable="true" title="Sıralamak için sürükleyin"':''}><span>${esc(name)}</span>${late?`<i title="Gecikmiş">${late}</i>`:''}<b>${l.length}</b></button>`;
   }).join('');
+}
+function wkFeed(){
+  const q=wk.q.toLocaleLowerCase('tr');
+  const feed=wk.items.filter(c=>(!wk.topic||c.topicId===wk.topic)&&(!wk.person||msHas(c.owner,wk.person)))
+    .flatMap(c=>c.log.map((x,i)=>({...x,c,i}))).filter(x=>!q||`${x.c.title} ${x.t} ${x.byName}`.toLocaleLowerCase('tr').includes(q))
+    .sort((a,b)=>b.d.localeCompare(a.d)||b.i-a.i).slice(0,40);
+  return feed.map(x=>`<button type="button" class="wk-item" data-wkgo="konu:${esc(x.c.id)}"><span class="wk-feed">${wkAv(x.byName)}<span><span class="x"><b translate="no">${esc(x.c.title)}</b><small translate="no">${esc(x.byName)} · ${esc(fmtDay(x.d))}</small></span><p translate="no">${esc(x.t)}</p></span></span></button>`).join('')||'<p class="wk-empty">Henüz gelişme yok.</p>';
 }
 function wkRows(){
   if(wk.show==='deleted'&&wk.owner)return wkDelHtml(['work','worktopic'],wk.q);
+  if(wk.show==='feed')return wkFeed();
   const q=wk.q.toLocaleLowerCase('tr');
   const list=wk.items.filter(c=>(!wk.topic||c.topicId===wk.topic)&&(wk.show==='done'?c.col==='bitti':wk.show==='wait'?c.col==='bekle':c.col!=='bitti')
       &&(!wk.person||msHas(c.owner,wk.person))&&(!q||`${c.title} ${c.wait} ${c.ownerName}`.toLocaleLowerCase('tr').includes(q)))
     .sort((a,b)=>(a.col==='sonra')-(b.col==='sonra')||(a.due||'9999').localeCompare(b.due||'9999')||wkDays(b.touched)-wkDays(a.touched));
   if(!list.length)return '<p class="wk-empty">Bu görünümde görev yok.</p>';
   const rows=list.map(c=>{
-    const last=c.log[c.log.length-1],idle=wkDays(c.touched),col=WK_COLS.find(x=>x[0]===c.col)||WK_COLS[0],stale=idle>=WK_STALE&&c.col!=='bitti';
-    return `<tr tabindex="0" data-wkopen="${esc(c.id)}"><td><b translate="no">${esc(c.title)}</b><small><span>${esc(wkTopicName(c)||'Konusuz')}</span>${last?`<span translate="no"> · ${esc(last.t.slice(0,70))}</span>`:''}</small></td>
-      <td><span class="badge" style="--c:${col[2]}">${col[1]}</span>${c.col==='bekle'&&c.wait?`<small translate="no">${esc(c.wait)}</small>`:''}</td>
+    const last=c.log[c.log.length-1],col=WK_COLS.find(x=>x[0]===c.col)||WK_COLS[0],done=c.col==='bitti',stale=!done&&wkDays(c.touched)>=WK_STALE;
+    const sub=[wk.topic?'':`<span>${esc(wkTopicName(c)||'Konusuz')}</span>`,last?`<span translate="no">${esc(last.t.slice(0,90))}</span>`:'',stale?'<span class="wk-late">Uzun Süredir Hareketsiz</span>':''].filter(Boolean).join(' · ');
+    const day=c.due?new Date(c.due+'T12:00:00').toLocaleDateString(LOC,{day:'numeric',month:'short'}):'';
+    return `<tr tabindex="0" data-wkopen="${esc(c.id)}"><td><b translate="no">${esc(c.title)}</b>${sub?`<small>${sub}</small>`:''}</td>
       <td><span class="wk-who"><span class="wk-avs">${(c.ownerName||'').split(', ').map(wkAv).join('')}</span>${c.ownerName?`<span translate="no">${esc(c.ownerName)}</span>`:'<span>Atanmamış</span>'}</span></td>
-      <td><span class="wk-due">${wkDate(c.due)}<span class="${wkLate(c)&&c.col!=='bitti'?'wk-late':''}">${c.col==='bitti'?'Tamamlandı':wkRel(c.due)||'Tarihsiz'}</span></span></td>
-      <td>${idle<=0?'Bugün':idle===1?'Dün':idle+' Gün Önce'}<small class="${stale?'wk-late':''}">${stale?'Uzun Süredir Hareketsiz':c.log.length+' Gelişme'}</small></td></tr>`;}).join('');
-  return `<table class="wk-tbl"><colgroup><col style="width:36%"><col style="width:18%"><col style="width:17%"><col style="width:16%"><col style="width:13%"></colgroup><thead><tr><th>Görev</th><th>Durum</th><th>Sorumlu</th><th>Son Tarih</th><th>Son Hareket</th></tr></thead><tbody>${rows}</tbody></table>`;
+      <td class="wk-when ${done?'':wkTone(c.due)}">${day?`<span>${esc(day)}</span>`:''}<small>${done?'Tamamlandı':wkRel(c.due)||'Tarihsiz'}</small></td>
+      <td><span class="badge" style="--c:${col[2]}">${col[1]}</span>${c.col==='bekle'&&c.wait?`<small translate="no">${esc(c.wait)}</small>`:''}</td></tr>`;}).join('');
+  return `<table class="wk-tbl"><colgroup><col style="width:50%"><col style="width:20%"><col style="width:16%"><col style="width:14%"></colgroup><thead><tr><th>Görev</th><th>Sorumlu</th><th>Son Tarih</th><th>Durum</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 function wkList(){
   const owners=[...new Map(wk.items.filter(c=>c.owner).flatMap(c=>{const e=c.owner.split(','),n=(c.ownerName||'').split(', ');return e.map((v,i)=>{const p=people.find(x=>x.email===v);return [v,(p&&p.name)||(e.length===n.length&&n[i])||v];});})).entries()].sort((a,b)=>a[1].localeCompare(b[1],'tr'));
-  return `<div class="wk-topics">${wkTiles()}</div><section class="box wk-panel"><div class="wk-tools"><span class="wk-tabs">${[['open','Açık'],['wait','Dönüş Beklenen'],['done','Tamamlanan'],...(wk.owner?[['deleted','Silinen']]:[])].map(([k,t])=>`<button type="button" class="${wk.show===k?'on':''}" data-wkshow="${k}">${t}</button>`).join('')}</span>
+  return `<div class="wk-split"><nav class="box wk-topics" aria-label="Konular"><h3>Konular</h3>${wkTiles()}${isRO()?'':'<div class="wk-tacts"><button type="button" class="primary wk-sm" data-wknewtopic>+ Yeni Konu</button><button type="button" class="ghost wk-sm" data-wktopics>Konuları Düzenle</button></div>'}</nav><section class="box wk-panel"><div class="wk-tools"><span class="wk-tabs">${[['open','Açık'],['wait','Dönüş Beklenen'],['done','Tamamlanan'],['feed','Son Gelişmeler'],...(wk.owner?[['deleted','Silinen']]:[])].map(([k,t])=>`<button type="button" class="${wk.show===k?'on':''}" data-wkshow="${k}">${t}</button>`).join('')}</span>
     <input type="search" id="wkQ" value="${esc(wk.q)}" placeholder="Görev ya da kişi ara…" autocomplete="off" aria-label="Ara">
     <select id="wkPerson" aria-label="Kişi"><option value="">Herkes</option>${owners.map(([v,n])=>`<option value="${esc(v)}" translate="no" ${wk.person===v?'selected':''}>${esc(n)}</option>`).join('')}</select>
-    ${isRO()?'':`<button type="button" class="primary wk-sm" data-wknew>${wkSvg('plus',15)} Yeni Görev</button>`}</div><div id="wkRows">${wkRows()}</div></section>`;
+    ${isRO()?'':`<button type="button" class="primary wk-sm" data-wknew>${wkSvg('plus',15)} Yeni Görev</button>`}</div><div id="wkRows">${wkRows()}</div></section></div>`;
 }
 function wkDetail(c){
   const ro=isRO()?'disabled':'';
@@ -4839,24 +4842,10 @@ function wkDetail(c){
       <label>Son Tarih<input type="date" data-wkf="due" value="${esc(c.due)}" ${ro}></label>
       ${wk.owner?'<button type="button" class="danger wk-sm" data-wkdelete>Görevi Sil</button>':''}</section></div>`;
 }
-function wkSide(){
-  const all=[...wkKonuItems(),...wkProjItems()],m=all.filter(x=>x.mine),today=todayStr(),end=plAddDays(today,7);
-  const late=m.filter(wkLate),now=m.filter(x=>x.due===today),week=m.filter(x=>x.due>today&&x.due<=end),later=m.filter(x=>!x.due||x.due>end);
-  const row=x=>`<button type="button" class="wk-item" data-wkgo="${x.kind}:${esc(x.id)}">${wkDate(x.due)}<span class="x"><b translate="no">${esc(x.title)}</b><small>${wkSvg(x.kind==='proje'?'site':'chat',12)}<span>${esc(x.src)}</span>${wkLate(x)?`<span class="wk-late">${wkRel(x.due)}</span>`:''}</small></span></button>`;
-  const group=(t,l)=>l.length?`<p class="wk-group">${t}</p>${l.sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).map(row).join('')}`:'';
-  const feed=wk.items.flatMap(c=>c.log.map((x,i)=>({...x,c,i}))).sort((a,b)=>b.d.localeCompare(a.d)||b.i-a.i).slice(0,15);
-  const bodyHtml=wk.side==='mine'
-    ?(group('Gecikenler',late)+group('Bugün',now)+group('Bu Hafta',week)+group('Sonrası ve Tarihsiz',later)||'<p class="wk-empty">Sana atanmış açık iş yok.</p>')
-    :(feed.map(x=>`<button type="button" class="wk-item" data-wkgo="konu:${esc(x.c.id)}"><span class="wk-feed">${wkAv(x.byName)}<span><span class="x"><b translate="no">${esc(x.c.title)}</b><small translate="no">${esc(x.byName)} · ${esc(fmtDay(x.d))}</small></span><p translate="no">${esc(x.t)}</p></span></span></button>`).join('')||'<p class="wk-empty">Henüz gelişme yok.</p>');
-  return `<div class="wk-me">${wkAv((me&&me.name)||'')}<div><b translate="no">${esc((me&&me.name)||'')}</b><small>${esc(new Date().toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'}))}</small></div></div>
-    <div class="wk-stats"><div style="--c:var(--no)"><b>${late.length}</b><small>Geciken</small></div><div style="--c:var(--risk)"><b>${now.length+week.length}</b><small>Bu Hafta</small></div><div style="--c:var(--navy)"><b>${m.length}</b><small>Toplam</small></div></div>
-    <div class="wk-tabs">${[['mine','Bana Atananlar'],['feed','Son Gelişmeler']].map(([k,t])=>`<button type="button" class="${wk.side===k?'on':''}" data-wkside="${k}">${t}</button>`).join('')}</div><div class="wk-scroll">${bodyHtml}</div>`;
-}
-// Üstteki iki kutu ve sağ panel; liste/pano ayrı çizilir.
+// Üstteki geçiş; liste ayrı çizilir.
 function wkPaintTop(){
   if(view!=='work')return;
-  const h=$('wkHubs');if(h)h.innerHTML=wkHubCard('proje','site','Proje Görevleri',wkProjItems())+wkHubCard('konu','chat','Genel Konular',wkKonuItems());
-  const s=$('wkSidePane');if(s)s.innerHTML=wkSide();
+  const h=$('wkHubs');if(h)h.innerHTML=wkTab('konu','Genel Konular',wkKonuItems())+wkTab('proje','Proje Görevleri',wkProjItems());
 }
 function wkPaint(){
   if(view!=='work')return;
@@ -4870,8 +4859,7 @@ function wkPaint(){
 }
 async function renderWork(){
   if(mode!=='cloud'){$('view').innerHTML='<section class="box"><h3>İş Takibi</h3><p class="note">İş Takibi için sunucu bağlantısı gerekli.</p></section>';return;}
-  const acts=wk.hub==='konu'&&!isRO()?'<div class="locbar no-print"><span class="wk-acts"><button type="button" class="ghost" data-wktopics>Konuları Düzenle</button><button type="button" class="primary" data-wknewtopic>+ Yeni Konu</button></span></div>':'';
-  $('view').innerHTML=`${acts}<div class="wk-page"><div class="wk-main"><div class="wk-hubs" id="wkHubs"></div><div id="wkMain"></div></div><div class="box wk-side" id="wkSidePane" role="complementary" aria-label="Bana Atananlar"></div></div>`;
+  $('view').innerHTML=`<div class="wk-main"><div class="wk-switch" id="wkHubs"></div><div id="wkMain"></div></div>`;
   wkPaint();
   if(!people.length)loadPeople().then(()=>{if(view==='work'&&wk.hub==='konu')wkPaint();});
   if(wk.hub==='proje')renderPlanner();else if(!pl.loaded)loadTasks().then(wkPaintTop).catch(()=>{});
@@ -4979,7 +4967,6 @@ document.addEventListener('click',async e=>{
   if((x=hit('data-wkhub'))){if(wk.hub!==x.dataset.wkhub){wkHub(x.dataset.wkhub);render();}}
   else if((x=hit('data-wktopic'))){wk.topic=x.dataset.wktopic;wkPaint();}
   else if((x=hit('data-wkshow'))){wk.show=x.dataset.wkshow;wkPaint();if(wk.show==='deleted'){wkdel.items=null;wkDelLoad();}}
-  else if((x=hit('data-wkside'))){wk.side=x.dataset.wkside;wkPaintTop();}
   else if((x=hit('data-wkopen'))){wk.open=x.dataset.wkopen;wkPaint();window.scrollTo(0,0);}
   else if((x=hit('data-wkgo'))){
     const i=x.dataset.wkgo.indexOf(':'),kind=x.dataset.wkgo.slice(0,i),id=x.dataset.wkgo.slice(i+1);

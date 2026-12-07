@@ -12,6 +12,7 @@ window.I18N_ZH = {
     "Fırsat Kodu": "商机编号",
     "Yeni fırsat eklendi": "已添加新商机",
     "Fırsatlar": "商机",
+    "Konular": "主题",
     "Açık Görev": "待办任务",
     "Bana Atanan": "指派给我",
     "Süreçte": "进行中",

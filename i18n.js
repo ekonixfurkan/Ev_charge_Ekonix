@@ -32,6 +32,7 @@
     "Fırsat Kodu": "Opportunity Code",
     "Yeni fırsat eklendi": "New opportunity added",
     "Fırsatlar": "Opportunities",
+    "Konular": "Topics",
     "Açık Görev": "Open Tasks",
     "Bana Atanan": "Assigned to Me",
     "Süreçte": "In Progress",
