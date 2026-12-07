@@ -3,11 +3,13 @@
 //   POST {site, title?, assignee?, due?}   görev ekle
 //   PATCH ?id {title?, assignee?, due?, done?}
 //   DELETE ?id               (yalnızca sahip hesap)
+//   GET ?masam               Masam için salt okunur özet (lib/masam.js; oturumsuz, Bearer anahtarıyla)
 import { sql, readJson } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
 import { ensureUsers } from '../lib/users.js';
 import { logActivity } from '../lib/activity.js';
 import { handleWork } from '../lib/work.js';
+import { handleMasam } from '../lib/masam.js';
 import { trashPut, rowsOf } from '../lib/trash.js';
 
 let _ready = null;
@@ -66,6 +68,8 @@ async function personName(s, list) {
 export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
   try {
+    // Masam özeti (salt okunur): oturumla değil kendi anahtarıyla çağrılır; anahtarı lib/masam.js denetler.
+    if (req.query?.masam !== undefined) return await handleMasam(req, res, ensureTasks);
     const user = await requireAuth(req, res);
     if (!user) return;
     if (!process.env.DATABASE_URL) return res.status(503).json({ error: 'Planlayıcı için veritabanı gerekli' });
