@@ -52,13 +52,14 @@
   const paintTabs = () => { document.getElementById('ivTabs').innerHTML = tabsHtml(); };
 
   const field = (g, k, label) => `<label class="iv-f"><span>${esc(tx(label))}</span><input type="number" step="any" inputmode="decimal" data-iv="${g}.${k}" value="${esc(P[g][k] ?? '')}"></label>`;
+  // Alt başlıklar yan yana sütunlardır; talep artışı son sütunun altına girer.
   function inputsHtml() {
-    const groups = GROUPS.map(([g, title, parts]) => `<div class="card iv-g" data-ivsec="${g}" ${g === sec ? '' : 'hidden'}><h3>${esc(tx(title))}</h3>${parts.map(([sub, fs]) => `${sub ? `<h4>${esc(tx(sub))}</h4>` : ''}<div class="iv-grid">${fs.map(([k, l]) => field(g, k, l)).join('')}</div>`).join('')}${g === 'ev' ? `<h4>${esc(tx('Yıllık Talep Artışı (%)'))}</h4><div class="iv-growth">${P.ev.growth.map((v, i) => `<label><span>${i + 2}</span><input type="number" step="any" data-ivg="${i}" value="${esc(v)}"></label>`).join('')}</div>` : ''}</div>`).join('');
-    return `<div class="card iv-top"><label class="iv-f"><span>${esc(tx('İşletme Süresi (Yıl)'))}</span><input type="number" min="1" max="25" data-iv="term" value="${esc(P.term)}"></label>
-      <label class="iv-chk"><input type="checkbox" data-iv="asExcel" ${P.asExcel ? 'checked' : ''}><span>${esc(tx('Excel ile birebir hesapla'))}</span></label>
-      <p class="sub">${esc(tx('Kapalıyken şablondaki dört formül hatası düzeltilmiş olarak hesaplanır.'))}</p>
-      <div class="actions"><button type="button" class="btn ghost sm" data-ivprint>${esc(tx('PDF / Yazdır'))}</button><button type="button" class="btn ghost sm" data-ivclear>${esc(tx('Temizle'))}</button></div></div>${groups}`;
+    const growth = () => `<h4>${esc(tx('Yıllık Talep Artışı (%)'))}</h4><div class="iv-growth">${P.ev.growth.map((v, i) => `<label><span>${i + 2}</span><input type="number" step="any" data-ivg="${i}" value="${esc(v)}"></label>`).join('')}</div>`;
+    return GROUPS.map(([g, , parts]) => `<div class="card iv-g" data-ivsec="${g}" ${g === sec ? '' : 'hidden'}><div class="iv-cols">${parts.map(([sub, fs], n) => `<div class="iv-col">${sub ? `<h4>${esc(tx(sub))}</h4>` : ''}<div class="iv-grid">${fs.map(([k, l]) => field(g, k, l)).join('')}</div>${g === 'ev' && n === parts.length - 1 ? growth() : ''}</div>`).join('')}</div></div>`).join('');
   }
+  const optsHtml = () => `<label class="iv-term"><span>${esc(tx('İşletme Süresi (Yıl)'))}</span><input type="number" min="1" max="25" data-iv="term" value="${esc(P.term)}"></label>
+    <label class="iv-chk" title="${esc(tx('Kapalıyken şablondaki dört formül hatası düzeltilmiş olarak hesaplanır.'))}"><input type="checkbox" data-iv="asExcel" ${P.asExcel ? 'checked' : ''}><span>${esc(tx('Excel ile birebir hesapla'))}</span></label>
+    <button type="button" class="btn ghost sm" data-ivprint>${esc(tx('PDF / Yazdır'))}</button><button type="button" class="btn ghost sm" data-ivclear>${esc(tx('Temizle'))}</button>`;
 
   const money = (v) => (v < 0 ? '−' : '') + '$' + nf(Math.abs(Math.round(v)));
   const cell = (v) => `<td class="${v < -0.5 ? 'neg' : ''}">${Math.abs(v) < 0.5 ? '–' : (v < 0 ? '−' : '') + nf(Math.abs(Math.round(v)))}</td>`;
@@ -144,7 +145,7 @@
   const paint = () => { document.getElementById('ivOut').innerHTML = resultsHtml(); };
   const paintList = () => { document.getElementById('ivList').innerHTML = listHtml(); };
   function build() {
-    root.innerHTML = `<nav class="iv-tabs" id="ivTabs">${tabsHtml()}</nav><div class="iv"><aside class="iv-in">${inputsHtml()}</aside><section class="iv-res"><div id="ivOut"></div><div class="card" id="ivList"></div></section></div>`;
+    root.innerHTML = `<div class="iv-bar"><nav class="iv-tabs" id="ivTabs">${tabsHtml()}</nav><div class="iv-opts">${optsHtml()}</div></div><div class="iv"><div class="iv-in">${inputsHtml()}</div><section class="iv-res"><div id="ivOut"></div><div class="card" id="ivList"></div></section></div>`;
     paint(); paintList();
   }
 
