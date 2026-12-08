@@ -63,7 +63,7 @@
     <button type="button" class="btn ghost sm" data-ivprint>${esc(tx('PDF / Yazdır'))}</button>`;
 
   const money = (v) => (v < 0 ? '−' : '') + '$' + nf(Math.abs(Math.round(v)));
-  const cell = (v) => `<td class="${v < -0.5 ? 'neg' : ''}">${Math.abs(v) < 0.5 ? '–' : (v < 0 ? '−' : '') + nf(Math.abs(Math.round(v)))}</td>`;
+  const cell = (v, unit = '$') => `<td class="${v < -0.5 ? 'neg' : ''}">${Math.abs(v) < 0.5 ? '–' : (v < 0 ? '−' : '') + unit + nf(Math.abs(Math.round(v)))}</td>`;
   const pctv = (v) => (v === null || v === undefined ? '—' : (v < 0 ? '−' : '') + (LANG === 'tr' ? '%' + nf(Math.abs(v) * 100, 1) : nf(Math.abs(v) * 100, 1) + '%'));
   const yrs = (v) => (v === null ? tx('Dönmüyor') : tx('{0} yıl', nf(v, 1)));
   const riskOf = (v) => (v !== null && v >= 0.2 ? ['good', 'Kabul Edilebilir'] : v !== null && v >= 0.12 ? ['warn', 'Sınırda'] : ['bad', 'Yüksek Risk']);
@@ -88,10 +88,10 @@
   const kpi = (l, v, s) => `<div class="kpi vcell"><div class="l">${esc(tx(l))}</div><div class="v">${v}</div><div class="s">${s || ''}</div></div>`;
   function flowTable(r) {
     const years = Array.from({ length: r.T }, (_, i) => i + 1), A = r.all;
-    const row = (label, arr, zeroCol, cls) => `<tr class="${cls || ''}"><td>${esc(tx(label))}</td>${zeroCol === undefined ? '<td>–</td>' : cell(zeroCol)}${arr.map(cell).join('')}</tr>`;
+    const row = (label, arr, zeroCol, cls, unit) => `<tr class="${cls || ''}"><td>${esc(tx(label))}</td>${zeroCol === undefined ? '<td>–</td>' : cell(zeroCol, unit)}${arr.map((v) => cell(v, unit)).join('')}</tr>`;
     const L = r.ev.lines;
-    let h = `<thead><tr><th>${esc(tx('Kalem ($)'))}</th><th>0</th>${years.map((y) => `<th>${y}</th>`).join('')}</tr></thead><tbody>`;
-    if (r.ev.on) h += row('Şarj Edilen Enerji (kWh)', L.kwh) + row('Servis Bedeli Geliri', L.svc) + row('Elektrik Geliri', L.el);
+    let h = `<thead><tr><th>${esc(tx('Kalem'))}</th><th>0</th>${years.map((y) => `<th>${y}</th>`).join('')}</tr></thead><tbody>`;
+    if (r.ev.on) h += row('Şarj Edilen Enerji (kWh)', L.kwh, undefined, '', '') + row('Servis Bedeli Geliri', L.svc) + row('Elektrik Geliri', L.el);
     if (r.pv.on) h += row('Güneş Geliri', r.pv.rev);
     if (r.st.on) h += row('Depolama Geliri', r.st.rev);
     h += row('Toplam Gelir', A.rev, undefined, 'tot');
@@ -132,7 +132,7 @@
     const r = window.YATIRIM.run(P);
     const parts = [[r.ev, 'Şarj IRR', r.irrEv], [r.pv, 'Güneş IRR', r.irrPv], [r.st, 'Depolama IRR', r.irrSt]].filter(([m]) => m.on);
     return `<div class="iv-kpis">${kpi('Toplam Yatırım', money(r.all.capex))}${kpi('Proje IRR (Kredisiz)', pctv(r.irr))}${kpi('Geri Dönüş', yrs(r.payback))}${kpi('Kredili IRR', r.lev ? pctv(r.lev.irr) : '—', r.lev ? esc(tx('Öz kaynak {0}', money(r.all.capex - r.lev.loan))) : esc(tx('Finansman girilmedi')))}${parts.map(([, n, v]) => kpi(n, pctv(v))).join('')}${kpi('Dönem Sonu Net Nakit', money(r.all.cum[r.T]))}</div>
-      <div class="card"><h2>${esc(tx('Yıllık Nakit Akışı'))}</h2><div class="tbl"><table class="iv-flow">${flowTable(r)}</table></div></div>
+      <div class="card"><h2>${esc(tx('Yıllık Nakit Akışı (ABD Doları)'))}</h2><div class="tbl"><table class="iv-flow">${flowTable(r)}</table></div></div>
       <div class="card"><h2>${esc(tx('Duyarlılık Analizi'))}</h2><div class="sub">${esc(tx('Girilen projeye göre hesaplanır. Tam bir TL modeli değildir.'))}</div>${sensHtml(r)}</div>`;
   }
 
