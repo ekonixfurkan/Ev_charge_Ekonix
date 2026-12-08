@@ -32,6 +32,7 @@
     "Fırsat Kodu": "Opportunity Code",
     "Yeni fırsat eklendi": "New opportunity added",
     "Fırsatlar": "Opportunities",
+    "Gelir ve Geri Dönüş": "Revenue and Payback",
     "Dönüş Beklenmeyen": "Not Awaiting a Reply",
     "Konular": "Topics",
     "Açık Görev": "Open Tasks",

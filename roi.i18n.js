@@ -5,7 +5,7 @@
 (function () {
   var R = [
     /* ---- Sayfa, sekmeler, üst göstergeler ---- */
-    ["ROI Hesaplayıcı", "ROI Calculator", "ROI 计算器"],
+    ["Fizibilite", "Feasibility", "可行性研究"],
     ["ROI bölümleri", "ROI sections", "ROI 分区"],
     ["Özet", "Summary", "概览"],
     ["Varsayımlar", "Assumptions", "假设"],
