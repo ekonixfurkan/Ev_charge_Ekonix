@@ -12,6 +12,7 @@ window.I18N_ZH = {
     "Fırsat Kodu": "商机编号",
     "Yeni fırsat eklendi": "已添加新商机",
     "Fırsatlar": "商机",
+    "Fizibilite Hesabı": "可行性测算",
     "Gelir ve Geri Dönüş": "收益与回本",
     "Dönüş Beklenmeyen": "无需等待回复",
     "Konular": "主题",

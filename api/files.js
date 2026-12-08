@@ -7,6 +7,7 @@
 //   DELETE ?id=ID                    dosyayı sil (yalnızca sahip hesap)
 //   DELETE ?site=ID&folder=AD        boş özel klasörü sil
 // Talepler (gelen istek takibi): ?desk / ?deskfile (bkz. lib/desk.js)
+// Fizibilite hesapları: ?fz (bkz. lib/feasibility.js)
 // Sevkiyatlar (konteyner, ürün atamaları, belgeler) da burada: ?ships / ?ship / ?shipfiles / ?shipfile (bkz. lib/shipments.js)
 import { sql, readJson } from '../lib/db.js';
 import { requireAuth } from '../lib/auth.js';
@@ -17,6 +18,7 @@ import { handleShipQuery, registerShipFile, shipFileRow, shipExists } from '../l
 import { handleContractQuery, registerContractFile, contractFileRow, contractExists } from '../lib/contracts.js';
 import { handleQuoteQuery, registerQuoteFile, quoteFileRow, quoteExists } from '../lib/quotes.js';
 import { handleDeskQuery, registerDeskFile, deskFileRow, deskExists, isDeskName, DESK_MAX } from '../lib/desk.js';
+import { handleFeasibilityQuery } from '../lib/feasibility.js';
 import { _deps, MAX_BYTES, MAX_VIDEO_BYTES, VIDEO_TYPES, isVideoName, maxBytesFor, ALLOWED_TYPES, DEFAULT_FOLDERS, TYPES, cleanName, cleanFolder, extOf, isAllowedName, signedGetUrl } from '../lib/files.js';
 
 let _ready = null;
@@ -71,6 +73,7 @@ export default async function handler(req, res) {
     if (await handleContractQuery(req, res, user, s, q)) return;
     if (await handleQuoteQuery(req, res, user, s, q)) return;
     if (await handleDeskQuery(req, res, user, s, q)) return;
+    if (await handleFeasibilityQuery(req, res, user, s, q)) return;
 
     if (req.method === 'GET' && q.download) {
       const id = String(q.download);

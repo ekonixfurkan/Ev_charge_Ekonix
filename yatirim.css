@@ -3,7 +3,15 @@
 .fz-switch button{min-height:40px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:transparent;font:700 14px/1.2 var(--font);color:var(--muted);cursor:pointer}
 .fz-switch button[aria-pressed=true]{border-bottom-color:var(--navy);color:var(--navy)}
 body[data-mode="inv"]>.rt-bar,body[data-mode="inv"]>#gate,body[data-mode="inv"]>.mixer-wrap,body[data-mode="inv"]>main.app{display:none!important}
-body[data-mode="share"]>#inv{display:none}
+body[data-mode="share"]>#inv,body[data-mode="share"]>#fzSaved,body[data-mode="inv"]>#fzSaved,body[data-mode="saved"]>#inv{display:none}
+body[data-mode="saved"]>.rt-bar,body[data-mode="saved"]>#gate,body[data-mode="saved"]>.mixer-wrap,body[data-mode="saved"]>main.app{display:none!important}
+.fz-switch button[hidden],.iv-rec[hidden]{display:none}
+.iv-rec{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.iv-rec input,.iv-rec select{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--hair-strong);border-radius:var(--radius);padding:7px 9px}
+.iv-rec input{flex:1 1 220px;max-width:360px}.iv-rec select{width:auto;max-width:320px}
+.iv-code{font-weight:700;font-variant-numeric:tabular-nums;color:var(--navy);white-space:nowrap}
+.iv-state{font-size:11.5px;color:var(--muted)}.iv-state.warn{color:var(--risk);font-weight:700}
+.fz-list td{vertical-align:middle}.fz-list td:nth-child(2),.fz-list td:nth-child(3){text-align:left;white-space:normal}.fz-list th:nth-child(2),.fz-list th:nth-child(3){text-align:left}
 .iv{display:flex;flex-direction:column;gap:12px;padding-bottom:40px}
 .iv-in,.iv-res{display:flex;flex-direction:column;gap:12px;min-width:0}
 .iv-g[hidden]{display:none}
@@ -43,4 +51,4 @@ td.neg{color:var(--no)}
 .iv-list td:first-child{width:50%}.iv-list td:nth-child(2),.iv-list td:nth-child(3){width:15%}
 .iv-listfoot{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:10px}
 .iv-listfoot .iv-f{width:170px}
-@media print{.fz-switch,.iv-bar,.iv-in,#ivList{display:none!important}.iv{display:block}.iv .card{break-inside:avoid;margin-bottom:10px}.iv-flow{font-size:8px}.iv-flow th,.iv-flow td{padding:2px 3px}@page{size:A4 landscape;margin:10mm}}
+@media print{.fz-switch,.iv-bar,.iv-rec select,.iv-rec button,.iv-state,.iv-in,#ivList{display:none!important}.iv{display:block}.iv .card{break-inside:avoid;margin-bottom:10px}.iv-flow{font-size:8px}.iv-flow th,.iv-flow td{padding:2px 3px}@page{size:A4 landscape;margin:10mm}}

@@ -32,6 +32,7 @@
     "Fırsat Kodu": "Opportunity Code",
     "Yeni fırsat eklendi": "New opportunity added",
     "Fırsatlar": "Opportunities",
+    "Fizibilite Hesabı": "Feasibility Model",
     "Gelir ve Geri Dönüş": "Revenue and Payback",
     "Dönüş Beklenmeyen": "Not Awaiting a Reply",
     "Konular": "Topics",

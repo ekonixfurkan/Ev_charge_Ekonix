@@ -13,6 +13,7 @@
     ev: { opRate: 8, omLate: 2, loss: 8, feeFrom: 3, growth: [10, 10, 10, 5, 0, 0, -5, -5, -5] },
     tax: { vEq: 20, vCo: 20, vDev: 20, vOth: 20, vPv: 20, vSvc: 20, cit: 25 },
     fin: {}, list: [], uplift: 0,
+    rec: { id: '', code: '', title: '', siteId: '', at: '', dirty: false },
   });
   let P = blank();
   try {
@@ -59,7 +60,7 @@
   }
   const optsHtml = () => `<label class="iv-term"><span>${esc(tx('İşletme Süresi (Yıl)'))}</span><input type="number" min="1" max="25" data-iv="term" value="${esc(P.term)}"></label>
     <label class="iv-chk" title="${esc(tx('Kapalıyken şablondaki dört formül hatası düzeltilmiş olarak hesaplanır.'))}"><input type="checkbox" data-iv="asExcel" ${P.asExcel ? 'checked' : ''}><span>${esc(tx('Excel ile birebir hesapla'))}</span></label>
-    <button type="button" class="btn ghost sm" data-ivprint>${esc(tx('PDF / Yazdır'))}</button><button type="button" class="btn ghost sm" data-ivclear>${esc(tx('Temizle'))}</button>`;
+    <button type="button" class="btn ghost sm" data-ivprint>${esc(tx('PDF / Yazdır'))}</button>`;
 
   const money = (v) => (v < 0 ? '−' : '') + '$' + nf(Math.abs(Math.round(v)));
   const cell = (v) => `<td class="${v < -0.5 ? 'neg' : ''}">${Math.abs(v) < 0.5 ? '–' : (v < 0 ? '−' : '') + nf(Math.abs(Math.round(v)))}</td>`;
@@ -136,6 +137,7 @@
   }
 
   // Fırsatlara eklenen üniteler (/api/sites, oturum çereziyle). Fiyat fırsatlarda tutulmaz; buraya yazılan fiyat model adıyla hatırlanır.
+  let allSites = [];
   let sites = null, sitesErr = false;
   const unitName = (u) => (u.model || '').trim() || (u.kind === 'CAB' ? tx('Dağıtım Kabini') : `${u.kind} ${nf(+u.kw || 0)} kW`);
   function allUnits() {
@@ -152,9 +154,10 @@
     try {
       const r = await fetch('/api/sites', { credentials: 'same-origin' });
       if (!r.ok) throw new Error(r.status);
-      sites = ((await r.json()).sites || []).filter((s) => (s.units || []).length);
+      allSites = (await r.json()).sites || [];
+      sites = allSites.filter((s) => (s.units || []).length);
     } catch (e) { sitesErr = true; }
-    paintList();
+    paintList(); paintRec();
   }
   function fromSites() {
     if (sitesErr) return `<p class="sub">${esc(tx('Fırsatlar yüklenemedi.'))}</p>`;
@@ -175,7 +178,10 @@
       if (u.kind === 'DC') dc += q * (+u.kw || 0); else if (u.kind === 'AC') ac += q * (+u.kw || 0);
     });
     P.list = [...map].map(([name, q]) => rowFor(name, q));
-    P.ev.dc = dc || ''; P.ev.ac = ac || ''; save();
+    P.ev.dc = dc || ''; P.ev.ac = ac || '';
+    if (!P.rec.siteId) P.rec.siteId = String(s.id);
+    if (!P.rec.title) P.rec.title = s.name || s.code || '';
+    P.rec.dirty = true; save(); paintRec();
     root.querySelector('[data-iv="ev.dc"]').value = P.ev.dc; root.querySelector('[data-iv="ev.ac"]').value = P.ev.ac;
     paint(); paintList(); paintTabs();
     document.getElementById('ivMsg').textContent = tx('{0} aktarıldı: DC {1} kW, AC {2} kW', s.code || s.name, nf(dc), nf(ac));
@@ -188,15 +194,94 @@
       <div class="iv-listfoot"><button type="button" class="btn ghost sm" data-ivadd>${esc(tx('+ Satır Ekle'))}</button><label class="iv-f"><span>${esc(tx('Vergi ve Nakliye Payı (%)'))}</span><input type="number" step="any" data-iv="uplift" value="${esc(P.uplift)}"></label><span id="ivTotal">${esc(tx('Toplam {0}, vergi ve nakliye dahil {1}', money(total), money(landed)))}</span><button type="button" class="btn sm" data-ivuse="${Math.round(landed)}">${esc(tx('Şarj Ekipman Maliyetine Aktar'))}</button></div></div></div>`;
   }
 
+  /* ---------- Sistem kayıtları (EKOFZB-0001): /api/files?fz=… ---------- */
+  let canSave = false, owner = false, records = [], busy = false;
+  async function api(method, key, body) {
+    const r = await fetch('/api/files?fz=' + encodeURIComponent(key), { method, credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(tx(d.error || 'İşlem yapılamadı.'));
+    return d;
+  }
+  async function loadRecords() {
+    try { const d = await api('GET', 'list'); records = d.records || []; owner = Boolean(d.owner); canSave = true; } catch (e) { canSave = false; }
+    document.querySelector('[data-fzmode="saved"]').hidden = !canSave;
+    paintRec(); paintSaved();
+  }
+  const hasContent = () => +P.ev.dc > 0 || +P.ev.ac > 0 || +P.pv.kw > 0 || +P.st.kwh > 0 || P.list.some((x) => x.name);
+  function recHtml() {
+    const c = P.rec;
+    const opts = allSites.slice().sort((a, b) => String(a.code || '').localeCompare(String(b.code || ''))).map((s) => `<option value="${esc(s.id)}" ${String(s.id) === String(c.siteId) ? 'selected' : ''}>${esc([s.code, s.name].filter(Boolean).join(' · '))}</option>`).join('');
+    return `<span class="iv-code">${esc(c.code || tx('Yeni Hesap'))}</span><input type="text" maxlength="120" data-ivrec="title" value="${esc(c.title)}" placeholder="${esc(tx('Hesap adı'))}" aria-label="${esc(tx('Hesap adı'))}">
+      <select data-ivrec="siteId" aria-label="${esc(tx('Fırsat'))}"><option value="">${esc(tx('Fırsata bağlı değil'))}</option>${opts}</select>
+      <button type="button" class="btn sm" data-ivsave="">${esc(tx('Kaydet'))}</button>${c.id ? `<button type="button" class="btn ghost sm" data-ivsave="copy">${esc(tx('Kopya Olarak Kaydet'))}</button>` : ''}
+      <button type="button" class="btn ghost sm" data-ivclear>${esc(tx('Yeni Hesap'))}</button><span class="iv-state ${c.dirty ? 'warn' : ''}" id="ivState">${c.dirty ? esc(tx('Kaydedilmedi')) : c.id ? esc(tx('Kaydedildi')) : ''}</span>`;
+  }
+  function paintRec() { const el = document.getElementById('ivRec'); if (!el) return; el.hidden = !canSave; el.innerHTML = recHtml(); }
+  function touch() {
+    if (P.rec.dirty) return;
+    P.rec.dirty = true;
+    const el = document.getElementById('ivState'); if (el) { el.textContent = tx('Kaydedilmedi'); el.className = 'iv-state warn'; }
+  }
+  async function saveRecord(copy) {
+    if (busy) return;
+    const c = P.rec;
+    if (!c.title.trim()) { window.alert(tx('Hesaba bir ad verin')); document.querySelector('[data-ivrec="title"]').focus(); return; }
+    const r = missing().length ? null : window.YATIRIM.run(P);
+    const data = Object.assign({}, P, { summary: r ? { capex: r.all.capex, irr: r.irr, payback: r.payback } : {} });
+    delete data.rec; delete data.prices;
+    busy = true;
+    try {
+      const isNew = copy || !c.id;
+      const d = await api(isNew ? 'POST' : 'PUT', isNew ? 'new' : c.id, { title: c.title, siteId: c.siteId, data, at: isNew ? undefined : c.at });
+      P.rec = { id: d.record.id, code: d.record.code, title: d.record.title, siteId: d.record.siteId, at: d.record.at, dirty: false };
+      save(); await loadRecords();
+    } catch (e) { window.alert(e.message); }
+    busy = false;
+  }
+  async function openRecord(id) {
+    if (P.rec.dirty && hasContent() && String(P.rec.id) !== String(id) && !window.confirm(tx('Kaydedilmemiş değişiklikler silinecek. Devam edilsin mi?'))) return;
+    try {
+      const d = await api('GET', id), b = blank(), x = d.data || {}, prices = P.prices;
+      P = Object.assign(b, x, { prices });
+      ['pv', 'st', 'ev', 'tax'].forEach((k) => { P[k] = Object.assign(blank()[k], x[k]); });
+      if (!P.ev.growth.length) P.ev.growth = blank().ev.growth;
+      P.rec = { id: d.record.id, code: d.record.code, title: d.record.title, siteId: d.record.siteId, at: d.record.at, dirty: false };
+      delete P.summary;
+      save(); build(); setMode('inv'); window.scrollTo(0, 0);
+    } catch (e) { window.alert(e.message); }
+  }
+  function paintSaved() {
+    const el = document.getElementById('fzSaved');
+    const v = (x, f) => (x === '' || x === undefined || x === null ? '—' : f(x));
+    el.innerHTML = `<div class="card">${records.length ? `<div class="tbl"><table class="fz-list"><thead><tr><th>${esc(tx('No'))}</th><th>${esc(tx('Hesap Adı'))}</th><th>${esc(tx('Fırsat'))}</th><th>${esc(tx('Toplam Yatırım'))}</th><th>${esc(tx('Proje IRR'))}</th><th>${esc(tx('Geri Dönüş'))}</th><th>${esc(tx('Son Güncelleme'))}</th><th></th></tr></thead><tbody>${records.map((x) => `<tr>
+      <td class="iv-code">${esc(x.code)}</td><td>${esc(x.title)}</td><td>${esc(x.siteName || '—')}</td><td>${v(x.summary.capex, money)}</td><td>${v(x.summary.irr, pctv)}</td><td>${v(x.summary.payback, yrs)}</td>
+      <td>${esc(new Date(x.at).toLocaleDateString(window.LOC || 'tr'))} · ${esc(x.updatedBy)}</td>
+      <td><button type="button" class="btn sm" data-fzopen="${esc(x.id)}">${esc(tx('Aç'))}</button>${owner ? ` <button type="button" class="btn ghost sm" data-fzdel="${esc(x.id)}">${esc(tx('Sil'))}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : `<p class="sub">${esc(tx('Henüz kayıtlı hesap yok.'))}</p>`}</div>`;
+  }
+  document.getElementById('fzSaved').addEventListener('click', async (e) => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.fzopen) openRecord(t.dataset.fzopen);
+    else if (t.dataset.fzdel) {
+      const x = records.find((r) => r.id === t.dataset.fzdel);
+      if (!x || !window.confirm(tx('{0} silinsin mi? Çöp Kutusu\'nda 30 gün bekler.', x.code))) return;
+      try {
+        await api('DELETE', x.id);
+        if (P.rec.id === x.id) { P.rec = Object.assign(blank().rec, { title: P.rec.title, siteId: P.rec.siteId, dirty: true }); save(); }
+        await loadRecords();
+      } catch (err) { window.alert(err.message); }
+    }
+  });
+
   const paint = () => { document.getElementById('ivOut').innerHTML = resultsHtml(); };
   const paintList = () => { document.getElementById('ivList').innerHTML = listHtml(); };
   function build() {
-    root.innerHTML = `<div class="iv-bar"><nav class="iv-tabs" id="ivTabs">${tabsHtml()}</nav><div class="iv-opts">${optsHtml()}</div></div><div class="iv"><div class="iv-in">${inputsHtml()}<div class="card iv-g" data-ivsec="list" id="ivList" ${sec === 'list' ? '' : 'hidden'}></div></div><section class="iv-res"><div id="ivOut"></div></section></div>`;
+    root.innerHTML = `<div class="iv-rec" id="ivRec" ${canSave ? '' : 'hidden'}>${recHtml()}</div><div class="iv-bar"><nav class="iv-tabs" id="ivTabs">${tabsHtml()}</nav><div class="iv-opts">${optsHtml()}</div></div><div class="iv"><div class="iv-in">${inputsHtml()}<div class="card iv-g" data-ivsec="list" id="ivList" ${sec === 'list' ? '' : 'hidden'}></div></div><section class="iv-res"><div id="ivOut"></div></section></div>`;
     paint(); paintList();
   }
 
   root.addEventListener('input', (e) => {
     const el = e.target, d = el.dataset;
+    if (d.ivrec) { P.rec[d.ivrec] = el.value; touch(); save(); return; }
     if (d.iv) {
       const [g, k] = d.iv.split('.'), v = el.type === 'checkbox' ? el.checked : el.value === '' ? '' : +el.value;
       if (k) P[g][k] = v; else P[g] = v;
@@ -207,7 +292,7 @@
       P.list[i][k] = el.value;
       if (k === 'price' && P.list[i].name) (P.prices || (P.prices = {}))[P.list[i].name] = el.value;
     } else return;
-    save(); paint(); paintTabs();
+    touch(); save(); paint(); paintTabs();
     if (d.ivl || d.iv === 'uplift') {   // yazarken odak kaybolmasın: yalnızca tutarlar güncellenir
       const total = P.list.reduce((a, x) => a + (+x.qty || 0) * (+x.price || 0), 0), landed = total * (1 + (+P.uplift || 0) / 100);
       P.list.forEach((x, i) => { const c = root.querySelector(`[data-ivsum="${i}"]`); if (c) c.textContent = nf((+x.qty || 0) * (+x.price || 0)); });
@@ -219,30 +304,32 @@
   root.addEventListener('click', (e) => {
     const t = e.target.closest('button'); if (!t) return;
     const d = t.dataset;
-    if (d.ivtab) {
+    if (d.ivsave !== undefined) saveRecord(d.ivsave === 'copy');
+    else if (d.ivtab) {
       sec = d.ivtab; paintTabs();
       root.querySelectorAll('[data-ivsec]').forEach((x) => { x.hidden = x.dataset.ivsec !== sec; });
     } else if (d.ivunit !== undefined) {
       P.list = P.list.filter((x) => x.name || x.qty || x.price);
       const x = P.list.find((y) => y.name === d.ivunit);
       if (x) x.qty = (+x.qty || 0) + 1; else P.list.push(rowFor(d.ivunit, 1));
-      save(); paintList(); paintTabs();
+      touch(); save(); paintList(); paintTabs();
     } else if (d.ivadd !== undefined) { if (!P.list.length) P.list.push({}); P.list.push({}); save(); paintList(); }
-    else if (d.ivrm !== undefined) { P.list.splice(+d.ivrm, 1); save(); paintList(); }
+    else if (d.ivrm !== undefined) { P.list.splice(+d.ivrm, 1); touch(); save(); paintList(); }
     else if (d.ivuse !== undefined) {
       if (!+d.ivuse) return;
-      P.ev.equip = +d.ivuse; save(); root.querySelector('[data-iv="ev.equip"]').value = P.ev.equip; paint(); root.querySelector('[data-ivtab="ev"]').click(); window.scrollTo(0, 0);
+      P.ev.equip = +d.ivuse; touch(); save(); root.querySelector('[data-iv="ev.equip"]').value = P.ev.equip; paint(); root.querySelector('[data-ivtab="ev"]').click(); window.scrollTo(0, 0);
     } else if (d.ivclear !== undefined) {
-      if (!window.confirm(tx('Yatırımcı hesabındaki tüm değerler silinsin mi?'))) return;
-      P = blank(); save(); build();
+      if (P.rec.dirty && hasContent() && !window.confirm(tx('Kaydedilmemiş değişiklikler silinecek. Devam edilsin mi?'))) return;
+      const prices = P.prices; P = blank(); P.prices = prices; save(); build();
     } else if (d.ivprint !== undefined) window.print();
   });
 
   const setMode = (m) => {
-    m = m === 'share' ? 'share' : 'inv';
+    m = m === 'share' || m === 'saved' ? m : 'inv';
+    if (m === 'saved') loadRecords();
     document.body.dataset.mode = m;
     document.querySelectorAll('[data-fzmode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fzmode === m)));
-    try { localStorage.setItem(MODE_KEY, m); } catch (e) {}
+    try { localStorage.setItem(MODE_KEY, m === 'saved' ? 'inv' : m); } catch (e) {}
   };
   document.querySelectorAll('[data-fzmode]').forEach((b) => { b.onclick = () => { setMode(b.dataset.fzmode); window.scrollTo(0, 0); }; });
   let m0 = 'inv';
@@ -250,4 +337,6 @@
   setMode(m0);
   build();
   loadSites();
+  const want = new URLSearchParams(location.search).get('fz');
+  loadRecords().then(() => { if (want && canSave) openRecord(want); });
 })();
