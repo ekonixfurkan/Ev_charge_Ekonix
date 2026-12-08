@@ -4,9 +4,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fizibilite</title>
 <link rel="stylesheet" href="/roi.css">
+<link rel="stylesheet" href="/yatirim.css">
 <script src="/i18n.js"></script>
 <script src="/roi.i18n.js"></script>
-</head><body translate="no">
+</head><body translate="no" data-mode="inv">
+<div class="fz-switch" role="group" aria-label="Fizibilite bölümleri"><button type="button" data-fzmode="inv">Yatırımcı Hesabı</button><button type="button" data-fzmode="share">Gelir Paylaşımı</button></div>
+<div id="inv"></div>
 <div class="rt-bar" role="status" aria-live="polite">
   <div class="rt-tabs" role="tablist" aria-label="ROI bölümleri">
     <button type="button" role="tab" data-rtab="ozet">Özet</button>
@@ -746,4 +749,6 @@ setTab(rt0);
 buildInputs(); buildMixer(); try{$('preset').value=P.preset||'';}catch(e){} refresh();
 
 </script>
+<script src="/yatirim.calc.js"></script>
+<script src="/yatirim.js"></script>
 </body></html>

@@ -1,0 +1,189 @@
+/* EKONIX · Fizibilite > Yatırımcı Hesabı: ekran. roi.html içinde çalışır (tx, nf, LANG oradan gelir).
+   Girilen değerler yalnızca bu tarayıcıda saklanır; koda proje verisi ya da ekipman fiyatı yazılmaz. */
+(function () {
+  const KEY = 'ekonix-yatirim-v1', MODE_KEY = 'ekonix-fizibilite-mode';
+  const root = document.getElementById('inv');
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // Proje değerleri boş gelir; yalnızca genel teknik, vergi ve oran varsayımları doludur.
+  const blank = () => ({
+    term: 10, asExcel: false,
+    pv: { eff: 85, deg1: 2, deg: 0.5, acLoss: 1, invImpact: 4.1, omRate: 10 },
+    st: { cycles: 330, dod: 93, deg1: 7, deg: 2.5, chEff: 106, disEff: 93 },
+    ev: { opRate: 8, omLate: 2, loss: 8, feeFrom: 3, growth: [10, 10, 10, 5, 0, 0, -5, -5, -5] },
+    tax: { vEq: 20, vCo: 20, vDev: 20, vOth: 20, vPv: 20, vSvc: 20, cit: 25 },
+    fin: {}, list: [], uplift: 0,
+  });
+  let P = blank();
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s) { const b = blank(); P = Object.assign(b, s); ['pv', 'st', 'ev', 'tax'].forEach((k) => { P[k] = Object.assign(blank()[k], s[k]); }); }
+  } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+
+  const CAPEX = [['equip', 'Ekipman Maliyeti ($)'], ['cons', 'Kurulum ve İnşaat ($)'], ['dev', 'Geliştirme Giderleri ($)'], ['other', 'Diğer Yatırım (Trafo, Bağlantı) ($)']];
+  const TAIL = [['sub', 'Yıllık Teşvik ($)'], ['dispIn', 'Son Yıl Hurda Geliri ($)'], ['dispOut', 'Son Yıl Söküm Maliyeti ($)']];
+  const GROUPS = [
+    ['ev', 'Elektrikli Araç Şarjı', true, [
+      ['Güç ve Yatırım', [['dc', 'DC Kurulu Güç (kW)'], ['ac', 'AC Kurulu Güç (kW)'], ...CAPEX, ['add6', '6. Yılda Eklenecek Ekipman ($)']]],
+      ['Gelir', [['uDc', 'DC Kullanım Oranı (% / gün)'], ['uAc', 'AC Kullanım Oranı (% / gün)'], ['fee1', 'Servis Bedeli ($/kWh)'], ['fee2', 'Olgunluk Dönemi Servis Bedeli ($/kWh)'], ['feeFrom', 'Olgunluk Başlangıç Yılı'], ['elec', 'Elektrik Birim Fiyatı ($/kWh)']]],
+      ['Yıllık Giderler', [['share', 'Saha Sahibi Payı (% Servis Bedeli)'], ['opRate', 'Platform ve İşletme Gideri (% Gelir)'], ['insRate', 'Sigorta (% Yatırım)'], ['lease', 'Yıllık Arazi Kirası ($)'], ['omLate', 'Ekipman Bakımı, 6. Yıldan (% Gelir)'], ['loss', 'Hat Kaybı (%)']]],
+      ['Diğer', TAIL]]],
+    ['pv', 'Güneş Enerjisi', false, [
+      ['Güç ve Yatırım', [['kw', 'Kurulu Güç (kW)'], ...CAPEX]],
+      ['Gelir', [['hours', 'Yıllık Eşdeğer Çalışma Saati'], ['selfRate', 'Yerinde Tüketim Oranı (%)'], ['salePrice', 'Elektrik Satış Fiyatı ($/kWh)'], ['exportPrice', 'Şebekeye Satış Fiyatı ($/kWh)']]],
+      ['Yıllık Giderler', [['omRate', 'Bakım Gideri (% Gelir)'], ['insurance', 'Yıllık Sigorta ($)'], ['lease', 'Yıllık Arazi Kirası ($)'], ['otherCost', 'Yıllık Diğer Gider ($)'], ['invCost', '13. Yılda İnverter Değişimi ($)']]],
+      ['Kayıplar', [['eff', 'Sistem Verimi (%)'], ['deg1', 'İlk Yıl Kapasite Kaybı (%)'], ['deg', 'Sonraki Yıllarda Kayıp (%)'], ['acLoss', 'AC Hat Kaybı (%)'], ['invImpact', 'İnverter Değişim Yılı Üretim Kaybı (%)']]],
+      ['Diğer', TAIL]]],
+    ['st', 'Enerji Depolama', false, [
+      ['Güç ve Yatırım', [['kw', 'Kurulu Güç (kW)'], ['kwh', 'Depolama Kapasitesi (kWh)'], ...CAPEX]],
+      ['Gelir', [['cycles', 'Yıllık Şarj / Deşarj Sayısı'], ['buy', 'Ortalama Şarj Fiyatı ($/kWh)'], ['sell', 'Ortalama Deşarj Fiyatı ($/kWh)']]],
+      ['Yıllık Giderler', [['om', 'İşletme ve Bakım ($)'], ['insurance', 'Yıllık Sigorta ($)'], ['lease', 'Yıllık Arazi Kirası ($)'], ['otherCost', 'Yıllık Diğer Gider ($)'], ['cellCost', 'Hücre Değişim Maliyeti ($)'], ['cellYear', 'Hücre Değişim Yılı']]],
+      ['Kayıplar', [['dod', 'Deşarj Derinliği (%)'], ['deg1', 'İlk Yıl Kapasite Kaybı (%)'], ['deg', 'Sonraki Yıllarda Kayıp (%)'], ['chEff', 'Şarj Katsayısı (%)'], ['disEff', 'Deşarj Verimi (%)']]],
+      ['Diğer', TAIL]]],
+    ['tax', 'Vergiler (%)', false, [['', [['vEq', 'KDV: Ekipman'], ['vCo', 'KDV: İnşaat'], ['vDev', 'KDV: Geliştirme'], ['vOth', 'KDV: Diğer'], ['vPv', 'KDV: Güneş Elektriği Satışı'], ['vSvc', 'KDV: Hizmetler'], ['cit', 'Kurumlar Vergisi']]]]],
+    ['fin', 'Finansman', false, [['', [['ltv', 'Kredi Oranı (% Yatırım)'], ['rate', 'Yıllık Faiz (%)'], ['tenor', 'Vade (Yıl)']]]]],
+  ];
+
+  const field = (g, k, label) => `<label class="iv-f"><span>${esc(tx(label))}</span><input type="number" step="any" inputmode="decimal" data-iv="${g}.${k}" value="${esc(P[g][k] ?? '')}"></label>`;
+  function inputsHtml() {
+    const groups = GROUPS.map(([g, title, open, parts]) => `<details class="card iv-g" ${open ? 'open' : ''}><summary>${esc(tx(title))}</summary>${parts.map(([sub, fs]) => `${sub ? `<h4>${esc(tx(sub))}</h4>` : ''}<div class="iv-grid">${fs.map(([k, l]) => field(g, k, l)).join('')}</div>`).join('')}${g === 'ev' ? `<h4>${esc(tx('Yıllık Talep Artışı (%)'))}</h4><div class="iv-growth">${P.ev.growth.map((v, i) => `<label><span>${i + 2}</span><input type="number" step="any" data-ivg="${i}" value="${esc(v)}"></label>`).join('')}</div>` : ''}</details>`).join('');
+    return `<div class="card iv-top"><label class="iv-f"><span>${esc(tx('İşletme Süresi (Yıl)'))}</span><input type="number" min="1" max="25" data-iv="term" value="${esc(P.term)}"></label>
+      <label class="iv-chk"><input type="checkbox" data-iv="asExcel" ${P.asExcel ? 'checked' : ''}><span>${esc(tx('Excel ile birebir hesapla'))}</span></label>
+      <p class="sub">${esc(tx('Kapalıyken şablondaki dört formül hatası düzeltilmiş olarak hesaplanır.'))}</p>
+      <div class="actions"><button type="button" class="btn ghost sm" data-ivprint>${esc(tx('PDF / Yazdır'))}</button><button type="button" class="btn ghost sm" data-ivclear>${esc(tx('Temizle'))}</button></div></div>${groups}`;
+  }
+
+  const money = (v) => (v < 0 ? '−' : '') + '$' + nf(Math.abs(Math.round(v)));
+  const cell = (v) => `<td class="${v < -0.5 ? 'neg' : ''}">${Math.abs(v) < 0.5 ? '–' : (v < 0 ? '−' : '') + nf(Math.abs(Math.round(v)))}</td>`;
+  const pctv = (v) => (v === null || v === undefined ? '—' : (v < 0 ? '−' : '') + (LANG === 'tr' ? '%' + nf(Math.abs(v) * 100, 1) : nf(Math.abs(v) * 100, 1) + '%'));
+  const yrs = (v) => (v === null ? tx('Dönmüyor') : tx('{0} yıl', nf(v, 1)));
+  const riskOf = (v) => (v !== null && v >= 0.2 ? ['good', 'Kabul Edilebilir'] : v !== null && v >= 0.12 ? ['warn', 'Sınırda'] : ['bad', 'Yüksek Risk']);
+
+  function missing() {
+    const ev = P.ev, out = [];
+    const has = (v) => +v > 0;
+    const anyEv = has(ev.dc) || has(ev.ac), anyPv = has(P.pv.kw), anySt = has(P.st.kwh);
+    if (!anyEv && !anyPv && !anySt) return [tx('Kurulu güç (şarj, güneş ya da depolama)')];
+    if (anyEv) {
+      if (!has(ev.equip) && !has(ev.cons)) out.push(tx('Şarj yatırımı'));
+      if (has(ev.dc) && !has(ev.uDc)) out.push(tx('DC kullanım oranı'));
+      if (has(ev.ac) && !has(ev.uAc)) out.push(tx('AC kullanım oranı'));
+      if (!has(ev.fee1)) out.push(tx('Servis bedeli'));
+      if (!has(ev.elec)) out.push(tx('Elektrik birim fiyatı'));
+    }
+    if (anyPv && (!has(P.pv.hours) || (!has(P.pv.salePrice) && !has(P.pv.exportPrice)))) out.push(tx('Güneş: çalışma saati ve satış fiyatı'));
+    if (anySt && (!has(P.st.buy) || !has(P.st.sell))) out.push(tx('Depolama: şarj ve deşarj fiyatı'));
+    return out;
+  }
+
+  const kpi = (l, v, s) => `<div class="kpi vcell"><div class="l">${esc(tx(l))}</div><div class="v">${v}</div><div class="s">${s || ''}</div></div>`;
+  function flowTable(r) {
+    const years = Array.from({ length: r.T }, (_, i) => i + 1), A = r.all;
+    const row = (label, arr, zeroCol, cls) => `<tr class="${cls || ''}"><td>${esc(tx(label))}</td>${zeroCol === undefined ? '<td>–</td>' : cell(zeroCol)}${arr.map(cell).join('')}</tr>`;
+    const L = r.ev.lines;
+    let h = `<thead><tr><th>${esc(tx('Kalem ($)'))}</th><th>0</th>${years.map((y) => `<th>${y}</th>`).join('')}</tr></thead><tbody>`;
+    if (r.ev.on) h += row('Şarj Edilen Enerji (kWh)', L.kwh) + row('Servis Bedeli Geliri', L.svc) + row('Elektrik Geliri', L.el);
+    if (r.pv.on) h += row('Güneş Geliri', r.pv.rev);
+    if (r.st.on) h += row('Depolama Geliri', r.st.rev);
+    h += row('Toplam Gelir', A.rev, undefined, 'tot');
+    if (r.ev.on) h += row('Saha Sahibi Payı', L.own) + row('Platform ve İşletme Gideri', L.plat) + row('Elektrik Alışı', L.power) + row('Sigorta', L.ins) + row('Arazi Kirası', L.lease) + row('Ekipman Bakımı', L.om);
+    if (r.pv.on) h += row('Güneş Giderleri', r.pv.costs);
+    if (r.st.on) h += row('Depolama Giderleri', r.st.costs);
+    h += row('Toplam Gider', A.costs, undefined, 'tot') + row('Amortisman', A.dep) + row('Ödenecek KDV', A.vat) + row('Kurumlar Vergisi', A.cit);
+    if (A.extra.some((v) => v)) h += row('Ek Ekipman Yatırımı', A.extra.map((v) => -v));
+    h += row('Net Nakit Akışı', A.ncf.slice(1), A.ncf[0], 'tot') + row('Kümülatif Nakit', A.cum.slice(1), A.cum[0]);
+    if (r.lev) h += row('Kredi Faizi', r.lev.interest) + row('Anapara Ödemesi', r.lev.principal, r.lev.loan) + row('Faiz Vergi Avantajı', r.lev.shield) + row('Kredili Nakit Akışı', r.lev.cf.slice(1), r.lev.cf[0], 'tot');
+    return h + '</tbody>';
+  }
+
+  function sensTable(r, title, cols) {
+    const res = cols.map(([label, a]) => [label, window.YATIRIM.stress(r, P, ...a)]);
+    return `<div class="tbl"><table class="iv-sens"><thead><tr><th>${esc(tx(title))}</th>${res.map(([l]) => `<th>${esc(l)}</th>`).join('')}</tr></thead><tbody>
+      <tr><td>${esc(tx('Proje IRR'))}</td>${res.map(([, x]) => `<td class="${riskOf(x.irr)[0]}">${pctv(x.irr)}</td>`).join('')}</tr>
+      <tr><td>${esc(tx('Geri Dönüş'))}</td>${res.map(([, x]) => `<td>${yrs(x.payback)}</td>`).join('')}</tr></tbody></table></div>`;
+  }
+  function sensHtml(r) {
+    const sign = (v) => (v === 0 ? tx('Baz') : (v > 0 ? '+' : '−') + (LANG === 'tr' ? '%' + Math.abs(Math.round(v * 100)) : Math.abs(Math.round(v * 100)) + '%'));
+    let h = sensTable(r, 'Satış Fiyatı Değişimi', [-0.2, -0.1, 0, 0.1, 0.2].map((v) => [sign(v), [v, 0, 0]]))
+      + sensTable(r, 'TL Değer Kaybı (USD Karşısında)', [0, 0.1, 0.2, 0.3, 0.4].map((v) => [sign(v), [0, v, 0]]))
+      + sensTable(r, 'Talep Sapması', [-0.3, -0.2, -0.1, 0, 0.1].map((v) => [sign(v), [0, 0, v]]));
+    const e = P.ev, kw = (+e.dc || 0) + (+e.ac || 0), u = kw ? ((+e.dc || 0) * (+e.uDc || 0) + (+e.ac || 0) * (+e.uAc || 0)) / kw : 0;
+    if (r.ev.on && u > 0) h += sensTable(r, 'Kullanım Oranı', [5, 8, 10, 15].map((v) => [LANG === 'tr' ? '%' + v : v + '%', [0, 0, v / u - 1]]));
+    const combos = [['İyimser', 0.1, -0.05, 0.1], ['Baz', 0, 0, 0], ['Hafif Baskı', -0.05, 0.15, -0.1], ['Ağır Baskı', -0.1, 0.3, -0.2], ['Uç Senaryo', -0.2, 0.5, -0.35]];
+    h += `<div class="tbl"><table class="iv-sens"><thead><tr><th>${esc(tx('Birleşik Senaryo'))}</th><th>${esc(tx('Fiyat'))}</th><th>${esc(tx('TL Kaybı'))}</th><th>${esc(tx('Talep'))}</th><th>${esc(tx('Proje IRR'))}</th><th>${esc(tx('Geri Dönüş'))}</th><th>${esc(tx('Risk'))}</th></tr></thead><tbody>${combos.map(([name, a, b, c]) => {
+      const x = window.YATIRIM.stress(r, P, a, b, c), k = riskOf(x.irr);
+      return `<tr><td>${esc(tx(name))}</td><td>${sign(a)}</td><td>${sign(b)}</td><td>${sign(c)}</td><td class="${k[0]}">${pctv(x.irr)}</td><td>${yrs(x.payback)}</td><td><span class="pill ${k[0]}">${esc(tx(k[1]))}</span></td></tr>`;
+    }).join('')}</tbody></table></div>`;
+    return h;
+  }
+
+  function resultsHtml() {
+    const miss = missing();
+    if (miss.length) return `<div class="card iv-empty"><h2>${esc(tx('Sonuç için eksik bilgiler'))}</h2><ul>${miss.map((m) => `<li>${esc(m)}</li>`).join('')}</ul></div>`;
+    const r = window.YATIRIM.run(P);
+    const parts = [[r.ev, 'Şarj IRR', r.irrEv], [r.pv, 'Güneş IRR', r.irrPv], [r.st, 'Depolama IRR', r.irrSt]].filter(([m]) => m.on);
+    return `<div class="iv-kpis">${kpi('Toplam Yatırım', money(r.all.capex))}${kpi('Proje IRR (Kredisiz)', pctv(r.irr))}${kpi('Geri Dönüş', yrs(r.payback))}${kpi('Kredili IRR', r.lev ? pctv(r.lev.irr) : '—', r.lev ? esc(tx('Öz kaynak {0}', money(r.all.capex - r.lev.loan))) : esc(tx('Finansman girilmedi')))}${parts.map(([, n, v]) => kpi(n, pctv(v))).join('')}${kpi('Dönem Sonu Net Nakit', money(r.all.cum[r.T]))}</div>
+      <div class="card"><h2>${esc(tx('Yıllık Nakit Akışı'))}</h2><div class="tbl"><table class="iv-flow">${flowTable(r)}</table></div></div>
+      <div class="card"><h2>${esc(tx('Duyarlılık Analizi'))}</h2><div class="sub">${esc(tx('Girilen projeye göre hesaplanır. Tam bir TL modeli değildir.'))}</div>${sensHtml(r)}</div>`;
+  }
+
+  function listHtml() {
+    const rows = P.list.length ? P.list : [{}];
+    const total = rows.reduce((a, x) => a + (+x.qty || 0) * (+x.price || 0), 0), landed = total * (1 + (+P.uplift || 0) / 100);
+    return `<h2>${esc(tx('Ekipman Listesi'))}</h2><div class="tbl"><table class="iv-list"><thead><tr><th>${esc(tx('Ürün'))}</th><th>${esc(tx('Adet'))}</th><th>${esc(tx('Birim Fiyat ($)'))}</th><th>${esc(tx('Tutar ($)'))}</th><th></th></tr></thead><tbody>${rows.map((x, i) => `<tr><td><input type="text" data-ivl="${i}.name" value="${esc(x.name)}"></td><td><input type="number" data-ivl="${i}.qty" value="${esc(x.qty)}"></td><td><input type="number" step="any" data-ivl="${i}.price" value="${esc(x.price)}"></td><td data-ivsum="${i}">${nf((+x.qty || 0) * (+x.price || 0))}</td><td><button type="button" class="btn ghost sm" data-ivrm="${i}" aria-label="${esc(tx('Sil'))}">✕</button></td></tr>`).join('')}</tbody></table></div>
+      <div class="iv-listfoot"><button type="button" class="btn ghost sm" data-ivadd>${esc(tx('+ Satır Ekle'))}</button><label class="iv-f"><span>${esc(tx('Vergi ve Nakliye Payı (%)'))}</span><input type="number" step="any" data-iv="uplift" value="${esc(P.uplift)}"></label><span id="ivTotal">${esc(tx('Toplam {0}, vergi ve nakliye dahil {1}', money(total), money(landed)))}</span><button type="button" class="btn sm" data-ivuse="${Math.round(landed)}">${esc(tx('Şarj Ekipman Maliyetine Aktar'))}</button></div>`;
+  }
+
+  const paint = () => { document.getElementById('ivOut').innerHTML = resultsHtml(); };
+  const paintList = () => { document.getElementById('ivList').innerHTML = listHtml(); };
+  function build() {
+    root.innerHTML = `<div class="iv"><aside class="iv-in">${inputsHtml()}</aside><section class="iv-res"><div id="ivOut"></div><div class="card" id="ivList"></div></section></div>`;
+    paint(); paintList();
+  }
+
+  root.addEventListener('input', (e) => {
+    const el = e.target, d = el.dataset;
+    if (d.iv) {
+      const [g, k] = d.iv.split('.'), v = el.type === 'checkbox' ? el.checked : el.value === '' ? '' : +el.value;
+      if (k) P[g][k] = v; else P[g] = v;
+    } else if (d.ivg !== undefined) P.ev.growth[+d.ivg] = el.value === '' ? 0 : +el.value;
+    else if (d.ivl) {
+      const [i, k] = d.ivl.split('.');
+      if (!P.list[i]) P.list[i] = {};
+      P.list[i][k] = el.value;
+    } else return;
+    save(); paint();
+    if (d.ivl || d.iv === 'uplift') {   // yazarken odak kaybolmasın: yalnızca tutarlar güncellenir
+      const total = P.list.reduce((a, x) => a + (+x.qty || 0) * (+x.price || 0), 0), landed = total * (1 + (+P.uplift || 0) / 100);
+      P.list.forEach((x, i) => { const c = root.querySelector(`[data-ivsum="${i}"]`); if (c) c.textContent = nf((+x.qty || 0) * (+x.price || 0)); });
+      document.getElementById('ivTotal').textContent = tx('Toplam {0}, vergi ve nakliye dahil {1}', money(total), money(landed));
+      root.querySelector('[data-ivuse]').dataset.ivuse = Math.round(landed);
+    }
+  });
+  root.addEventListener('click', (e) => {
+    const t = e.target.closest('button'); if (!t) return;
+    const d = t.dataset;
+    if (d.ivadd !== undefined) { if (!P.list.length) P.list.push({}); P.list.push({}); save(); paintList(); }
+    else if (d.ivrm !== undefined) { P.list.splice(+d.ivrm, 1); save(); paintList(); }
+    else if (d.ivuse !== undefined) {
+      if (!+d.ivuse) return;
+      P.ev.equip = +d.ivuse; save(); root.querySelector('[data-iv="ev.equip"]').value = P.ev.equip; paint(); window.scrollTo(0, 0);
+    } else if (d.ivclear !== undefined) {
+      if (!window.confirm(tx('Yatırımcı hesabındaki tüm değerler silinsin mi?'))) return;
+      P = blank(); save(); build();
+    } else if (d.ivprint !== undefined) window.print();
+  });
+
+  const setMode = (m) => {
+    m = m === 'share' ? 'share' : 'inv';
+    document.body.dataset.mode = m;
+    document.querySelectorAll('[data-fzmode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fzmode === m)));
+    try { localStorage.setItem(MODE_KEY, m); } catch (e) {}
+  };
+  document.querySelectorAll('[data-fzmode]').forEach((b) => { b.onclick = () => { setMode(b.dataset.fzmode); window.scrollTo(0, 0); }; });
+  let m0 = 'inv';
+  try { m0 = new URLSearchParams(location.search).get('mode') || localStorage.getItem(MODE_KEY) || 'inv'; } catch (e) {}
+  setMode(m0);
+  build();
+})();
