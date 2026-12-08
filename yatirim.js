@@ -24,30 +24,36 @@
   const CAPEX = [['equip', 'Ekipman Maliyeti ($)'], ['cons', 'Kurulum ve İnşaat ($)'], ['dev', 'Geliştirme Giderleri ($)'], ['other', 'Diğer Yatırım (Trafo, Bağlantı) ($)']];
   const TAIL = [['sub', 'Yıllık Teşvik ($)'], ['dispIn', 'Son Yıl Hurda Geliri ($)'], ['dispOut', 'Son Yıl Söküm Maliyeti ($)']];
   const GROUPS = [
-    ['ev', 'Elektrikli Araç Şarjı', true, [
+    ['ev', 'Elektrikli Araç Şarjı', [
       ['Güç ve Yatırım', [['dc', 'DC Kurulu Güç (kW)'], ['ac', 'AC Kurulu Güç (kW)'], ...CAPEX, ['add6', '6. Yılda Eklenecek Ekipman ($)']]],
       ['Gelir', [['uDc', 'DC Kullanım Oranı (% / gün)'], ['uAc', 'AC Kullanım Oranı (% / gün)'], ['fee1', 'Servis Bedeli ($/kWh)'], ['fee2', 'Olgunluk Dönemi Servis Bedeli ($/kWh)'], ['feeFrom', 'Olgunluk Başlangıç Yılı'], ['elec', 'Elektrik Birim Fiyatı ($/kWh)']]],
       ['Yıllık Giderler', [['share', 'Saha Sahibi Payı (% Servis Bedeli)'], ['opRate', 'Platform ve İşletme Gideri (% Gelir)'], ['insRate', 'Sigorta (% Yatırım)'], ['lease', 'Yıllık Arazi Kirası ($)'], ['omLate', 'Ekipman Bakımı, 6. Yıldan (% Gelir)'], ['loss', 'Hat Kaybı (%)']]],
       ['Diğer', TAIL]]],
-    ['pv', 'Güneş Enerjisi', false, [
+    ['pv', 'Güneş Enerjisi', [
       ['Güç ve Yatırım', [['kw', 'Kurulu Güç (kW)'], ...CAPEX]],
       ['Gelir', [['hours', 'Yıllık Eşdeğer Çalışma Saati'], ['selfRate', 'Yerinde Tüketim Oranı (%)'], ['salePrice', 'Elektrik Satış Fiyatı ($/kWh)'], ['exportPrice', 'Şebekeye Satış Fiyatı ($/kWh)']]],
       ['Yıllık Giderler', [['omRate', 'Bakım Gideri (% Gelir)'], ['insurance', 'Yıllık Sigorta ($)'], ['lease', 'Yıllık Arazi Kirası ($)'], ['otherCost', 'Yıllık Diğer Gider ($)'], ['invCost', '13. Yılda İnverter Değişimi ($)']]],
       ['Kayıplar', [['eff', 'Sistem Verimi (%)'], ['deg1', 'İlk Yıl Kapasite Kaybı (%)'], ['deg', 'Sonraki Yıllarda Kayıp (%)'], ['acLoss', 'AC Hat Kaybı (%)'], ['invImpact', 'İnverter Değişim Yılı Üretim Kaybı (%)']]],
       ['Diğer', TAIL]]],
-    ['st', 'Enerji Depolama', false, [
+    ['st', 'Enerji Depolama', [
       ['Güç ve Yatırım', [['kw', 'Kurulu Güç (kW)'], ['kwh', 'Depolama Kapasitesi (kWh)'], ...CAPEX]],
       ['Gelir', [['cycles', 'Yıllık Şarj / Deşarj Sayısı'], ['buy', 'Ortalama Şarj Fiyatı ($/kWh)'], ['sell', 'Ortalama Deşarj Fiyatı ($/kWh)']]],
       ['Yıllık Giderler', [['om', 'İşletme ve Bakım ($)'], ['insurance', 'Yıllık Sigorta ($)'], ['lease', 'Yıllık Arazi Kirası ($)'], ['otherCost', 'Yıllık Diğer Gider ($)'], ['cellCost', 'Hücre Değişim Maliyeti ($)'], ['cellYear', 'Hücre Değişim Yılı']]],
       ['Kayıplar', [['dod', 'Deşarj Derinliği (%)'], ['deg1', 'İlk Yıl Kapasite Kaybı (%)'], ['deg', 'Sonraki Yıllarda Kayıp (%)'], ['chEff', 'Şarj Katsayısı (%)'], ['disEff', 'Deşarj Verimi (%)']]],
       ['Diğer', TAIL]]],
-    ['tax', 'Vergiler (%)', false, [['', [['vEq', 'KDV: Ekipman'], ['vCo', 'KDV: İnşaat'], ['vDev', 'KDV: Geliştirme'], ['vOth', 'KDV: Diğer'], ['vPv', 'KDV: Güneş Elektriği Satışı'], ['vSvc', 'KDV: Hizmetler'], ['cit', 'Kurumlar Vergisi']]]]],
-    ['fin', 'Finansman', false, [['', [['ltv', 'Kredi Oranı (% Yatırım)'], ['rate', 'Yıllık Faiz (%)'], ['tenor', 'Vade (Yıl)']]]]],
+    ['tax', 'Vergiler (%)', [['', [['vEq', 'KDV: Ekipman'], ['vCo', 'KDV: İnşaat'], ['vDev', 'KDV: Geliştirme'], ['vOth', 'KDV: Diğer'], ['vPv', 'KDV: Güneş Elektriği Satışı'], ['vSvc', 'KDV: Hizmetler'], ['cit', 'Kurumlar Vergisi']]]]],
+    ['fin', 'Finansman', [['', [['ltv', 'Kredi Oranı (% Yatırım)'], ['rate', 'Yıllık Faiz (%)'], ['tenor', 'Vade (Yıl)']]]]],
   ];
+
+  // Bölüm sekmeleri: hepsi en üstte görünür; nokta, o bölüme değer girildiğini gösterir.
+  let sec = 'ev';
+  const filled = { ev: () => +P.ev.dc > 0 || +P.ev.ac > 0, pv: () => +P.pv.kw > 0, st: () => +P.st.kwh > 0, fin: () => +P.fin.ltv > 0 };
+  const tabsHtml = () => GROUPS.map(([g, title]) => `<button type="button" data-ivtab="${g}" aria-pressed="${g === sec}"><span>${esc(tx(title))}</span>${filled[g] && filled[g]() ? '<i></i>' : ''}</button>`).join('');
+  const paintTabs = () => { document.getElementById('ivTabs').innerHTML = tabsHtml(); };
 
   const field = (g, k, label) => `<label class="iv-f"><span>${esc(tx(label))}</span><input type="number" step="any" inputmode="decimal" data-iv="${g}.${k}" value="${esc(P[g][k] ?? '')}"></label>`;
   function inputsHtml() {
-    const groups = GROUPS.map(([g, title, open, parts]) => `<details class="card iv-g" ${open ? 'open' : ''}><summary>${esc(tx(title))}</summary>${parts.map(([sub, fs]) => `${sub ? `<h4>${esc(tx(sub))}</h4>` : ''}<div class="iv-grid">${fs.map(([k, l]) => field(g, k, l)).join('')}</div>`).join('')}${g === 'ev' ? `<h4>${esc(tx('Yıllık Talep Artışı (%)'))}</h4><div class="iv-growth">${P.ev.growth.map((v, i) => `<label><span>${i + 2}</span><input type="number" step="any" data-ivg="${i}" value="${esc(v)}"></label>`).join('')}</div>` : ''}</details>`).join('');
+    const groups = GROUPS.map(([g, title, parts]) => `<div class="card iv-g" data-ivsec="${g}" ${g === sec ? '' : 'hidden'}><h3>${esc(tx(title))}</h3>${parts.map(([sub, fs]) => `${sub ? `<h4>${esc(tx(sub))}</h4>` : ''}<div class="iv-grid">${fs.map(([k, l]) => field(g, k, l)).join('')}</div>`).join('')}${g === 'ev' ? `<h4>${esc(tx('Yıllık Talep Artışı (%)'))}</h4><div class="iv-growth">${P.ev.growth.map((v, i) => `<label><span>${i + 2}</span><input type="number" step="any" data-ivg="${i}" value="${esc(v)}"></label>`).join('')}</div>` : ''}</div>`).join('');
     return `<div class="card iv-top"><label class="iv-f"><span>${esc(tx('İşletme Süresi (Yıl)'))}</span><input type="number" min="1" max="25" data-iv="term" value="${esc(P.term)}"></label>
       <label class="iv-chk"><input type="checkbox" data-iv="asExcel" ${P.asExcel ? 'checked' : ''}><span>${esc(tx('Excel ile birebir hesapla'))}</span></label>
       <p class="sub">${esc(tx('Kapalıyken şablondaki dört formül hatası düzeltilmiş olarak hesaplanır.'))}</p>
@@ -138,7 +144,7 @@
   const paint = () => { document.getElementById('ivOut').innerHTML = resultsHtml(); };
   const paintList = () => { document.getElementById('ivList').innerHTML = listHtml(); };
   function build() {
-    root.innerHTML = `<div class="iv"><aside class="iv-in">${inputsHtml()}</aside><section class="iv-res"><div id="ivOut"></div><div class="card" id="ivList"></div></section></div>`;
+    root.innerHTML = `<nav class="iv-tabs" id="ivTabs">${tabsHtml()}</nav><div class="iv"><aside class="iv-in">${inputsHtml()}</aside><section class="iv-res"><div id="ivOut"></div><div class="card" id="ivList"></div></section></div>`;
     paint(); paintList();
   }
 
@@ -153,7 +159,7 @@
       if (!P.list[i]) P.list[i] = {};
       P.list[i][k] = el.value;
     } else return;
-    save(); paint();
+    save(); paint(); paintTabs();
     if (d.ivl || d.iv === 'uplift') {   // yazarken odak kaybolmasın: yalnızca tutarlar güncellenir
       const total = P.list.reduce((a, x) => a + (+x.qty || 0) * (+x.price || 0), 0), landed = total * (1 + (+P.uplift || 0) / 100);
       P.list.forEach((x, i) => { const c = root.querySelector(`[data-ivsum="${i}"]`); if (c) c.textContent = nf((+x.qty || 0) * (+x.price || 0)); });
@@ -164,11 +170,14 @@
   root.addEventListener('click', (e) => {
     const t = e.target.closest('button'); if (!t) return;
     const d = t.dataset;
-    if (d.ivadd !== undefined) { if (!P.list.length) P.list.push({}); P.list.push({}); save(); paintList(); }
+    if (d.ivtab) {
+      sec = d.ivtab; paintTabs();
+      root.querySelectorAll('[data-ivsec]').forEach((x) => { x.hidden = x.dataset.ivsec !== sec; });
+    } else if (d.ivadd !== undefined) { if (!P.list.length) P.list.push({}); P.list.push({}); save(); paintList(); }
     else if (d.ivrm !== undefined) { P.list.splice(+d.ivrm, 1); save(); paintList(); }
     else if (d.ivuse !== undefined) {
       if (!+d.ivuse) return;
-      P.ev.equip = +d.ivuse; save(); root.querySelector('[data-iv="ev.equip"]').value = P.ev.equip; paint(); window.scrollTo(0, 0);
+      P.ev.equip = +d.ivuse; save(); root.querySelector('[data-iv="ev.equip"]').value = P.ev.equip; paint(); root.querySelector('[data-ivtab="ev"]').click(); window.scrollTo(0, 0);
     } else if (d.ivclear !== undefined) {
       if (!window.confirm(tx('Yatırımcı hesabındaki tüm değerler silinsin mi?'))) return;
       P = blank(); save(); build();
