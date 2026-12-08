@@ -5,6 +5,20 @@
 (function () {
   var R = [
     /* ---- Yatırımcı Hesabı (yatirim.js) ---- */
+    ["Bir fırsatın ünitelerini al", "Import units from an opportunity", "从商机导入设备"],
+    ["Fırsat seçin…", "Choose an opportunity…", "选择商机…"],
+    ["Fırsatlardaki Üniteler", "Units in Opportunities", "商机中的设备"],
+    ["Model", "Model", "型号"],
+    ["Güç (kW)", "Power (kW)", "功率 (kW)"],
+    ["Toplam Adet", "Total Qty", "总数量"],
+    ["Fırsat Sayısı", "Opportunities", "商机数"],
+    ["Listeye Ekle", "Add to List", "加入清单"],
+    ["Fırsatlar yüklenemedi.", "Could not load opportunities.", "商机加载失败。"],
+    ["Fırsatlarda kayıtlı ünite yok.", "No units recorded in opportunities.", "商机中暂无设备。"],
+    ["Yükleniyor…", "Loading…", "加载中…"],
+    ["Dağıtım Kabini", "Distribution Cabinet", "配电柜"],
+    ["Ekipman listesi bu fırsatın üniteleriyle değiştirilsin mi?", "Replace the equipment list with this opportunity's units?", "用该商机的设备替换清单？"],
+    ["{0} aktarıldı: DC {1} kW, AC {2} kW", "{0} imported: DC {1} kW, AC {2} kW", "已导入 {0}：直流 {1} kW，交流 {2} kW"],
     ["Fizibilite bölümleri", "Feasibility sections", "可行性分区"],
     ["Yatırımcı Hesabı", "Investor Model", "投资测算"],
     ["Gelir Paylaşımı", "Revenue Sharing", "收益分成"],

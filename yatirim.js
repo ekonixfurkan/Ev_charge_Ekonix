@@ -47,8 +47,8 @@
 
   // Bölüm sekmeleri: hepsi en üstte görünür; nokta, o bölüme değer girildiğini gösterir.
   let sec = 'ev';
-  const filled = { ev: () => +P.ev.dc > 0 || +P.ev.ac > 0, pv: () => +P.pv.kw > 0, st: () => +P.st.kwh > 0, fin: () => +P.fin.ltv > 0 };
-  const tabsHtml = () => GROUPS.map(([g, title]) => `<button type="button" data-ivtab="${g}" aria-pressed="${g === sec}"><span>${esc(tx(title))}</span>${filled[g] && filled[g]() ? '<i></i>' : ''}</button>`).join('');
+  const filled = { ev: () => +P.ev.dc > 0 || +P.ev.ac > 0, pv: () => +P.pv.kw > 0, st: () => +P.st.kwh > 0, list: () => P.list.some((x) => x.name), fin: () => +P.fin.ltv > 0 };
+  const tabsHtml = () => [...GROUPS, ['list', 'Ekipman Listesi']].map(([g, title]) => `<button type="button" data-ivtab="${g}" aria-pressed="${g === sec}"><span>${esc(tx(title))}</span>${filled[g] && filled[g]() ? '<i></i>' : ''}</button>`).join('');
   const paintTabs = () => { document.getElementById('ivTabs').innerHTML = tabsHtml(); };
 
   const field = (g, k, label) => `<label class="iv-f"><span>${esc(tx(label))}</span><input type="number" step="any" inputmode="decimal" data-iv="${g}.${k}" value="${esc(P[g][k] ?? '')}"></label>`;
@@ -135,17 +135,63 @@
       <div class="card"><h2>${esc(tx('Duyarlılık Analizi'))}</h2><div class="sub">${esc(tx('Girilen projeye göre hesaplanır. Tam bir TL modeli değildir.'))}</div>${sensHtml(r)}</div>`;
   }
 
+  // Fırsatlara eklenen üniteler (/api/sites, oturum çereziyle). Fiyat fırsatlarda tutulmaz; buraya yazılan fiyat model adıyla hatırlanır.
+  let sites = null, sitesErr = false;
+  const unitName = (u) => (u.model || '').trim() || (u.kind === 'CAB' ? tx('Dağıtım Kabini') : `${u.kind} ${nf(+u.kw || 0)} kW`);
+  function allUnits() {
+    const map = new Map();
+    (sites || []).forEach((s) => (s.units || []).forEach((u) => {
+      const name = unitName(u), key = `${u.kind}|${name}|${+u.kw || 0}`;
+      const x = map.get(key) || { name, kind: u.kind, kw: +u.kw || 0, qty: 0, sites: new Set() };
+      x.qty += +u.qty || 0; x.sites.add(s.id); map.set(key, x);
+    }));
+    return [...map.values()].sort((a, b) => b.qty - a.qty);
+  }
+  const rowFor = (name, qty) => ({ name, qty, price: (P.prices || {})[name] || '' });
+  async function loadSites() {
+    try {
+      const r = await fetch('/api/sites', { credentials: 'same-origin' });
+      if (!r.ok) throw new Error(r.status);
+      sites = ((await r.json()).sites || []).filter((s) => (s.units || []).length);
+    } catch (e) { sitesErr = true; }
+    paintList();
+  }
+  function fromSites() {
+    if (sitesErr) return `<p class="sub">${esc(tx('Fırsatlar yüklenemedi.'))}</p>`;
+    if (!sites) return `<p class="sub">${esc(tx('Yükleniyor…'))}</p>`;
+    if (!sites.length) return `<p class="sub">${esc(tx('Fırsatlarda kayıtlı ünite yok.'))}</p>`;
+    const opts = sites.slice().sort((a, b) => String(a.code || '').localeCompare(String(b.code || ''))).map((s) => `<option value="${esc(s.id)}">${esc([s.code, s.name].filter(Boolean).join(' · '))}</option>`).join('');
+    return `<label class="iv-f iv-pick"><span>${esc(tx('Bir fırsatın ünitelerini al'))}</span><select data-ivsite><option value="">${esc(tx('Fırsat seçin…'))}</option>${opts}</select></label>
+      <h4>${esc(tx('Fırsatlardaki Üniteler'))}</h4><div class="tbl iv-units"><table><thead><tr><th>${esc(tx('Model'))}</th><th>${esc(tx('Güç (kW)'))}</th><th>${esc(tx('Toplam Adet'))}</th><th>${esc(tx('Fırsat Sayısı'))}</th><th></th></tr></thead><tbody>${allUnits().map((u) => `<tr><td>${esc(u.name)}</td><td>${u.kw ? nf(u.kw) : '–'}</td><td>${nf(u.qty)}</td><td>${nf(u.sites.size)}</td><td><button type="button" class="btn ghost sm" data-ivunit="${esc(u.name)}">${esc(tx('Listeye Ekle'))}</button></td></tr>`).join('')}</tbody></table></div>`;
+  }
+  function useSite(id) {
+    const s = (sites || []).find((x) => String(x.id) === id);
+    if (!s) return;
+    if (P.list.some((x) => x.name) && !window.confirm(tx('Ekipman listesi bu fırsatın üniteleriyle değiştirilsin mi?'))) { paintList(); return; }
+    const map = new Map(); let dc = 0, ac = 0;
+    s.units.forEach((u) => {
+      const q = +u.qty || 0, name = unitName(u);
+      map.set(name, (map.get(name) || 0) + q);
+      if (u.kind === 'DC') dc += q * (+u.kw || 0); else if (u.kind === 'AC') ac += q * (+u.kw || 0);
+    });
+    P.list = [...map].map(([name, q]) => rowFor(name, q));
+    P.ev.dc = dc || ''; P.ev.ac = ac || ''; save();
+    root.querySelector('[data-iv="ev.dc"]').value = P.ev.dc; root.querySelector('[data-iv="ev.ac"]').value = P.ev.ac;
+    paint(); paintList(); paintTabs();
+    document.getElementById('ivMsg').textContent = tx('{0} aktarıldı: DC {1} kW, AC {2} kW', s.code || s.name, nf(dc), nf(ac));
+  }
+
   function listHtml() {
     const rows = P.list.length ? P.list : [{}];
     const total = rows.reduce((a, x) => a + (+x.qty || 0) * (+x.price || 0), 0), landed = total * (1 + (+P.uplift || 0) / 100);
-    return `<h2>${esc(tx('Ekipman Listesi'))}</h2><div class="tbl"><table class="iv-list"><thead><tr><th>${esc(tx('Ürün'))}</th><th>${esc(tx('Adet'))}</th><th>${esc(tx('Birim Fiyat ($)'))}</th><th>${esc(tx('Tutar ($)'))}</th><th></th></tr></thead><tbody>${rows.map((x, i) => `<tr><td><input type="text" data-ivl="${i}.name" value="${esc(x.name)}"></td><td><input type="number" data-ivl="${i}.qty" value="${esc(x.qty)}"></td><td><input type="number" step="any" data-ivl="${i}.price" value="${esc(x.price)}"></td><td data-ivsum="${i}">${nf((+x.qty || 0) * (+x.price || 0))}</td><td><button type="button" class="btn ghost sm" data-ivrm="${i}" aria-label="${esc(tx('Sil'))}">✕</button></td></tr>`).join('')}</tbody></table></div>
-      <div class="iv-listfoot"><button type="button" class="btn ghost sm" data-ivadd>${esc(tx('+ Satır Ekle'))}</button><label class="iv-f"><span>${esc(tx('Vergi ve Nakliye Payı (%)'))}</span><input type="number" step="any" data-iv="uplift" value="${esc(P.uplift)}"></label><span id="ivTotal">${esc(tx('Toplam {0}, vergi ve nakliye dahil {1}', money(total), money(landed)))}</span><button type="button" class="btn sm" data-ivuse="${Math.round(landed)}">${esc(tx('Şarj Ekipman Maliyetine Aktar'))}</button></div>`;
+    return `<div class="iv-cols iv-eq"><div class="iv-col">${fromSites()}</div><div class="iv-col"><p class="sub" id="ivMsg" role="status"></p><div class="tbl"><table class="iv-list"><thead><tr><th>${esc(tx('Ürün'))}</th><th>${esc(tx('Adet'))}</th><th>${esc(tx('Birim Fiyat ($)'))}</th><th>${esc(tx('Tutar ($)'))}</th><th></th></tr></thead><tbody>${rows.map((x, i) => `<tr><td><input type="text" data-ivl="${i}.name" value="${esc(x.name)}"></td><td><input type="number" data-ivl="${i}.qty" value="${esc(x.qty)}"></td><td><input type="number" step="any" data-ivl="${i}.price" value="${esc(x.price)}"></td><td data-ivsum="${i}">${nf((+x.qty || 0) * (+x.price || 0))}</td><td><button type="button" class="btn ghost sm" data-ivrm="${i}" aria-label="${esc(tx('Sil'))}">✕</button></td></tr>`).join('')}</tbody></table></div>
+      <div class="iv-listfoot"><button type="button" class="btn ghost sm" data-ivadd>${esc(tx('+ Satır Ekle'))}</button><label class="iv-f"><span>${esc(tx('Vergi ve Nakliye Payı (%)'))}</span><input type="number" step="any" data-iv="uplift" value="${esc(P.uplift)}"></label><span id="ivTotal">${esc(tx('Toplam {0}, vergi ve nakliye dahil {1}', money(total), money(landed)))}</span><button type="button" class="btn sm" data-ivuse="${Math.round(landed)}">${esc(tx('Şarj Ekipman Maliyetine Aktar'))}</button></div></div></div>`;
   }
 
   const paint = () => { document.getElementById('ivOut').innerHTML = resultsHtml(); };
   const paintList = () => { document.getElementById('ivList').innerHTML = listHtml(); };
   function build() {
-    root.innerHTML = `<div class="iv-bar"><nav class="iv-tabs" id="ivTabs">${tabsHtml()}</nav><div class="iv-opts">${optsHtml()}</div></div><div class="iv"><div class="iv-in">${inputsHtml()}</div><section class="iv-res"><div id="ivOut"></div><div class="card" id="ivList"></div></section></div>`;
+    root.innerHTML = `<div class="iv-bar"><nav class="iv-tabs" id="ivTabs">${tabsHtml()}</nav><div class="iv-opts">${optsHtml()}</div></div><div class="iv"><div class="iv-in">${inputsHtml()}<div class="card iv-g" data-ivsec="list" id="ivList" ${sec === 'list' ? '' : 'hidden'}></div></div><section class="iv-res"><div id="ivOut"></div></section></div>`;
     paint(); paintList();
   }
 
@@ -159,6 +205,7 @@
       const [i, k] = d.ivl.split('.');
       if (!P.list[i]) P.list[i] = {};
       P.list[i][k] = el.value;
+      if (k === 'price' && P.list[i].name) (P.prices || (P.prices = {}))[P.list[i].name] = el.value;
     } else return;
     save(); paint(); paintTabs();
     if (d.ivl || d.iv === 'uplift') {   // yazarken odak kaybolmasın: yalnızca tutarlar güncellenir
@@ -168,12 +215,18 @@
       root.querySelector('[data-ivuse]').dataset.ivuse = Math.round(landed);
     }
   });
+  root.addEventListener('change', (e) => { if (e.target.dataset.ivsite !== undefined) useSite(e.target.value); });
   root.addEventListener('click', (e) => {
     const t = e.target.closest('button'); if (!t) return;
     const d = t.dataset;
     if (d.ivtab) {
       sec = d.ivtab; paintTabs();
       root.querySelectorAll('[data-ivsec]').forEach((x) => { x.hidden = x.dataset.ivsec !== sec; });
+    } else if (d.ivunit !== undefined) {
+      P.list = P.list.filter((x) => x.name || x.qty || x.price);
+      const x = P.list.find((y) => y.name === d.ivunit);
+      if (x) x.qty = (+x.qty || 0) + 1; else P.list.push(rowFor(d.ivunit, 1));
+      save(); paintList(); paintTabs();
     } else if (d.ivadd !== undefined) { if (!P.list.length) P.list.push({}); P.list.push({}); save(); paintList(); }
     else if (d.ivrm !== undefined) { P.list.splice(+d.ivrm, 1); save(); paintList(); }
     else if (d.ivuse !== undefined) {
@@ -196,4 +249,5 @@
   try { m0 = new URLSearchParams(location.search).get('mode') || localStorage.getItem(MODE_KEY) || 'inv'; } catch (e) {}
   setMode(m0);
   build();
+  loadSites();
 })();
