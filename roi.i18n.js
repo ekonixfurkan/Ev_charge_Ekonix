@@ -125,6 +125,8 @@
     ["Depolama: şarj ve deşarj fiyatı", "Storage: charge and discharge price", "储能：充放电价格"],
     ["Sonuç için eksik bilgiler", "Missing Inputs", "缺少的输入"],
     ["Kalem", "Item", "项目"],
+    ["Kâr (Gelir − Gider)", "Profit (Revenue − Expenses)", "利润（收入－支出）"],
+    ["Amortisman (Nakit Çıkışı Değil)", "Depreciation (Non-Cash)", "折旧（非现金支出）"],
     ["Yıllık Nakit Akışı (ABD Doları)", "Annual Cash Flow (US Dollars)", "年度现金流（美元）"],
     ["Şarj Edilen Enerji (kWh)", "Charging Energy (kWh)", "充电量 (kWh)"],
     ["Servis Bedeli Geliri", "Service Fee Revenue", "服务费收入"],

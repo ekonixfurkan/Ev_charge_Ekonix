@@ -98,9 +98,9 @@
     if (r.ev.on) h += row('Saha Sahibi Payı', L.own) + row('Platform ve İşletme Gideri', L.plat) + row('Elektrik Alışı', L.power) + row('Sigorta', L.ins) + row('Arazi Kirası', L.lease) + row('Ekipman Bakımı', L.om);
     if (r.pv.on) h += row('Güneş Giderleri', r.pv.costs);
     if (r.st.on) h += row('Depolama Giderleri', r.st.costs);
-    h += row('Toplam Gider', A.costs, undefined, 'tot') + row('Amortisman', A.dep) + row('Ödenecek KDV', A.vat) + row('Kurumlar Vergisi', A.cit);
+    h += row('Toplam Gider', A.costs, undefined, 'tot') + row('Kâr (Gelir − Gider)', A.rev.map((v, i) => v + A.costs[i]), undefined, 'tot') + row('Ödenecek KDV', A.vat) + row('Kurumlar Vergisi', A.cit);
     if (A.extra.some((v) => v)) h += row('Ek Ekipman Yatırımı', A.extra.map((v) => -v));
-    h += row('Net Nakit Akışı', A.ncf.slice(1), A.ncf[0], 'tot') + row('Kümülatif Nakit', A.cum.slice(1), A.cum[0]);
+    h += row('Net Nakit Akışı', A.ncf.slice(1), A.ncf[0], 'tot') + row('Kümülatif Nakit', A.cum.slice(1), A.cum[0]) + row('Amortisman (Nakit Çıkışı Değil)', A.dep);
     if (r.lev) h += row('Kredi Faizi', r.lev.interest) + row('Anapara Ödemesi', r.lev.principal, r.lev.loan) + row('Faiz Vergi Avantajı', r.lev.shield) + row('Kredili Nakit Akışı', r.lev.cf.slice(1), r.lev.cf[0], 'tot');
     return h + '</tbody>';
   }
