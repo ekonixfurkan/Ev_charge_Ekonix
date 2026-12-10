@@ -4216,7 +4216,7 @@ const WR_RULES=[
   ['Kurulan Proje','Aşaması 08 Kurulum ve sonrası'],
   ['Uygun Olmayan Proje','Durumu Uygun Değil (pasif projeler dahil)'],
 ];
-const WR_L=['Haftalık Takip Raporu','Hafta','Dönem','Hazırlayan','Genel Durum','1. Özet','2. Aşama Değişimleri','3. Saha Keşfi Özeti','4. Diğer Çalışmalar','5. Gelecek Haftanın Programı','6. Proje Detayları','Önceki Aşama','Yeni Aşama','No','Proje','Skor','Son Durum','Sahip','İl','Ortak','Tür','EVSE Kapasitesi','PV ve BESS Kapasitesi','Konu','Tarih','Açıklama','Gizli · Yalnızca yönetici bilgisidir · Hazırlayan: Ekonix İş Geliştirme',...WR_RULES.map(x=>x[0])];
+const WR_L=['Haftalık Takip Raporu','Hafta','Dönem','Hazırlayan','Genel Durum','1. Özet','2. Aşama Değişimleri','3. Saha Keşfi Özeti','4. Diğer Çalışmalar','5. Gelecek Haftanın Programı','6. Proje Detayları','Önceki Aşama','Yeni Aşama','No','Proje','Skor','Son Durum','Sahip','İl','Ortak','Tür','EVSE Kapasitesi','PV ve BESS Kapasitesi','DC Ünite','AC Ünite','Konu','Tarih','Açıklama','Gizli · Yalnızca yönetici bilgisidir · Hazırlayan: Ekonix İş Geliştirme',...WR_RULES.map(x=>x[0])];
 // Eski biçimdeki (aşama değişimi bölümü olmayan) kayıtlı raporlar kendi başlıklarıyla açılır.
 const WR_KEYS_OLD={details:'2. Proje Detayları',survey:'3. Saha Keşfi Özeti',other:'4. Diğer Çalışmalar',next:'5. Gelecek Haftanın Programı'};
 // v1 kayıtlarında Proje Detayları 3. sıradadır; v2'den itibaren belgenin en altındadır. Kayıtlı rapor kendi sırasıyla açılır.
@@ -4269,7 +4269,7 @@ function wrProjects(w){
     .sort((a,b)=>wrStage(b).localeCompare(wrStage(a))||(scoreOf(b).v??-1)-(scoreOf(a).v??-1)||String(a.name).localeCompare(String(b.name),'tr'));
   return {
     summary:list.map(s=>({name:s.name,score:scoreOf(s).label,status:String(s.statusTr||s.blockerTr||s.blocker||'')})),
-    details:list.map(s=>{const t=totals(s);return {name:s.name,owner:s.contactCompany||s.contact||'—',town:s.city||'—',partner:(s.survey&&s.survey.partner)||'—',type:typeLabel(s.type),evse:t.kw?nf.format(t.kw)+' kW':'—',pv:s.pvbess||'—'};}),
+    details:list.map(s=>{const t=totals(s);return {name:s.name,owner:s.contactCompany||s.contact||'—',town:s.city||'—',partner:(s.survey&&s.survey.partner)||'—',type:typeLabel(s.type),evse:t.kw?nf.format(t.kw)+' kW':'—',pv:s.pvbess||'—',dc:t.dcUnits?nf.format(t.dcUnits):'—',ac:t.acUnits?nf.format(t.acUnits):'—'};}),
   };
 }
 const wrSurvey=w=>{const W=wrScan(w),r=db.sites.filter(s=>s.survey&&wrIn(s.survey.date,W.a,W.b)).map(s=>({name:s.name,text:String((s.survey&&s.survey.supp)||'')}));return r.length?r:[{name:'',text:wrT('Bu hafta saha keşfi yapılmadı.')}];};
@@ -4308,7 +4308,7 @@ function wrNext(w){
 async function wrBuild(w){
   const L={};WR_L.forEach(k=>{L[k]=wrT(k);});
   const p=wrProjects(w),stages=await wrStages(w);
-  return {v:2,week:w.id,from:w.from,to:w.to,lang:I18N.lang,L,
+  return {v:3,week:w.id,from:w.from,to:w.to,lang:I18N.lang,L,
     title:wrTf('{0}. Hafta Takip Raporu',w.week),period:wrPeriod(w),preparedBy:me.name||me.email||'',
     intro:wrT('Projelerin durum özeti aşağıdadır. En güncel bilgi için Orbit\'e bakınız.'),
     kpis:wrKpis(),summary:p.summary,stages,details:p.details,survey:wrSurvey(w),other:wrOther(w),next:wrNext(w),note:''};
@@ -4325,13 +4325,15 @@ function wrHtml(d){
   const th=k=>`<th>${esc(L(k))}</th>`,blank='<th class="no-print"></th>';
   const kp=d.kpis.map((r,i)=>`<tr>${cell(`kpis.${i}.l`,r.l,'sk-k')}${cell(`kpis.${i}.v`,r.v,'wr-n')}${x(`kpis.${i}`)}</tr>`).join('');
   const su=d.summary.map((r,i)=>`<tr><td class="sk-no">${i+1}</td>${cell(`summary.${i}.name`,r.name,'sk-k')}${cell(`summary.${i}.score`,r.score,'wr-c')}${cell(`summary.${i}.status`,r.status)}${x(`summary.${i}`)}</tr>`).join('');
-  const de=d.details.map((r,i)=>`<tr><td class="sk-no">${i+1}</td>${cell(`details.${i}.name`,r.name,'sk-k')}${['owner','town','partner','type','evse','pv'].map(k=>cell(`details.${i}.${k}`,r[k])).join('')}${x(`details.${i}`)}</tr>`).join('');
   const sv=d.survey.map((r,i)=>`<tr>${cell(`survey.${i}.name`,r.name,'sk-k')}${cell(`survey.${i}.text`,r.text)}${x(`survey.${i}`)}</tr>`).join('');
   const ot=d.other.map((r,i)=>`<li><span ${wrCe} data-wp="other.${i}" translate="no">${esc(r)}</span><button type="button" class="ghost no-print wr-li-x" data-wdel="other.${i}" title="${esc(wrT('Satırı sil'))}">×</button></li>`).join('');
   const sg=old?'':d.stages.map((r,i)=>`<tr><td class="sk-no">${i+1}</td>${cell(`stages.${i}.name`,r.name,'sk-k')}${cell(`stages.${i}.from`,r.from)}${cell(`stages.${i}.to`,r.to)}${cell(`stages.${i}.date`,r.date,'wr-c')}${x(`stages.${i}`)}</tr>`).join('');
   const nx=d.next.map((r,i)=>`<tr><td class="sk-no">${i+1}</td>${cell(`next.${i}.topic`,r.topic,'sk-k')}${cell(`next.${i}.date`,r.date,'wr-c')}${cell(`next.${i}.remark`,r.remark)}${x(`next.${i}`)}</tr>`).join('');
+  // v3'ten itibaren Sahip, Ortak, PV ve BESS yerine DC / AC ünite sayısı vardır; önceki kayıtlar kendi sütunlarını korur.
+  const DC=d.v>=3?{w:[6,32,16,18,14,7,7],k:['town','type','evse','dc','ac'],h:['İl','Tür','EVSE Kapasitesi','DC Ünite','AC Ünite']}
+    :{w:[6,19,16,11,11,11,12,14],k:['owner','town','partner','type','evse','pv'],h:['Sahip','İl','Ortak','Tür','EVSE Kapasitesi','PV ve BESS Kapasitesi']};
   const det=`<h2 class="sk-h2">${H(K.details)}</h2>
-    <table class="sk-tbl wr-wide"><colgroup><col style="width:6%"><col style="width:19%"><col style="width:16%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:12%"><col style="width:14%"><col class="no-print" style="width:28px"></colgroup><thead><tr><th class="sk-no">${esc(L('No'))}</th>${th('Proje')}${th('Sahip')}${th('İl')}${th('Ortak')}${th('Tür')}${th('EVSE Kapasitesi')}${th('PV ve BESS Kapasitesi')}${blank}</tr></thead><tbody>${de}</tbody></table>${add('details')}`;
+    <table class="sk-tbl wr-wide"><colgroup>${DC.w.map(w=>`<col style="width:${w}%">`).join('')}<col class="no-print" style="width:28px"></colgroup><thead><tr><th class="sk-no">${esc(L('No'))}</th>${th('Proje')}${DC.h.map(th).join('')}${blank}</tr></thead><tbody>${d.details.map((r,i)=>`<tr><td class="sk-no">${i+1}</td>${cell(`details.${i}.name`,r.name,'sk-k')}${DC.k.map(k=>cell(`details.${i}.${k}`,r[k]??'',k==='dc'||k==='ac'?'wr-c':'')).join('')}${x(`details.${i}`)}</tr>`).join('')}</tbody></table>${add('details')}`;
   return `<section class="sk-page wr-page" translate="no">
     <p class="sk-eyebrow">${H('Haftalık Takip Raporu')}</p>
     <h1 class="sk-title" ${wrCe} data-wp="title">${esc(d.title)}</h1>
