@@ -20,7 +20,7 @@ import { handleContractQuery, registerContractFile, contractFileRow, contractExi
 import { handleQuoteQuery, registerQuoteFile, quoteFileRow, quoteExists } from '../lib/quotes.js';
 import { handleDeskQuery, registerDeskFile, deskFileRow, deskExists, isDeskName, DESK_MAX } from '../lib/desk.js';
 import { handleFeasibilityQuery } from '../lib/feasibility.js';
-import { handleDepotQuery, registerDepotFile, depotFileRow, depotMoveExists } from '../lib/depot.js';
+import { handleDepotQuery, registerDepotFile, registerDepotImage, depotImageRow, depotFileRow, depotMoveExists } from '../lib/depot.js';
 import { _deps, MAX_BYTES, MAX_VIDEO_BYTES, VIDEO_TYPES, isVideoName, maxBytesFor, ALLOWED_TYPES, DEFAULT_FOLDERS, TYPES, cleanName, cleanFolder, extOf, isAllowedName, signedGetUrl } from '../lib/files.js';
 
 let _ready = null;
@@ -81,7 +81,7 @@ export default async function handler(req, res) {
     if (req.method === 'GET' && q.download) {
       const id = String(q.download);
       if (!/^\d+$/.test(id)) return res.status(400).json({ error: 'id gerekli' });
-      const r = q.dep === '1' ? [await depotFileRow(s, id)].filter(Boolean) : q.desk === '1' ? (user.role === 'restricted' ? [] : [await deskFileRow(s, id)].filter(Boolean)) : q.quo === '1' ? [await quoteFileRow(s, id)].filter(Boolean) : q.con === '1' ? [await contractFileRow(s, id)].filter(Boolean) : q.ship === '1' ? [await shipFileRow(s, id)].filter(Boolean) : await s`SELECT name, mime, pathname FROM site_files WHERE id = ${id}::bigint`;
+      const r = q.dep === 'img' ? [await depotImageRow(s, id)].filter(Boolean) : q.dep === '1' ? [await depotFileRow(s, id)].filter(Boolean) : q.desk === '1' ? (user.role === 'restricted' ? [] : [await deskFileRow(s, id)].filter(Boolean)) : q.quo === '1' ? [await quoteFileRow(s, id)].filter(Boolean) : q.con === '1' ? [await contractFileRow(s, id)].filter(Boolean) : q.ship === '1' ? [await shipFileRow(s, id)].filter(Boolean) : await s`SELECT name, mime, pathname FROM site_files WHERE id = ${id}::bigint`;
       if (!r.length) return res.status(404).json({ error: 'Dosya bulunamadı' });
       const inline = q.inline === '1';
       // proxy=1: tarayıcı depodaki adrese doğrudan erişemezse (toplu ZIP indirme) dosya sunucu üzerinden akıtılır.
@@ -89,6 +89,7 @@ export default async function handler(req, res) {
         if (q.proxy === '1') throw new Error('proxy');
         const url = await signedGetUrl(r[0].pathname, { download: !inline });
         res.setHeader('location', url);
+        if (q.dep === 'img') res.setHeader('cache-control', 'private, max-age=240');   // imzalı adres 300 sn geçerli
         return res.status(302).end();
       } catch (e) {
         // İmzalı adres alınamazsa (ya da proxy istendiyse) dosya sunucudan akıtılır.
@@ -140,7 +141,7 @@ export default async function handler(req, res) {
               if (!m || !(isAllowedName(m[3]) || (m[1] === 'sites' && isVideoName(m[3])))) throw new Error('Bu dosya türü desteklenmiyor (Excel, PDF, Word, JPG, PNG, MP4, MOV)');
               if (m[1] === 'quotes') { if (!(await quoteExists(s, m[2]))) throw new Error('Teklif bulunamadı'); }
               else if (m[1] === 'contracts') { if (!(await contractExists(s, m[2]))) throw new Error('Sözleşme bulunamadı'); }
-              else if (m[1] === 'depot') { if (!(await depotMoveExists(s, m[2]))) throw new Error('Kayıt bulunamadı'); }
+              else if (m[1] === 'depot') { if (m[2] !== 'img' && !(await depotMoveExists(s, m[2]))) throw new Error('Kayıt bulunamadı'); }
               else if (m[1] === 'ships') { if (!(await shipExists(s, m[2]))) throw new Error('Sevkiyat bulunamadı'); }
               else if ((await siteName(s, m[2])) == null) throw new Error('Proje bulunamadı');
               return { allowedContentTypes: ALLOWED_TYPES, maximumSizeInBytes: maxBytesFor(m[3]), addRandomSuffix: false, allowOverwrite: false, tokenPayload: JSON.stringify({ by: user.email }) };
@@ -154,6 +155,7 @@ export default async function handler(req, res) {
       if (b.action === 'shipfile') return await registerShipFile(res, user, s, b);
       if (b.action === 'contractfile') return await registerContractFile(res, user, s, b);
       if (b.action === 'quotefile') return await registerQuoteFile(res, user, s, b);
+      if (b.action === 'depotimage') return await registerDepotImage(res, user, s, b);
       if (b.action === 'depotfile') return await registerDepotFile(res, user, s, b);
       if (b.action === 'deskfile') return await registerDeskFile(res, user, s, b);
       const site = typeof b.site === 'string' ? b.site : '';

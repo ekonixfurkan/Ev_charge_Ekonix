@@ -3,7 +3,7 @@
 const DP_ST={planlandi:['Planlandı','var(--s-aday)'],cikti:['Çıktı','var(--s-inceleme)'],teslim:['Teslim Edildi','var(--s-onay)']};
 const DP_CARRIER={depo:'Depo Gönderecek',biz:'Biz Teslim Alacağız'};
 const DP_TABS=[['stok','Stok'],['plan','Sevk Planı'],['hareket','Hareketler']];
-const dp={tab:'stok',moves:[],incoming:[],loaded:false,busy:false,err:'',owner:false,delFiles:false,q:'',open:'',form:null,saving:false};
+const dp={tab:'stok',moves:[],incoming:[],loaded:false,busy:false,err:'',owner:false,delFiles:false,q:'',open:'',images:{},form:null,saving:false};
 
 async function dpApi(method,qs,body){
   const r=await fetch('/api/files?'+qs,{method,credentials:'same-origin',headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
@@ -12,7 +12,7 @@ async function dpApi(method,qs,body){
 }
 async function dpLoad(){
   if(dp.busy)return;dp.busy=true;
-  try{const d=await dpApi('GET','depot=1');dp.moves=d.moves||[];dp.incoming=d.incoming||[];dp.owner=!!d.owner;dp.delFiles=!!d.delFiles;dp.err='';}
+  try{const d=await dpApi('GET','depot=1');dp.moves=d.moves||[];dp.incoming=d.incoming||[];dp.images=d.images||{};dp.owner=!!d.owner;dp.delFiles=!!d.delFiles;dp.err='';}
   catch(e){dp.err=e.message;}
   dp.loaded=true;dp.busy=false;
   if(view==='depot')dpPaint();
@@ -32,7 +32,17 @@ function dpStock(){
 }
 const dpUnit='<small class="dp-u">adet</small>';
 const dpDest=m=>[m.site?shSiteLabel(m.site):'',m.to].filter(Boolean).join(' · ')||'—';
-const dpItems=m=>(m.items||[]).map(i=>`<span class="dp-chip"><span translate="no">${esc(i.model)}</span> <b>× ${nf.format(i.qty)}</b> ${dpUnit}</span>`).join('');
+// Fotoğraf yüklenene kadar ürün türüne göre temsili çizim: DC kabin, AC duvar ünitesi ya da kutu.
+const DP_ART={dc:'<rect x="18" y="6" width="28" height="52" rx="4"/><rect x="24" y="12" width="16" height="12" rx="1.5"/><path d="M33 29l-5 8h4l-1 7 5-9h-4z"/><path d="M46 20c8 0 8 8 8 14v10a4 4 0 0 1-8 0M14 58h36"/>',
+  ac:'<rect x="17" y="8" width="30" height="40" rx="9"/><circle cx="32" cy="24" r="7"/><path d="M33 20l-3 5h4l-3 4M32 48v5c0 7 18 7 18-3V36"/>',
+  box:'<path d="M10 20l22-11 22 11v25L32 56 10 45zM10 20l22 11 22-11M32 31v25"/>'};
+function dpArt(model){
+  const kw=+((/(\d+(?:[.,]\d+)?)\s*kw(?!h)/i.exec(model)||[])[1]||'').replace(',','.');
+  const k=/\bDC\b/i.test(model)||kw>=30?'dc':/\bAC\b/i.test(model)||kw?'ac':'box';
+  return `<svg class="dp-art" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DP_ART[k]}</svg>`;
+}
+const dpPic=model=>dp.images[model]?`<img src="/api/files?download=${dp.images[model]}&dep=img&inline=1" alt="" loading="lazy">`:dpArt(model);
+const dpItems=m=>(m.items||[]).map(i=>`<span class="dp-chip"><span class="dp-thumb">${dpPic(i.model)}</span><span translate="no">${esc(i.model)}</span> <b>× ${nf.format(i.qty)}</b> ${dpUnit}</span>`).join('');
 const dpBadge=k=>`<span class="badge" style="--c:${DP_ST[k][1]}">${esc(DP_ST[k][0])}</span>`;
 const dpFileLinks=m=>(m.files||[]).map(f=>`<a href="/api/files?download=${f.id}&dep=1&inline=1" target="_blank" rel="noopener" translate="no" data-dpstop>${esc(f.name)}</a>`).join('');
 
@@ -51,9 +61,15 @@ const dpEmpty=t=>`<p class="note dp-empty">${t}</p>`;
 function dpStockHtml(){
   const rows=dpStock().filter(x=>dpHit(x.model));
   if(!rows.length)return dpEmpty(dp.q?'Aramaya uyan ürün yok.':'Henüz ürün yok. Sevkiyatlar\'da bir kayıt "Depoda" olunca ürünleri burada görünür.');
-  const n=(v,cls='')=>`<td class="num ${cls}">${v?nf.format(v)+dpUnit:'—'}</td>`;
-  return `<div class="scroll"><table class="dp-tbl"><thead><tr><th>Ürün</th><th class="num">Depoda</th><th class="num">Planlanan Çıkış</th><th class="num">Plan Sonrası</th><th class="num">Yolda</th><th class="num">Bugüne Kadar Çıkan</th></tr></thead><tbody>${rows.map(x=>`<tr class="dp-row" data-dpmodel="${esc(x.model)}" tabindex="0" aria-expanded="${dp.open===x.model}"><td><b translate="no">${esc(x.model)}</b></td><td class="num"><strong>${nf.format(x.stock)}</strong>${dpUnit}</td>${n(x.plan)}<td class="num ${x.left<0?'dp-bad':''}">${nf.format(x.left)}${dpUnit}</td>${n(x.way)}${n(x.out)}</tr>${dp.open===x.model?`<tr class="dp-detail"><td colspan="6">${dpModelHtml(x)}</td></tr>`:''}`).join('')}</tbody></table></div>
-    <p class="note">Bir ürüne tıklayınca giriş ve çıkış geçmişi açılır.</p>`;
+  const stat=(t,v,cls='')=>`<span class="dp-stat ${cls}"><small>${t}</small><b>${v?nf.format(v):'—'}</b></span>`;
+  const sel=rows.find(x=>x.model===dp.open);
+  return `<div class="dp-cards">${rows.map(x=>{const open=dp.open===x.model;return `<article class="dp-card dp-row${open?' on':''}" data-dpmodel="${esc(x.model)}" tabindex="0" aria-expanded="${open}">
+      <div class="dp-pic">${dpPic(x.model)}${isRO()?'':`<label class="dp-up" data-dpstop><span>${dp.images[x.model]?'Görseli Değiştir':'Görsel Ekle'}</span><input type="file" accept=".jpg,.jpeg,.png" data-dpimg="${esc(x.model)}"></label>`}</div>
+      <div class="dp-info"><h3 translate="no">${esc(x.model)}</h3>
+        <p class="dp-big"><b>${nf.format(x.stock)}</b> <span>adet</span> <em>Depoda</em></p>
+        <div class="dp-stats">${stat('Planlanan Çıkış',x.plan)}<span class="dp-stat ${x.left<0?'dp-bad':''}"><small>Plan Sonrası</small><b>${nf.format(x.left)}</b></span>${stat('Yolda',x.way)}${stat('Çıkan',x.out)}</div></div></article>`;}).join('')}</div>
+    ${sel?`<div class="dp-hist"><h4 translate="no">${esc(sel.model)}</h4>${dpModelHtml(sel)}</div>`:''}
+    <p class="note">Sayılar adettir. Bir ürüne tıklayınca giriş ve çıkış geçmişi açılır.</p>`;
 }
 function dpModelHtml(x){
   const hist=[
@@ -137,6 +153,21 @@ async function dpUpload(moveId,files){
   }
   return failed;
 }
+// Fotoğraf tarayıcıda küçültülür (en uzun kenar 900 px) ve Blob'a yüklenir.
+async function dpImage(model,file){
+  try{
+    if(!/\.(jpe?g|png)$/i.test(file.name))throw new Error('Görsel JPG ya da PNG olmalı');
+    if(!window.VercelBlobClient)throw new Error('Yükleme bileşeni yüklenemedi; sayfayı yenileyin');
+    const png=/\.png$/i.test(file.name),type=png?'image/png':'image/jpeg',name=png?'urun.png':'urun.jpg';
+    const bmp=await createImageBitmap(file),k=Math.min(1,900/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*k)||1;c.height=Math.round(bmp.height*k)||1;
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const small=await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('Görsel okunamadı')),type,.86));
+    const blob=await VercelBlobClient.upload(`depot/img/${uid()}-${name}`,small,{access:'private',handleUploadUrl:'/api/files',contentType:type});
+    await dpApi('POST','',{action:'depotimage',model,name,pathname:blob.pathname});
+    toast('Görsel kaydedildi.');await dpLoad();
+  }catch(e){toast(e.message);}
+}
 async function dpSave(){
   if(dp.saving)return;
   const f=dp.form,files=[...($('dpFile')?.files||[])];
@@ -176,7 +207,7 @@ document.addEventListener('click',async e=>{
   const s=t.closest('[data-dpship]');if(s){if(!sh.loaded)await shLoad();shOpen(s.dataset.dpship);return;}
   const row=t.closest('[data-dpmodel]');if(row){dp.open=dp.open===row.dataset.dpmodel?'':row.dataset.dpmodel;dpPaint();}
 });
-document.addEventListener('keydown',e=>{if(view==='depot'&&e.key==='Enter'&&e.target.matches('tr.dp-row'))e.target.click();});
+document.addEventListener('keydown',e=>{if(view==='depot'&&e.key==='Enter'&&e.target.matches('.dp-row'))e.target.click();});
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.id==='dpQ'){dp.q=t.value;dpPaint();const q=$('dpQ');q.focus();q.setSelectionRange(q.value.length,q.value.length);return;}
@@ -186,6 +217,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset.dpimg!==undefined){const f=t.files[0];if(f)dpImage(t.dataset.dpimg,f);return;}
   if(!t.closest('#dpDlg')||!dp.form||t.dataset.dpf!=='status')return;
   dp.form.status=t.value;
   const files=$('dpFile')?.files;dpFormPaint();if(files&&$('dpFile'))$('dpFile').files=files;   // seçili dosya kaybolmasın
