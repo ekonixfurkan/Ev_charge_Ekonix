@@ -1,4 +1,5 @@
-<!doctype html><html lang="tr"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:13px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="tr"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:13px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}body.no-notes #notesBtn,body.no-notes #notesPanel,body.no-notes [data-msg],body.no-notes [data-gmsg]{display:none!important}
+</style></head><body>
 <link rel="icon" type="image/jpeg" href="/ekonix-logo.jpeg">
 <link rel="manifest" href="/manifest.webmanifest">
 <script>window.__installEv=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__installEv=e;});</script>
@@ -2350,7 +2351,7 @@ document.addEventListener('click',async e=>{
   if(row){const id=row.dataset.gsel;if(grp.sel.has(id))grp.sel.delete(id);else grp.sel.add(id);paintLocRows();paintGrpBar();return;}
   const hd=e.target.closest('#locRows .grp-head');
   if(hd){const g=hd.dataset.grp;
-    if(e.target.closest('.grp-chev')||grp.on){if(grp.opened.has(g))grp.opened.delete(g);else grp.opened.add(g);paintLocRows();pageFx();return;}   // ok işareti: aç/kapa
+    if(e.target.closest('.grp-chev')||grp.on||me.noNotes){if(grp.opened.has(g))grp.opened.delete(g);else grp.opened.add(g);paintLocRows();pageFx();return;}   // ok işareti: aç/kapa
     openGroupNotes(g);}   // başlığın kendisi: grubun Şirket İçi Bilgilendirme paneli
 });
 document.addEventListener('keydown',e=>{
@@ -3375,6 +3376,7 @@ async function renderUsers(){
       <td><div class="acts" data-email="${esc(u.email)}">
         <button type="button" data-act="pw" ${u.owner&&!d.owner?'disabled':''}>Şifre belirle</button>
         <select class="role-sel" data-act="role" aria-label="Rol" ${lock||u.owner?'disabled title="Bu hesabın rolü değiştirilemez"':''}><option value="user" ${u.role==='user'?'selected':''}>Kullanıcı</option><option value="restricted" ${u.role==='restricted'?'selected':''}>Kısıtlı Kullanıcı</option><option value="admin" ${u.role==='admin'?'selected':''}>Yönetici</option><option value="partner" ${u.role==='partner'?'selected':''}>Referans Ortağı</option></select>${u.role==='partner'?`<span class="u-ref"><span>Referans:</span> <b translate="no">${esc(u.ref||'—')}</b> <a href="/partner.html?ref=${esc(encodeURIComponent(u.ref||''))}" target="_blank" rel="noopener">Gördüğünü Önizle</a></span>`:''}
+        <button type="button" data-act="notes" ${u.owner||u.role==='partner'?'disabled':''} title="Şirket İçi Bilgilendirme bu hesapta görünsün mü">${u.noNotes?'Notlar: Kapalı':'Notlar: Açık'}</button>
         <button type="button" data-act="active" ${lock?'disabled':''}>${u.active?'Pasifleştir':'Aktifleştir'}</button>
         <button type="button" data-act="del" class="danger" ${lock?'disabled':''}>Sil</button>
       </div></td></tr>`;}).join('');
@@ -3421,6 +3423,8 @@ document.addEventListener('click',async e=>{
       const pw=p.trim()||genPass();
       await userApi('PATCH',{email,password:pw});
       await ask('Yeni şifre ('+email+'): '+pw+'\n\nBu şifre bir daha gösterilmez; kopyalayın.','Kapat');
+    }else if(b.dataset.act==='notes'){
+      await userApi('PATCH',{email,noNotes:!u.noNotes});toast(u.noNotes?'Şirket içi notlar bu hesaba açıldı.':'Şirket içi notlar bu hesaba kapatıldı.');
     }else if(b.dataset.act==='active'){
       await userApi('PATCH',{email,active:!u.active});toast(u.active?'Hesap pasifleştirildi.':'Hesap aktifleştirildi.');
     }else if(b.dataset.act==='del'){
@@ -5819,9 +5823,10 @@ async function renderDaily(){
     .map(x=>({id:x.id,go:'info',cells:[code(x),esc(x.city||'—'),esc(agoText(x.updatedAt))]}));
   const sec=(t,sub,n,html)=>`<section class="box dcard"><h3>${esc(t)}<small>${esc(sub)} · ${n}</small></h3><div class="dbody">${html}</div></section>`;
   $('view').innerHTML='<div class="dash">'+sec('1. Gecikmiş ve Bugün Biten Görevler','Önce bunlar',due.length,dyRows(due,'Görev','Durum',mode==='cloud'?'Gecikmiş ya da bugün biten görev yok.':'Görevler için sunucu bağlantısı gerekli.'))
-    +sec('2. Şirket İçi Bilgilendirme','Son '+DY_NOTE_DAYS+' gün',noteRows.length,dyRows(noteRows,'Not','Zaman','Son günlerde eklenen şirket içi not yok.'))
+    +(me.noNotes?'':sec('2. Şirket İçi Bilgilendirme','Son '+DY_NOTE_DAYS+' gün',noteRows.length,dyRows(noteRows,'Not','Zaman','Son günlerde eklenen şirket içi not yok.')))
     +sec('3. Güncellenmeyen Projeler',DY_QUIET+'+ gündür',quiet.length,dyRows(quiet,'İl','Güncelleme','Bütün açık projeler güncel.'))
     +sec('4. Son 24 Saatte Güncellenenler','Dünden beri',fresh.length,dyRows(fresh,'İl','Güncelleme','Son 24 saatte güncellenen proje yok.'))+(sz.loaded&&!sz.err?szDailyHtml():'')+(tq.loaded&&!tq.err?tqDailyHtml():'')+'</div>';
+  if(me.noNotes)$('view').querySelectorAll('.dcard>h3').forEach((h,i)=>{const t=h.firstChild;if(t&&t.nodeType===3)t.nodeValue=t.nodeValue.replace(/^\d+\./,(i+1)+'.');});
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('#ovwFlt')){ovwNoPassive=!ovwNoPassive;try{localStorage.setItem('saha-ovw-nopassive',ovwNoPassive?'1':'0');}catch(x){}renderPortfolio();return;}
@@ -6345,9 +6350,9 @@ function paintNotes(){
     return `<div class="np-note"><div class="np-meta"><b>${esc(n.author_name||n.author)}</b><span>${esc(fmtTs(n.created_at))}${task}${del}</span></div>${tag}<p>${esc(n.body)}</p></div>`;}).join(''):`<div class="np-empty">${grpMode?'Bu grup için henüz not yok.<br>Yazdığınız not grubun tüm projelerine eklenir.':'Bu proje için henüz not yok.<br>İlk notu aşağıdan yazın.'}</div>`;
   const l=$('npList');l.scrollTop=l.scrollHeight;
 }
-function openNotes(){notesGroup='';notesSite='';notesOpen=true;document.body.classList.add('notes-on');const p=$('notesPanel');p.hidden=false;requestAnimationFrame(()=>p.classList.add('open'));paintNotes();loadNotes(activeId);$('npText').focus();const b=$('notesBtn');if(b)b.setAttribute('aria-pressed','true');}
-function openSiteNotes(id){notesGroup='';notesSite=id;notesOpen=true;document.body.classList.add('notes-on');const p=$('notesPanel');p.hidden=false;requestAnimationFrame(()=>p.classList.add('open'));paintNotes();loadNotes(id);$('npText').focus();}
-function openGroupNotes(g){notesSite='';notesGroup=g;notesOpen=true;document.body.classList.add('notes-on');const p=$('notesPanel');p.hidden=false;requestAnimationFrame(()=>p.classList.add('open'));paintNotes();loadGroupNotes(g);$('npText').focus();}
+function openNotes(){if(me.noNotes)return;notesGroup='';notesSite='';notesOpen=true;document.body.classList.add('notes-on');const p=$('notesPanel');p.hidden=false;requestAnimationFrame(()=>p.classList.add('open'));paintNotes();loadNotes(activeId);$('npText').focus();const b=$('notesBtn');if(b)b.setAttribute('aria-pressed','true');}
+function openSiteNotes(id){if(me.noNotes)return;notesGroup='';notesSite=id;notesOpen=true;document.body.classList.add('notes-on');const p=$('notesPanel');p.hidden=false;requestAnimationFrame(()=>p.classList.add('open'));paintNotes();loadNotes(id);$('npText').focus();}
+function openGroupNotes(g){if(me.noNotes)return;notesSite='';notesGroup=g;notesOpen=true;document.body.classList.add('notes-on');const p=$('notesPanel');p.hidden=false;requestAnimationFrame(()=>p.classList.add('open'));paintNotes();loadGroupNotes(g);$('npText').focus();}
 function closeNotes(){notesOpen=false;notesGroup='';notesSite='';document.body.classList.remove('notes-on');const p=$('notesPanel');p.classList.remove('open');const b=$('notesBtn');if(b)b.setAttribute('aria-pressed','false');setTimeout(()=>{if(!notesOpen)p.hidden=true;},200);}
 async function sendNote(){
   const body=$('npText').value.trim();if(!body||(!nsId()&&!notesGroup))return;
@@ -7227,7 +7232,7 @@ const meReady=(async()=>{
     if(r.status===401||r.status===503){location.replace('/login.html');return;}
     if(r.ok){const d=await r.json();if(d.email){const w=d.name||d.email;$('whoami').textContent=w;$('whoami').title=d.email;$('whoami').hidden=false;}
       if(d.role==='partner'){location.replace('/partner.html');return;}
-      me={email:d.email,name:d.name||'',role:d.role,owner:!!d.owner};$('adminHubNav').hidden=!d.owner;$('deskNav').hidden=d.role==='restricted'||d.role==='partner';   // Yönetim yalnızca sahip hesapta
+      me={email:d.email,name:d.name||'',role:d.role,owner:!!d.owner,noNotes:!!d.noNotes};document.body.classList.toggle('no-notes',me.noNotes);$('adminHubNav').hidden=!d.owner;$('deskNav').hidden=d.role==='restricted'||d.role==='partner';   // Yönetim yalnızca sahip hesapta
       document.documentElement.classList.toggle('ro',isRO());if(isRestricted())applyRestricted();
       // İşlem Geçmişi yalnızca sahip hesaba açık (sunucu da 403 verir).
       if(!me.owner&&view==='activity'){view='portfolio';sub='ovw';render();}

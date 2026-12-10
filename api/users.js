@@ -63,6 +63,10 @@ export default async function handler(req, res) {
       const nextRole = patch.role ?? target.role;
       if (nextRole === 'partner' && (patch.ref ?? target.ref ?? '').length < 2) return bad(res, NEED_REF);
       if (b.active !== undefined) patch.active = Boolean(b.active);
+      if (b.noNotes !== undefined) {
+        if (isOwner(email)) return bad(res, 'Sahip hesabında notlar kapatılamaz', 409);
+        patch.noNotes = Boolean(b.noNotes);
+      }
       if (b.password !== undefined) {
         if (!checkPassword(b.password)) return bad(res, `Şifre en az ${MIN_PASS} karakter olmalı`);
         patch.password = b.password;
@@ -79,6 +83,7 @@ export default async function handler(req, res) {
       if (patch.active !== undefined && patch.active !== target.active) parts.push(patch.active ? 'hesap aktifleştirildi' : 'hesap pasifleştirildi');
       if (patch.ref !== undefined && patch.ref !== (target.ref || '')) parts.push(`referans: ${target.ref || '—'} → ${patch.ref || '—'}`);
       if (patch.name !== undefined && patch.name !== target.name) parts.push('ad güncellendi');
+      if (patch.noNotes !== undefined && patch.noNotes !== Boolean(target.no_notes)) parts.push(patch.noNotes ? 'şirket içi notlar kapatıldı' : 'şirket içi notlar açıldı');
       if (parts.length) await logActivity({ actor: me.email, action: 'guncelle', entity: 'kullanici', entityId: email, entityName: email, summary: parts.join('; ') });
       return res.status(200).json({ ok: true });
     }

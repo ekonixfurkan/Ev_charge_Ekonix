@@ -151,6 +151,8 @@ export default async function handler(req, res) {
     const s = sql();
     if (req.query?.meeting !== undefined) return await meetingHandler(req, res, user, s);
     if (req.query?.report !== undefined) return await handleReport(req, res, user, s, req.query);
+    // Kullanıcı Yönetimi'nden bu hesaba kapatılmışsa şirket içi notlar hiç gönderilmez ve yazılamaz.
+    if (user.noNotes) return res.status(403).json({ error: 'Bu hesabın bu bölüme erişimi yok' });
 
     if (req.method === 'GET') {
       if (req.query?.recent !== undefined) {
