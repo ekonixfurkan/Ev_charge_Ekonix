@@ -1,0 +1,41 @@
+/* Depo (view='depot'): stok, sevk planı, hareketler ve sevk penceresi. Yalnızca design-v1 jetonları kullanılır. */
+.dp-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 14px}
+.dp-top input[type=search]{flex:1 1 260px;max-width:460px;height:36px;margin-left:auto}
+.dp-top .sitetabs{margin:0}
+.dp-tbl{width:100%;min-width:760px;border-collapse:collapse;table-layout:auto;font-size:13px}
+.dp-tbl th,.dp-tbl td{text-align:left;vertical-align:middle;padding:10px 12px;border-bottom:1px solid var(--hair-strong);width:auto}
+.dp-tbl th{white-space:nowrap;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
+.dp-tbl th.num,.dp-tbl td.num{text-align:right;white-space:nowrap}
+.dp-tbl td:first-child{white-space:nowrap}
+.dp-tbl tbody tr.dp-row:hover td{background:color-mix(in srgb,var(--ink2) 6%,transparent)}
+.dp-row{cursor:pointer}
+.dp-detail td{background:var(--card);padding:6px 18px 12px}
+.dp-h{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:6px 0;border-bottom:1px solid var(--hair-strong);font-size:13px}
+.dp-h>span:first-child{width:86px;font-variant-numeric:tabular-nums}
+.dp-h b{width:44px;text-align:right}
+.dp-in,.dp-out,.dp-pl{display:inline-block;min-width:70px;font-size:12px;font-weight:700}
+.dp-in{color:var(--ok)}.dp-out{color:var(--s-inceleme)}.dp-pl{color:var(--risk)}
+.dp-bad{color:var(--no);font-weight:700}
+.dp-link{background:none;border:0;padding:0;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;color:inherit}
+.dp-chip{display:inline-block;margin:2px 6px 2px 0;padding:2px 8px;border:1px solid var(--hair-strong);border-radius:6px;font-size:12px}
+.dp-res{margin:4px 0 8px;font-size:13px}
+.dp-files a{display:block}
+.dp-empty{padding:24px;text-align:center}
+#dpDlg{width:min(900px,94vw);max-width:94vw}
+#dpDlg h3{margin:0 0 12px}
+#dpDlg label{display:grid;gap:4px;margin:0;min-width:0}
+#dpDlg input,#dpDlg select,#dpDlg textarea{width:100%;margin:0}
+.dp-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.dp-form .w2{grid-column:span 2}.dp-form .w4{grid-column:span 4}
+.dp-items{margin:14px 0 10px;display:grid;gap:8px;justify-items:start}
+.dp-item{display:grid;grid-template-columns:minmax(0,2fr) 90px minmax(0,1.6fr) auto;gap:10px;align-items:end;width:100%}
+.dp-item textarea{resize:vertical;min-height:36px}
+.dp-note{margin-bottom:10px!important}
+.dp-docs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px}
+.dp-doc{display:inline-flex;gap:6px;align-items:center}
+#dpDlg .dp-docs input{width:auto}
+@media (max-width:700px){
+  .dp-form{grid-template-columns:1fr 1fr}.dp-form .w4{grid-column:span 2}
+  .dp-item{grid-template-columns:1fr}
+  .dp-top input[type=search]{margin-left:0;max-width:none}
+}
