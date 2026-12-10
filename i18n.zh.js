@@ -1436,8 +1436,6 @@ window.I18N_ZH = {
    "6. Gelecek Haftanın Programı": "6. 下周计划",
    "Önceki Aşama": "原阶段",
    "Bu hafta aşama değişikliği olmadı.": "本周无阶段变更。",
-   "+ Kapak Resmi Ekle": "+ 添加封面图",
-   "Kapak resmini kaldır": "移除封面图",
    "Hafta Pazartesi–Cuma arasıdır. Önceki raporun ardından gelen hafta sonu kayıtları da bu rapora girer; bu haftanın hafta sonu bir sonraki rapora kalır.": "每周为周一至周五。上一份报告之后的周末记录计入本报告；本周末的记录留待下一份报告。",
    "Rapor; proje durumları, aşama değişimleri, sözleşme, teklif, sevkiyat, toplantı ve görev kayıtlarından hazırlanır. Oluşturduktan sonra metin, sayı ve satırları değiştirebilir, ekleyip silebilir, kaydedip PDF olarak yazdırabilirsiniz.": "报告根据项目状态、阶段变更、合同、报价、发运、会议和任务记录生成。生成后可修改文字、数字和行，增删内容，保存并打印为 PDF。",
    "Haftalık Takip Raporu": "每周跟进报告",

@@ -415,7 +415,7 @@ dialog#tqFormDlg{width:min(1000px,95vw)}#tqFormDlg .pr-grid{grid-template-column
 #wrView{position:fixed;inset:0;z-index:80;overflow:auto;background:var(--paper)}#wrView[hidden]{display:none}body.wr-open{overflow:hidden}
 .wr-page{height:auto!important}.wr-page .sk-h2{margin:20px 0 8px}.wr-page .sk-cap{margin:0 0 8px}
 .wr-kpis .sk-k{width:72%}.wr-kpis .wr-n{width:28%;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.wr-c{white-space:nowrap}
-.wr-page .sk-tbl{table-layout:fixed}.wr-page .sk-tbl td{overflow-wrap:break-word;word-break:normal}.wr-page .sk-tbl th{white-space:normal!important;overflow-wrap:break-word}.wr-cover{position:relative;margin:0 0 16px;border-radius:var(--radius);overflow:hidden;break-inside:avoid;page-break-inside:avoid}.wr-cover img{display:block;width:100%;height:64mm;object-fit:cover}.wr-cover button{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.92)}
+.wr-page .sk-tbl{table-layout:fixed}.wr-page .sk-tbl td{overflow-wrap:break-word;word-break:normal}.wr-page .sk-tbl th{white-space:normal!important;overflow-wrap:break-word}
 .wr-wide{font-size:10.5px}.wr-wide td,.wr-wide th{padding:6px 7px}.wr-page .sk-tbl .sk-k{width:auto}.wr-page .sk-tbl th.sk-no{white-space:nowrap!important}.wr-page .sk-meta{table-layout:auto}
 .wr-list{margin:0 0 6px;padding-left:20px}.wr-list li{margin:3px 0;position:relative}.wr-li-x{margin-left:8px;padding:0 7px;min-height:22px}
 .wr-rules{margin:18px auto 0;max-width:210mm;padding:12px 16px;border:1px solid var(--hair);border-radius:var(--radius);background:var(--card);font-size:12px}.wr-rules ul{margin:8px 0;padding-left:20px}.wr-rules li{margin:2px 0}
@@ -4216,7 +4216,6 @@ const WR_RULES=[
   ['Kurulan Proje','Aşaması 08 Kurulum ve sonrası'],
   ['Uygun Olmayan Proje','Durumu Uygun Değil (pasif projeler dahil)'],
 ];
-const WR_COVER='/weekly-cover.jpg';
 const WR_L=['Haftalık Takip Raporu','Hafta','Dönem','Hazırlayan','Genel Durum','1. Özet','2. Aşama Değişimleri','3. Proje Detayları','4. Saha Keşfi Özeti','5. Diğer Çalışmalar','6. Gelecek Haftanın Programı','Önceki Aşama','Yeni Aşama','No','Proje','Skor','Son Durum','Sahip','İl','Ortak','Tür','EVSE Kapasitesi','PV ve BESS Kapasitesi','Konu','Tarih','Açıklama','Gizli · Yalnızca yönetici bilgisidir · Hazırlayan: Ekonix İş Geliştirme',...WR_RULES.map(x=>x[0])];
 // Eski biçimdeki (aşama değişimi bölümü olmayan) kayıtlı raporlar kendi başlıklarıyla açılır.
 const WR_KEYS_OLD={details:'2. Proje Detayları',survey:'3. Saha Keşfi Özeti',other:'4. Diğer Çalışmalar',next:'5. Gelecek Haftanın Programı'};
@@ -4309,7 +4308,7 @@ async function wrBuild(w){
   return {v:1,week:w.id,from:w.from,to:w.to,lang:I18N.lang,L,
     title:wrTf('{0}. Hafta Takip Raporu',w.week),period:wrPeriod(w),preparedBy:me.name||me.email||'',
     intro:wrT('Projelerin durum özeti aşağıdadır. En güncel bilgi için Orbit\'e bakınız.'),
-    cover:WR_COVER,kpis:wrKpis(),summary:p.summary,stages,details:p.details,survey:wrSurvey(w),other:wrOther(w),next:wrNext(w),note:''};
+    kpis:wrKpis(),summary:p.summary,stages,details:p.details,survey:wrSurvey(w),other:wrOther(w),next:wrNext(w),note:''};
 }
 
 // ---------- Belge ----------
@@ -4330,7 +4329,6 @@ function wrHtml(d){
   const nx=d.next.map((r,i)=>`<tr><td class="sk-no">${i+1}</td>${cell(`next.${i}.topic`,r.topic,'sk-k')}${cell(`next.${i}.date`,r.date,'wr-c')}${cell(`next.${i}.remark`,r.remark)}${x(`next.${i}`)}</tr>`).join('');
   return `<section class="sk-page wr-page" translate="no">
     <div class="sk-top"><span>${esc(L('Haftalık Takip Raporu'))} · ${esc(d.week)}</span><img src="/ekonix-logo.jpeg" alt="Ekonix"></div>
-    ${d.cover?`<div class="wr-cover"><img src="${esc(d.cover)}" alt=""><button type="button" class="ghost no-print" data-wcover="off">${esc(wrT('Kapak resmini kaldır'))}</button></div>`:`<p class="no-print sk-add"><button type="button" class="ghost" data-wcover="on">${esc(wrT('+ Kapak Resmi Ekle'))}</button></p>`}
     <p class="sk-eyebrow">${H('Haftalık Takip Raporu')}</p>
     <h1 class="sk-title" ${wrCe} data-wp="title">${esc(d.title)}</h1>
     <table class="sk-meta"><tr><th>${H('Dönem')}</th><td ${wrCe} data-wp="period">${esc(d.period)}</td><th>${H('Hazırlayan')}</th><td ${wrCe} data-wp="preparedBy">${esc(d.preparedBy)}</td></tr></table>
@@ -4421,7 +4419,6 @@ document.addEventListener('click',async e=>{
     if(t.closest('#wrSave')){wrSave();return;}
     if(t.closest('#wrPrint')){window.print();return;}
     if(t.closest('#wrClose')){wrClose();return;}
-    const cv=t.closest('[data-wcover]');if(cv){wr.doc.cover=cv.dataset.wcover==='on'?WR_COVER:'';wr.dirty=true;wrPaint(true);return;}
     const a=t.closest('[data-wadd]');if(a){const k=a.dataset.wadd;wr.doc[k].push(wrBlank[k]());wr.dirty=true;wrPaint(true);return;}
     const r=t.closest('[data-wdel]');if(r){const p=r.dataset.wdel.split('.'),arr=wr.doc[p[0]];arr.splice(+p[1],1);if(!arr.length&&wrBlank[p[0]])arr.push(wrBlank[p[0]]());wr.dirty=true;wrPaint(true);return;}
     return;

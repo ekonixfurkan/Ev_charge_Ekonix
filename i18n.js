@@ -652,8 +652,6 @@
     '6. Gelecek Haftanın Programı': '6. Next Week\'s Schedule',
     'Önceki Aşama': 'Previous Stage',
     'Bu hafta aşama değişikliği olmadı.': 'No stage changes this week.',
-    '+ Kapak Resmi Ekle': '+ Add Cover Image',
-    'Kapak resmini kaldır': 'Remove cover image',
     'Hafta Pazartesi–Cuma arasıdır. Önceki raporun ardından gelen hafta sonu kayıtları da bu rapora girer; bu haftanın hafta sonu bir sonraki rapora kalır.': 'A week runs Monday to Friday. Records from the weekend after the previous report are included in this report; this week\'s weekend is left to the next report.',
     'Rapor; proje durumları, aşama değişimleri, sözleşme, teklif, sevkiyat, toplantı ve görev kayıtlarından hazırlanır. Oluşturduktan sonra metin, sayı ve satırları değiştirebilir, ekleyip silebilir, kaydedip PDF olarak yazdırabilirsiniz.': 'The report is prepared from project statuses, stage changes, contracts, quotes, shipments, meetings and tasks. After it is created you can change texts, numbers and rows, add or delete them, save it and print it as a PDF.',
     'Haftalık Takip Raporu': 'Weekly Follow-up Report',
