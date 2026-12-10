@@ -25,7 +25,7 @@ export default async function handler(req, res) {
         const conId = r.tables.contracts?.[0]?.id || r.tables.contract_files?.[0]?.contract_id || '';
         const deskId = r.tables.desk_requests?.[0]?.id || r.tables.desk_files?.[0]?.req_id || '';
         const quoId = r.tables.quotes?.[0]?.id || r.tables.quote_revisions?.[0]?.quote_id || r.tables.quote_files?.[0]?.quote_id || '';
-        await logActivity({ actor: user.email, action: 'geri-al', entity: r.tables.feasibility?.[0] ? 'fizibilite' : deskId ? 'talep' : (r.tables.work_items?.[0] || r.tables.work_topics?.[0]) ? 'is' : r.tables.weekly_reports?.[0] ? 'rapor' : quoId ? 'teklif' : conId ? 'sozlesme' : shipId ? 'sevkiyat' : 'lokasyon', entityId: String(r.tables.feasibility?.[0]?.id || '') || String(deskId || '') || r.tables.weekly_reports?.[0]?.id || quoId || conId || shipId || siteId, entityName: r.title, summary: 'Çöp Kutusu\'ndan geri alındı' });
+        await logActivity({ actor: user.email, action: 'geri-al', entity: r.tables.feasibility?.[0] ? 'fizibilite' : deskId ? 'talep' : (r.tables.work_items?.[0] || r.tables.work_topics?.[0]) ? 'is' : (r.tables.weekly_reports?.[0] || r.tables.weekly_entries?.[0]) ? 'rapor' : quoId ? 'teklif' : conId ? 'sozlesme' : shipId ? 'sevkiyat' : 'lokasyon', entityId: String(r.tables.feasibility?.[0]?.id || '') || String(deskId || '') || r.tables.weekly_reports?.[0]?.id || quoId || conId || shipId || siteId, entityName: r.title, summary: 'Çöp Kutusu\'ndan geri alındı' });
         return res.status(200).json({ ok: true, kind: r.kind });
       } catch (e) {
         return res.status(e.status || 500).json({ error: e.status ? e.message : 'Geri alınamadı' });

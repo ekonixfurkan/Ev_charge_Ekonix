@@ -1,5 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:13px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}body.no-notes #notesBtn,body.no-notes #notesPanel,body.no-notes [data-msg],body.no-notes [data-gmsg]{display:none!important}
 .sv-sum{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--hair)}.sv-sum h4{margin:0;font-size:12px;color:var(--navy)}.sv-sum h4 small{font-weight:500;color:var(--muted);margin-left:6px}.sv-sum textarea{width:100%;resize:vertical}
+.wr-tabs{margin-bottom:14px!important}.wr-entry{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:12px 0}.wr-entry label{display:grid;gap:4px;min-width:150px}.wr-entry select{max-width:360px}.wr-entry .we-body{flex:1 1 320px}.wr-ent td{white-space:normal;text-align:left}.wr-ent th{text-align:left}
 </style></head><body>
 <link rel="icon" type="image/jpeg" href="/ekonix-logo.jpeg">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -4290,7 +4291,7 @@ async function wrStages(w){
     return rows.length?rows:[{name:wrT('Bu hafta aşama değişikliği olmadı.'),from:'',to:'',date:''}];
   }catch(e){return [{name:'',from:'',to:'',date:''}];}
 }
-function wrOther(w){
+function wrOther(w,ent=[]){
   const W=wrScan(w),out=[],nm=a=>a.join(', ');
   const fresh=db.sites.filter(s=>wrIn(s.recordDate||s.createdAt,W.a,W.b)).map(s=>s.name);
   if(fresh.length)out.push(wrTf('Yeni proje kaydı: {0}',nm(fresh)));
@@ -4301,24 +4302,26 @@ function wrOther(w){
   mt.rows.filter(x=>wrIn(x.date,W.a,W.b)).forEach(x=>out.push(wrTf('Toplantı: {0}',x.title||x.projectName||'')));
   const done=pl.tasks.filter(t=>t.done&&wrIn(t.doneAt,W.a,W.b)).length;
   if(done)out.push(wrTf('{0} görev tamamlandı.',done));
+  ent.filter(x=>x.kind==='other').forEach(x=>out.push(x.body));
   return out.length?out:[''];
 }
-function wrNext(w){
+function wrNext(w,ent=[]){
   const N=wrAhead(w),a=N.a,b=N.b,rows=[];
   pl.tasks.filter(t=>!t.done&&wrIn(t.due,a,b)).forEach(t=>rows.push({d:t.due,topic:wrSiteName(t.siteId),date:fmtDay(t.due),remark:t.title+(t.assigneeName?` (${t.assigneeName})`:'')}));
   db.sites.filter(s=>isOpen(s)&&wrIn(s.nextActionDate,a,b)).forEach(s=>rows.push({d:s.nextActionDate,topic:s.name,date:fmtDay(s.nextActionDate),remark:wrTf('Sıradaki iş: {0}',nextStageOf(s).replace(/^(\d\d) (.+)$/,(m,a,b)=>a+' '+wrT(b)))}));
   mt.rows.filter(x=>wrIn(x.date,a,b)).forEach(x=>rows.push({d:x.date,topic:x.title||x.projectName||'',date:fmtDay(x.date),remark:wrT('Toplantı')}));
   rows.sort((x,y)=>x.d.localeCompare(y.d));
   const r=rows.map(({d,...x})=>x);
+  ent.filter(x=>x.kind==='next').forEach(x=>r.push({topic:x.siteName,date:x.due?fmtDay(x.due):'',remark:x.body}));
   return r.length?r:[{topic:'',date:'',remark:wrT('Gelecek hafta için planlanmış iş yok.')}];
 }
 async function wrBuild(w){
   const L={};WR_L.forEach(k=>{L[k]=wrT(k);});
-  const p=wrProjects(w),stages=await wrStages(w);
+  const p=wrProjects(w),stages=await wrStages(w),ent=(await wrEntries(w.id)).rows;
   return {v:3,week:w.id,from:w.from,to:w.to,lang:I18N.lang,L,
     title:wrTf('{0}. Hafta Takip Raporu',w.week),period:wrPeriod(w),preparedBy:me.name||me.email||'',
     intro:wrT('Projelerin durum özeti aşağıdadır. En güncel bilgi için Orbit\'e bakınız.'),
-    kpis:wrKpis(),summary:p.summary,stages,details:p.details,survey:wrSurvey(w),other:wrOther(w),next:wrNext(w),note:''};
+    kpis:wrKpis(),summary:p.summary,stages,details:p.details,survey:wrSurvey(w),other:wrOther(w,ent),next:wrNext(w,ent),note:''};
 }
 
 // ---------- Belge ----------
@@ -4406,8 +4409,8 @@ async function wrRefreshSection(k){
   else if(k==='stages')d.stages=await wrStages(w);
   else if(k==='details')d.details=wrProjects(w).details;
   else if(k==='survey')d.survey=wrSurvey(w);
-  else if(k==='other')d.other=wrOther(w);
-  else if(k==='next')d.next=wrNext(w);
+  else if(k==='other')d.other=wrOther(w,(await wrEntries(d.week)).rows);
+  else if(k==='next')d.next=wrNext(w,(await wrEntries(d.week)).rows);
   [...WR_L,...Object.values(wrKeys(d))].forEach(t=>{d.L[t]=wrT(t);});
   wr.dirty=true;wrPaint(true);
 }
@@ -4478,10 +4481,39 @@ async function wrLoadList(){
   catch(e){wr.list=[];wr.loaded=true;toast(e.message);}
   wr.busy=false;if(view==='weekly')wrPaintList();
 }
+const wrSEC=[['list','Raporlar'],['other','Diğer Çalışmalar'],['next','Gelecek Haftanın Programı']];
+const wrTabs=()=>`<div class="sitetabs subtabs wr-tabs no-print" role="tablist">${wrSEC.map(([k,t])=>`<button type="button" role="tab" data-wrsec="${k}" aria-pressed="${(wr.sec||'list')===k}">${t}</button>`).join('')}</div>`;
+// Elle girişler: seçili haftanın raporuna otomatik satırların yanına eklenir.
+let wrEnt={week:'',rows:[],owner:false};
+async function wrEntries(week){try{const d=await wrApi('GET','?report=entries&week='+week);return {week,rows:d.entries||[],owner:!!d.owner};}catch(e){toast(e.message);return {week,rows:[],owner:false};}}
+function wrEntryView(){
+  const kind=wr.sec,w=wrWeekFrom(wr.from),next=kind==='next',title=next?'Gelecek Haftanın Programı':'Diğer Çalışmalar';
+  const rows=wrEnt.week===w.id?wrEnt.rows.filter(x=>x.kind===kind):null;
+  const sites=db.sites.filter(isOpen).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'tr'));
+  $('view').innerHTML=wrTabs()+`<section class="box"><h3>${title}<small>Seçili haftanın raporuna eklenir</small></h3>
+    <div class="wr-new no-print"><button type="button" id="wrPrev" class="ghost" aria-label="Önceki hafta">‹</button><b id="wrWeekLbl"></b><button type="button" id="wrNextWk" class="ghost" aria-label="Sonraki hafta">›</button><button type="button" id="wrThis" class="ghost">Bu Hafta</button></div>
+    ${canWrite?`<form id="wrEntryForm" class="wr-entry">${next?`<label>Proje<select id="weSite" required><option value="">Seçiniz</option>${sites.map(x=>`<option value="${esc(x.id)}" translate="no">${esc((x.code?x.code+' · ':'')+x.name)}</option>`).join('')}</select></label><label>Tarih<input type="date" id="weDue"></label>`:''}<label class="we-body">${next?'Yapılacak İşlem':'Yapılan Çalışma'}<input id="weBody" required maxlength="600"></label><button type="submit" class="primary">Ekle</button></form>`:''}
+    ${rows===null?'<p class="note">Yükleniyor…</p>':rows.length?`<div class="scroll"><table class="yearly fl-tbl wr-ent"><thead><tr>${next?'<th>Proje</th><th>Tarih</th>':''}<th>${next?'Yapılacak İşlem':'Yapılan Çalışma'}</th><th>Giren</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr>${next?`<td translate="no"><b>${esc(x.siteName)}</b></td><td>${x.due?esc(fmtDay(x.due)):'—'}</td>`:''}<td translate="no">${esc(x.body)}</td><td translate="no">${esc(x.by)}</td><td>${(x.mine||wrEnt.owner)&&canWrite?`<button type="button" class="ghost" data-wedel="${x.id}">Sil</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note" style="padding:14px 0">Bu hafta için elle girilmiş satır yok.</p>'}</section>`;
+  const el=$('wrWeekLbl');el.textContent=wrTf('{0}. Hafta · {1}',w.week,wrPeriod(w));
+  const f=$('wrEntryForm');
+  if(f)f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button[type=submit]');b.disabled=true;
+    try{await wrApi('POST','?report=entry',{week:w.id,kind,siteId:next?$('weSite').value:'',due:next?$('weDue').value:'',body:$('weBody').value});wrEnt=await wrEntries(w.id);toast('Satır eklendi.');renderWeekly();}
+    catch(x){toast(x.message);b.disabled=false;}};
+  if(rows===null)wrEntries(w.id).then(d=>{wrEnt=d;if(view==='weekly'&&wr.sec===kind&&wrWeekFrom(wr.from).id===d.week)renderWeekly();});
+}
+document.addEventListener('click',async e=>{
+  if(view!=='weekly')return;
+  const t=e.target.closest('[data-wrsec]');if(t){wr.sec=t.dataset.wrsec;wrEnt={week:'',rows:[],owner:false};renderWeekly();return;}
+  const d=e.target.closest('[data-wedel]');if(!d)return;
+  if(!await ask('Bu satır silinsin mi? Çöp Kutusu\'na taşınır.','Sil'))return;
+  try{await wrApi('DELETE','?report=entry&id='+d.dataset.wedel);wrEnt={week:'',rows:[],owner:false};renderWeekly();}catch(x){toast(x.message);}
+});
+document.addEventListener('click',e=>{if(view==='weekly'&&wr.sec&&wr.sec!=='list'&&e.target.closest('#wrPrev,#wrNextWk,#wrThis'))setTimeout(renderWeekly,0);});
 function renderWeekly(){
+  if(wr.sec&&wr.sec!=='list'){wrEntryView();return;}
   setPageTitle();
   if(!wr.from)wr.from=wrWeekOf(new Date()).from;
-  $('view').innerHTML=`<section class="box"><h3>Yeni Haftalık Rapor<small>Sistemden otomatik dolar; sonra her yeri düzenleyebilirsiniz</small></h3>
+  $('view').innerHTML=wrTabs()+`<section class="box"><h3>Yeni Haftalık Rapor<small>Sistemden otomatik dolar; sonra her yeri düzenleyebilirsiniz</small></h3>
     <div class="wr-new no-print"><button type="button" id="wrPrev" class="ghost" aria-label="Önceki hafta">‹</button><b id="wrWeekLbl"></b><button type="button" id="wrNextWk" class="ghost" aria-label="Sonraki hafta">›</button><button type="button" id="wrThis" class="ghost">Bu Hafta</button><button type="button" id="wrCreate" class="primary">Raporu Oluştur</button></div>
     <p class="note" id="wrHave"></p>
     <p class="note">Hafta Pazartesi–Cuma arasıdır. Önceki raporun ardından gelen hafta sonu kayıtları da bu rapora girer; bu haftanın hafta sonu bir sonraki rapora kalır.</p>
@@ -4490,7 +4522,7 @@ function renderWeekly(){
   wrPaintList();wrLoadList();
 }
 /* ---------- Çöp Kutusu (yalnızca sahip hesap): silinen proje, dosya, not ve sevkiyatlar 30 gün bekler ---------- */
-const TR_KIND={feasibility:'Fizibilite Hesabı',desk:'Talep',deskfile:'Talep Dosyası',ptask:'Proje Görevi',work:'İş Takibi Görevi',worktopic:'İş Takibi Konusu',report:'Haftalık Rapor',quote:'Teklif',quotefile:'Teklif Belgesi',quoterev:'Teklif Revizyonu',contract:'Sözleşme',contractfile:'Sözleşme Belgesi',prospect:'Aday Müşteri',site:'Proje',sitefile:'Proje Dosyası',note:'Şirket İçi Not',ship:'Sevkiyat',shipfile:'Sevkiyat Belgesi'};
+const TR_KIND={wrentry:'Rapor Satırı',feasibility:'Fizibilite Hesabı',desk:'Talep',deskfile:'Talep Dosyası',ptask:'Proje Görevi',work:'İş Takibi Görevi',worktopic:'İş Takibi Konusu',report:'Haftalık Rapor',quote:'Teklif',quotefile:'Teklif Belgesi',quoterev:'Teklif Revizyonu',contract:'Sözleşme',contractfile:'Sözleşme Belgesi',prospect:'Aday Müşteri',site:'Proje',sitefile:'Proje Dosyası',note:'Şirket İçi Not',ship:'Sevkiyat',shipfile:'Sevkiyat Belgesi'};
 const trs={items:[],loaded:false,busy:false,err:'',days:30};
 async function trashApi(method,body){
   const r=await fetch('/api/activity?trash=1',{method,credentials:'same-origin',headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
