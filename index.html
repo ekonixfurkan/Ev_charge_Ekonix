@@ -609,7 +609,7 @@ ms-pick .ms-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk-tbl td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--hair);font-size:12.5px;vertical-align:middle;overflow-wrap:anywhere}
 .wk-tbl tbody tr{cursor:pointer}.wk-tbl tbody tr:hover{background:var(--navy-soft)}
 .wk-tbl tr:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
-.wk-tbl td b{display:block;font-size:13px;font-weight:600;line-height:1.4}
+.wk-tbl td b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:13px;font-weight:600;line-height:1.4}
 .wk-tbl td small{display:block;margin-top:2px;font-size:11px;color:var(--muted)}
 .wk-who{display:flex;align-items:center;gap:8px;min-width:0}
 .wk-av{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--navy-soft);color:var(--navy);font:700 10.5px var(--font);font-style:normal}
@@ -634,7 +634,7 @@ ms-pick .ms-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk-feed{display:flex;gap:10px}.wk-feed p{margin:2px 0 0;font-size:12px;line-height:1.45;color:var(--ink2)}
 .wk-detail{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;align-items:start}
 .wk-detail .box{margin:0}
-#view input.wk-title{width:100%;height:auto;margin:0 0 12px;padding:6px 10px;font-size:20px;font-weight:700;background:transparent;border:1px dashed var(--hair-strong)}#view input.wk-title:focus{background:var(--card);border:1px solid var(--navy)}
+#view textarea.wk-title{display:block;width:100%;min-height:96px;margin:0 0 12px;padding:9px 12px;font-family:var(--font);font-size:15px;font-weight:600;line-height:1.5;color:var(--ink);resize:vertical;background:transparent;border:1px dashed var(--hair-strong);border-radius:var(--radius)}#view textarea.wk-title:focus{background:var(--card);border:1px solid var(--navy)}
 .wk-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
 #view .wk-step{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;font-size:12px;font-weight:600;border-bottom:3px solid var(--hair-strong)}
 #view .wk-step.on{border-color:var(--c);background:var(--navy-soft);color:var(--navy)}
@@ -647,7 +647,7 @@ ms-pick .ms-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk-facts label{display:block;margin-bottom:10px}
 #view .wk-facts input,#view .wk-facts select{width:100%}
 .wk-link{display:block;margin-top:6px}
-#wkDlg{width:min(620px,94vw)}#wkDlg textarea{width:100%;resize:vertical;font-family:var(--font)}.wk-trow{display:flex;gap:8px;margin-bottom:8px}#wkDlg .wk-trow input{flex:1}#wkDlg .wk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}#wkDlg .full{grid-column:1/-1}
+#wkDlg{width:min(760px,94vw)}#wkDlg textarea{width:100%;resize:vertical;font-family:var(--font)}.wk-trow{display:flex;gap:8px;margin-bottom:8px}#wkDlg .wk-trow input{flex:1}#wkDlg .wk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}#wkDlg .full{grid-column:1/-1}
 @media (max-width:1500px){.wk-detail{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){.wk-split{grid-template-columns:minmax(0,1fr);min-height:0}.wk-tacts{margin-top:8px}.wk-steps{grid-template-columns:repeat(1,minmax(0,1fr))}
 .wk-tbl thead{display:none}.wk-tbl,.wk-tbl tbody,.wk-tbl tr,.wk-tbl td{display:block;width:100%}.wk-tbl tr{border-bottom:1px solid var(--hair-strong);padding:6px 0}.wk-tbl td{border:0;padding:4px 14px}#wkDlg .wk-grid{grid-template-columns:minmax(0,1fr)}}
@@ -4906,7 +4906,7 @@ function wkList(){
 function wkDetail(c){
   const ro=isRO()?'disabled':'';
   return `<button type="button" class="ghost wk-sm" data-wkback style="margin-bottom:10px">${wkSvg('back',15)} Listeye Dön</button>
-    <input class="wk-title" data-wkf="title" maxlength="200" value="${esc(c.title)}" aria-label="Görev" ${ro}>
+    <textarea class="wk-title" data-wkf="title" rows="4" maxlength="2000" aria-label="Görev" ${ro}>${esc(c.title)}</textarea>
     <div class="wk-steps">${WK_COLS.map(([k,t,color])=>`<button type="button" class="wk-step${c.col===k?' on':''}" style="--c:${color}" data-wkcol="${k}" ${ro}>${c.col===k?wkSvg('check',15):''}${t}</button>`).join('')}</div>
     <div class="wk-detail"><section class="box"><h3>Gelişmeler<small>${c.log.length} Kayıt</small></h3>
       ${isRO()?'':'<div class="wk-add"><input type="text" id="wkLog" maxlength="500" autocomplete="off" placeholder="Ne oldu? Örn. Arandı, cuma dönecek"><button type="button" class="primary wk-sm" data-wklog>Ekle</button></div>'}
@@ -4951,7 +4951,7 @@ function wkDlg(title,html,okAttr,okLabel){
 const wkErr=m=>{const e=$('wkErr');if(e){e.textContent=m;e.hidden=false;}};
 function wkNew(){
   const open=wkCur(),pre=open?open.topicId:wk.topic; // bir konunun içindeyken konu hazır gelir
-  wkDlg('Yeni Görev',`<div class="wk-grid"><label class="full">Görev<input id="wknTitle" maxlength="200" autocomplete="off" placeholder="Ne takip edilecek?"></label>
+  wkDlg('Yeni Görev',`<div class="wk-grid"><label class="full">Görev<textarea id="wknTitle" rows="7" maxlength="2000" placeholder="Ne takip edilecek?"></textarea></label>
     <label>Konu<select id="wknTopic"><option value="">Konu seçin</option>${wk.topics.map(t=>`<option value="${esc(t.id)}" ${pre===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>
     <label>Durum<select id="wknCol">${WK_COLS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>
     <div class="ms-lb"><label>Sorumlu</label>${msPick('id="wknOwner"',wk.person||(me&&me.email)||'')}</div>
@@ -4962,7 +4962,7 @@ function wkNew(){
 function wkNewProjTask(){
   const sites=[...db.sites].sort((a,b)=>String(a.code||'~').localeCompare(String(b.code||'~'),'tr',{numeric:true}));
   wkDlg('Yeni Görev',`<div class="wk-grid"><label class="full">Proje<select id="wkpSite"><option value="">Proje seçin</option>${sites.map(x=>`<option value="${esc(x.id)}" translate="no" ${pl.f.site===x.id?'selected':''}>${esc((x.code||'—')+' · '+(x.name||''))}</option>`).join('')}</select></label>
-    <label class="full">Görev<textarea id="wkpTitle" rows="3" maxlength="200" placeholder="Ör. Cumaya kadar teklif iletilecek"></textarea></label>
+    <label class="full">Görev<textarea id="wkpTitle" rows="7" maxlength="2000" placeholder="Ör. Cumaya kadar teklif iletilecek"></textarea></label>
     <div class="ms-lb"><label>Sorumlu</label>${msPick('id="wkpWho"','')}</div>
     <label>Son Tarih<input id="wkpDue" type="date"></label></div>`,'data-wkpadd','Görevi Ekle');
 }
@@ -4990,7 +4990,7 @@ async function wkDlgClick(e){
     return;
   }
   if((b=hit('[data-wkpadd]'))){
-    const site=$('wkpSite').value,title=$('wkpTitle').value.replace(/\s+/g,' ').trim();
+    const site=$('wkpSite').value,title=$('wkpTitle').value.trim();
     if(!site)return wkErr('Proje seçin.');
     if(!title)return wkErr('Görev metni boş olamaz.');
     if(await wkRun(b,async()=>{const r=await plApi('POST','',{site,title,assignee:$('wkpWho').value,due:$('wkpDue').value});pl.tasks.push(r.task);})){$('wkDlg').close();toast('Görev kaydedildi.');paintPlanner();}
@@ -5070,13 +5070,13 @@ document.addEventListener('change',async e=>{
   const v=e.target.value.trim();
   if(f==='title'&&!v){e.target.value=c.title;return;}
   if(await wkRun(null,()=>wkApi('PATCH','item&id='+c.id,{[f]:v}))){wkPaintTop();toast('Kaydedildi.');
-    const a=document.activeElement;if(!(a&&a.closest&&a.closest('#wkMain')&&/INPUT|SELECT/.test(a.tagName)))wkPaint();}
+    const a=document.activeElement;if(!(a&&a.closest&&a.closest('#wkMain')&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))wkPaint();}
 });
 document.addEventListener('keydown',e=>{
   const t=e.target;if(!t||!t.closest)return;
   if(e.key==='Enter'&&!e.isComposing){
     if(t.id==='wkLog'){e.preventDefault();wkAddNote();return;}
-    if(t.id==='wknTitle'||t.id==='wkcName'){e.preventDefault();const b=t.closest('dialog').querySelector('[data-wkadd],[data-wkaddtopic]');if(b)b.click();return;}
+    if(t.id==='wkcName'){e.preventDefault();const b=t.closest('dialog').querySelector('[data-wkadd],[data-wkaddtopic]');if(b)b.click();return;}
   }
   if((e.key==='Enter'||e.key===' ')&&view==='work'&&t.matches&&t.matches('[data-wkopen]')){e.preventDefault();wk.open=t.dataset.wkopen;wkPaint();}
 });
@@ -5117,13 +5117,13 @@ function plTaskHtml(t){
       ${msPick('data-ptf="assignee"',t.assignee,t.assigneeName)}
       <input type="date" data-ptf="due" value="${esc(t.due)}" aria-label="Termin">
       <button type="button" class="ghost" data-ptdel="${esc(t.id)}" aria-label="Görevi sil" title="Görevi sil" ${can?'':'disabled'}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/></svg></button></div>
-    <textarea class="pl-title" data-ptf="title" rows="3" maxlength="200" placeholder="Görev (ör. Cumaya kadar teklif iletilecek)" aria-label="Görev">${esc(t.title)}</textarea>
+    <textarea class="pl-title" data-ptf="title" rows="3" maxlength="2000" placeholder="Görev (ör. Cumaya kadar teklif iletilecek)" aria-label="Görev">${esc(t.title)}</textarea>
     <span class="pl-flag" role="status"></span></div>`;
 }
 function plDraftHtml(d){
   return `<div class="pl-task draft" data-pdraft>
     <div class="pl-meta">${msPick('data-pdf="assignee"',d.assignee)}<input type="date" data-pdf="due" value="${esc(d.due)}" aria-label="Termin"></div>
-    <textarea class="pl-title" data-pdf="title" rows="3" maxlength="200" placeholder="Görevi yazın, Enter ile kaydedin (ör. Cumaya kadar teklif iletilecek)" aria-label="Yeni görev">${esc(d.title)}</textarea>
+    <textarea class="pl-title" data-pdf="title" rows="3" maxlength="2000" placeholder="Görevi yazın, Enter ile kaydedin (ör. Cumaya kadar teklif iletilecek)" aria-label="Yeni görev">${esc(d.title)}</textarea>
     <div class="pl-draft-act"><button type="button" class="pl-add" data-pdsave>Kaydet</button><button type="button" class="ghost" data-pdcancel>Vazgeç</button><span class="pl-err" id="plDraftErr" role="alert"></span></div></div>`;
 }
 // Planlayıcı ekranı İş Takibi'nin "Proje Görevleri" bölümüdür.

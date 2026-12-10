@@ -42,7 +42,7 @@ const shape = (r) => ({
   id: String(r.id), siteId: r.site_id, title: r.title, assignee: r.assignee, assigneeName: r.assignee_name || '',
   due: r.due || '', done: !!r.done, doneAt: r.done_at, createdBy: r.created_by,
 });
-const cleanTitle = (v) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, 200) : undefined);
+const cleanTitle = (v) => (typeof v === 'string' ? v.replace(/\r/g, '').trim().slice(0, 2000) : undefined);
 const cleanDue = (v) => (v === '' || v === null ? '' : typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : undefined);
 
 async function siteName(s, id) {
