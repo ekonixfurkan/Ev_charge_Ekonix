@@ -3376,7 +3376,7 @@ async function renderUsers(){
       <td><div class="acts" data-email="${esc(u.email)}">
         <button type="button" data-act="pw" ${u.owner&&!d.owner?'disabled':''}>Şifre belirle</button>
         <select class="role-sel" data-act="role" aria-label="Rol" ${lock||u.owner?'disabled title="Bu hesabın rolü değiştirilemez"':''}><option value="user" ${u.role==='user'?'selected':''}>Kullanıcı</option><option value="restricted" ${u.role==='restricted'?'selected':''}>Kısıtlı Kullanıcı</option><option value="admin" ${u.role==='admin'?'selected':''}>Yönetici</option><option value="partner" ${u.role==='partner'?'selected':''}>Referans Ortağı</option></select>${u.role==='partner'?`<span class="u-ref"><span>Referans:</span> <b translate="no">${esc(u.ref||'—')}</b> <a href="/partner.html?ref=${esc(encodeURIComponent(u.ref||''))}" target="_blank" rel="noopener">Gördüğünü Önizle</a></span>`:''}
-        <button type="button" data-act="notes" ${u.owner||u.role==='partner'?'disabled':''} title="Şirket İçi Bilgilendirme bu hesapta görünsün mü">${u.noNotes?'Notlar: Kapalı':'Notlar: Açık'}</button>
+        <button type="button" data-act="notes" ${u.owner?'disabled':''} title="Şirket İçi Bilgilendirme bu hesapta görünsün mü">${u.noNotes?'Notlar: Kapalı':'Notlar: Açık'}</button>
         <button type="button" data-act="active" ${lock?'disabled':''}>${u.active?'Pasifleştir':'Aktifleştir'}</button>
         <button type="button" data-act="del" class="danger" ${lock?'disabled':''}>Sil</button>
       </div></td></tr>`;}).join('');

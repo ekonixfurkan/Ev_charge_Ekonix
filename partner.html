@@ -182,6 +182,7 @@
       if (!res.ok) d = { error: d.error || 'Proje açılamadı.' };
     } catch (e) { d = { error: 'Bilgiler alınamadı. Sayfayı yenileyin.' }; }
     if (seq !== openSeq || view !== 'p') return;
+    document.body.classList.toggle('no-notes', Boolean(d && d.notesOff));
     detail = d; render();
   }
 

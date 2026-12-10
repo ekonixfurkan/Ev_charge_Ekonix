@@ -64,7 +64,7 @@ export default async function handler(req, res) {
         }
       }
       if (req.query?.p !== undefined) {
-        const detail = await partnerDetail(sql(), ref, String(req.query.p));
+        const detail = await partnerDetail(sql(), ref, String(req.query.p), { noNotes: Boolean(user.noNotes) });
         return detail ? res.status(200).json(detail) : res.status(404).json({ error: 'Proje bulunamadı' });
       }
       return res.status(200).json({ ref, preview: user.role !== 'partner', name: user.name, projects: await partnerProjects(sql(), ref) });
