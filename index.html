@@ -4330,7 +4330,7 @@ function wrHtml(d){
   const sg=old?'':d.stages.map((r,i)=>`<tr><td class="sk-no">${i+1}</td>${cell(`stages.${i}.name`,r.name,'sk-k')}${cell(`stages.${i}.from`,r.from)}${cell(`stages.${i}.to`,r.to)}${cell(`stages.${i}.date`,r.date,'wr-c')}${x(`stages.${i}`)}</tr>`).join('');
   const nx=d.next.map((r,i)=>`<tr><td class="sk-no">${i+1}</td>${cell(`next.${i}.topic`,r.topic,'sk-k')}${cell(`next.${i}.date`,r.date,'wr-c')}${cell(`next.${i}.remark`,r.remark)}${x(`next.${i}`)}</tr>`).join('');
   // v3'ten itibaren Sahip, Ortak, PV ve BESS yerine DC / AC ünite sayısı vardır; önceki kayıtlar kendi sütunlarını korur.
-  const DC=d.v>=3?{w:[6,32,16,18,14,7,7],k:['town','type','evse','dc','ac'],h:['İl','Tür','EVSE Kapasitesi','DC Ünite','AC Ünite']}
+  const DC=d.v>=3?{w:[6,27,15,16,16,10,10],k:['town','type','evse','dc','ac'],h:['İl','Tür','EVSE Kapasitesi','DC Ünite','AC Ünite']}
     :{w:[6,19,16,11,11,11,12,14],k:['owner','town','partner','type','evse','pv'],h:['Sahip','İl','Ortak','Tür','EVSE Kapasitesi','PV ve BESS Kapasitesi']};
   const det=`<h2 class="sk-h2">${H(K.details)}</h2>
     <table class="sk-tbl wr-wide"><colgroup>${DC.w.map(w=>`<col style="width:${w}%">`).join('')}<col class="no-print" style="width:28px"></colgroup><thead><tr><th class="sk-no">${esc(L('No'))}</th>${th('Proje')}${DC.h.map(th).join('')}${blank}</tr></thead><tbody>${d.details.map((r,i)=>`<tr><td class="sk-no">${i+1}</td>${cell(`details.${i}.name`,r.name,'sk-k')}${DC.k.map(k=>cell(`details.${i}.${k}`,r[k]??'',k==='dc'||k==='ac'?'wr-c':'')).join('')}${x(`details.${i}`)}</tr>`).join('')}</tbody></table>${add('details')}`;
