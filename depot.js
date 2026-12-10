@@ -22,21 +22,17 @@ function renderDepot(){
   $('view').innerHTML='<div id="dpRoot"></div>';
   dpPaint();dpLoad();
 }
-// Ürün başına stok: giren (depodaki sevkiyatlar) − çıkan; planlanan ayrıca; projeye ayrılan = sevkiyat ataması − o projeye çıkan.
+// Ürün başına stok: giren (depodaki sevkiyatlar) − çıkan; planlanan ayrıca.
 function dpStock(){
-  const m=new Map(),get=k=>{if(!m.has(k))m.set(k,{model:k,in:0,out:0,plan:0,way:0,res:new Map()});return m.get(k);};
-  for(const r of dp.incoming){const x=get(r.model);if(r.in){x.in+=r.qty;for(const a of r.alloc)x.res.set(a.site,(x.res.get(a.site)||0)+a.qty);}else x.way+=r.qty;}
-  const sent=new Map();
-  for(const mv of dp.moves)for(const it of mv.items||[]){const x=get(it.model);if(mv.status==='planlandi')x.plan+=it.qty;else{x.out+=it.qty;if(mv.site)sent.set(it.model+'|'+mv.site,(sent.get(it.model+'|'+mv.site)||0)+it.qty);}}
-  for(const x of m.values()){
-    x.stock=x.in-x.out;x.left=x.stock-x.plan;
-    x.reserved=[...x.res].map(([site,q])=>[site,Math.max(0,q-(sent.get(x.model+'|'+site)||0))]).filter(v=>v[1]>0);
-    x.resN=x.reserved.reduce((n,v)=>n+v[1],0);
-  }
+  const m=new Map(),get=k=>{if(!m.has(k))m.set(k,{model:k,in:0,out:0,plan:0,way:0});return m.get(k);};
+  for(const r of dp.incoming){const x=get(r.model);if(r.in)x.in+=r.qty;else x.way+=r.qty;}
+  for(const mv of dp.moves)for(const it of mv.items||[]){const x=get(it.model);if(mv.status==='planlandi')x.plan+=it.qty;else x.out+=it.qty;}
+  for(const x of m.values()){x.stock=x.in-x.out;x.left=x.stock-x.plan;}
   return [...m.values()].sort((a,b)=>a.model.localeCompare(b.model,'tr',{numeric:true}));
 }
+const dpUnit='<small class="dp-u">adet</small>';
 const dpDest=m=>[m.site?shSiteLabel(m.site):'',m.to].filter(Boolean).join(' · ')||'—';
-const dpItems=m=>(m.items||[]).map(i=>`<span class="dp-chip" translate="no">${esc(i.model)} <b>× ${nf.format(i.qty)}</b></span>`).join('');
+const dpItems=m=>(m.items||[]).map(i=>`<span class="dp-chip"><span translate="no">${esc(i.model)}</span> <b>× ${nf.format(i.qty)}</b> ${dpUnit}</span>`).join('');
 const dpBadge=k=>`<span class="badge" style="--c:${DP_ST[k][1]}">${esc(DP_ST[k][0])}</span>`;
 const dpFileLinks=m=>(m.files||[]).map(f=>`<a href="/api/files?download=${f.id}&dep=1&inline=1" target="_blank" rel="noopener" translate="no" data-dpstop>${esc(f.name)}</a>`).join('');
 
@@ -53,20 +49,19 @@ const dpMoveHay=m=>[m.code,dpDest(m),m.address,m.waybill,m.note,...(m.items||[])
 const dpEmpty=t=>`<p class="note dp-empty">${t}</p>`;
 
 function dpStockHtml(){
-  const rows=dpStock().filter(x=>dpHit(x.model,...x.reserved.map(v=>shSiteLabel(v[0]))));
+  const rows=dpStock().filter(x=>dpHit(x.model));
   if(!rows.length)return dpEmpty(dp.q?'Aramaya uyan ürün yok.':'Henüz ürün yok. Sevkiyatlar\'da bir kayıt "Depoda" olunca ürünleri burada görünür.');
-  const n=(v,cls='')=>`<td class="num ${cls}">${v?nf.format(v):'—'}</td>`;
-  return `<div class="scroll"><table class="dp-tbl"><thead><tr><th>Ürün</th><th class="num">Depoda</th><th class="num">Planlanan Çıkış</th><th class="num">Plan Sonrası</th><th class="num">Projeye Ayrılan</th><th class="num">Yolda</th><th class="num">Bugüne Kadar Çıkan</th></tr></thead><tbody>${rows.map(x=>`<tr class="dp-row" data-dpmodel="${esc(x.model)}" tabindex="0" aria-expanded="${dp.open===x.model}"><td><b translate="no">${esc(x.model)}</b></td><td class="num"><strong>${nf.format(x.stock)}</strong></td>${n(x.plan)}<td class="num ${x.left<0?'dp-bad':''}">${nf.format(x.left)}</td>${n(x.resN)}${n(x.way)}${n(x.out)}</tr>${dp.open===x.model?`<tr class="dp-detail"><td colspan="7">${dpModelHtml(x)}</td></tr>`:''}`).join('')}</tbody></table></div>
+  const n=(v,cls='')=>`<td class="num ${cls}">${v?nf.format(v)+dpUnit:'—'}</td>`;
+  return `<div class="scroll"><table class="dp-tbl"><thead><tr><th>Ürün</th><th class="num">Depoda</th><th class="num">Planlanan Çıkış</th><th class="num">Plan Sonrası</th><th class="num">Yolda</th><th class="num">Bugüne Kadar Çıkan</th></tr></thead><tbody>${rows.map(x=>`<tr class="dp-row" data-dpmodel="${esc(x.model)}" tabindex="0" aria-expanded="${dp.open===x.model}"><td><b translate="no">${esc(x.model)}</b></td><td class="num"><strong>${nf.format(x.stock)}</strong>${dpUnit}</td>${n(x.plan)}<td class="num ${x.left<0?'dp-bad':''}">${nf.format(x.left)}${dpUnit}</td>${n(x.way)}${n(x.out)}</tr>${dp.open===x.model?`<tr class="dp-detail"><td colspan="6">${dpModelHtml(x)}</td></tr>`:''}`).join('')}</tbody></table></div>
     <p class="note">Bir ürüne tıklayınca giriş ve çıkış geçmişi açılır.</p>`;
 }
 function dpModelHtml(x){
   const hist=[
-    ...dp.incoming.filter(r=>r.model===x.model&&r.in).map(r=>({d:r.date,html:`<span class="dp-in">Giriş</span><b class="num">+${nf.format(r.qty)}</b><button type="button" class="dp-link" data-dpship="${esc(r.shipId)}" translate="no">${esc([r.code,r.no].filter(Boolean).join(' · '))}</button>`})),
+    ...dp.incoming.filter(r=>r.model===x.model&&r.in).map(r=>({d:r.date,html:`<span class="dp-in">Giriş</span><b class="num">+${nf.format(r.qty)}</b>${dpUnit}<button type="button" class="dp-link" data-dpship="${esc(r.shipId)}" translate="no">${esc([r.code,r.no].filter(Boolean).join(' · '))}</button>`})),
     ...dp.moves.filter(m=>(m.items||[]).some(i=>i.model===x.model)).map(m=>{const q=m.items.filter(i=>i.model===x.model).reduce((a,i)=>a+i.qty,0);
-      return {d:m.date,html:`<span class="${m.status==='planlandi'?'dp-pl':'dp-out'}">${m.status==='planlandi'?'Planlandı':'Çıkış'}</span><b class="num">−${nf.format(q)}</b><button type="button" class="dp-link" data-dpedit="${m.id}" translate="no">${esc([m.code,m.waybill].filter(Boolean).join(' · '))}</button><span translate="no">${esc(dpDest(m))}</span>`};}),
+      return {d:m.date,html:`<span class="${m.status==='planlandi'?'dp-pl':'dp-out'}">${m.status==='planlandi'?'Planlandı':'Çıkış'}</span><b class="num">−${nf.format(q)}</b>${dpUnit}<button type="button" class="dp-link" data-dpedit="${m.id}" translate="no">${esc([m.code,m.waybill].filter(Boolean).join(' · '))}</button><span translate="no">${esc(dpDest(m))}</span>`};}),
   ].sort((a,b)=>String(b.d).localeCompare(String(a.d)));
-  const res=x.reserved.length?`<p class="dp-res"><span>Projeye ayrılan:</span> ${x.reserved.map(([s,q])=>`<span class="dp-chip" translate="no">${esc(shSiteLabel(s))} <b>× ${nf.format(q)}</b></span>`).join('')}</p>`:'';
-  return res+(hist.map(h=>`<div class="dp-h"><span>${h.d?esc(fmtDay(h.d)):'—'}</span>${h.html}</div>`).join('')||dpEmpty('Henüz hareket yok.'));
+  return (hist.map(h=>`<div class="dp-h"><span>${h.d?esc(fmtDay(h.d)):'—'}</span>${h.html}</div>`).join('')||dpEmpty('Henüz hareket yok.'));
 }
 function dpPlanHtml(){
   const today=todayStr(),rows=dp.moves.filter(m=>m.status==='planlandi'&&dpHit(dpMoveHay(m))).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
