@@ -1430,6 +1430,7 @@ window.I18N_ZH = {
    "Henüz hiçbir ürün bir projeye atanmadı.": "尚无产品分配到项目。",
    "Önizle": "预览",
    "2. Aşama Değişimleri": "2. 阶段变更",
+    "6. Proje Detayları": "6. 项目详情",
    "3. Proje Detayları": "3. 项目详情",
    "4. Saha Keşfi Özeti": "4. 现场勘察摘要",
    "5. Diğer Çalışmalar": "5. 其他工作",

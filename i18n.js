@@ -646,6 +646,7 @@
     'Henüz hiçbir ürün bir projeye atanmadı.': 'No product has been allocated to a project yet.',
     'Önizle': 'Preview',
     '2. Aşama Değişimleri': '2. Stage Changes',
+    "6. Proje Detayları": "6. Project Details",
     '3. Proje Detayları': '3. Project Details',
     '4. Saha Keşfi Özeti': '4. Site Survey Summary',
     '5. Diğer Çalışmalar': '5. Other Works',
