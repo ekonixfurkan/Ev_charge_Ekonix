@@ -4265,7 +4265,7 @@ function wrKpis(){
   return WR_RULES.map(([k],i)=>({l:wrT(k),v:String(v[i])}));
 }
 function wrProjects(w){
-  const W=wrScan(w),list=db.sites.filter(s=>isOpen(s)&&(wrStage(s)>='03'||wrIn(s.updatedAt,W.a,W.b)))
+  const W=wrScan(w),list=db.sites.filter(s=>isOpen(s)&&wrStage(s)>'01'&&(wrStage(s)>='03'||wrIn(s.updatedAt,W.a,W.b)))
     .sort((a,b)=>wrStage(b).localeCompare(wrStage(a))||(scoreOf(b).v??-1)-(scoreOf(a).v??-1)||String(a.name).localeCompare(String(b.name),'tr'));
   return {
     summary:list.map(s=>({name:s.name,score:scoreOf(s).label,status:String(s.statusTr||s.blockerTr||s.blocker||'')})),
