@@ -4328,7 +4328,6 @@ function wrHtml(d){
   const sg=old?'':d.stages.map((r,i)=>`<tr><td class="sk-no">${i+1}</td>${cell(`stages.${i}.name`,r.name,'sk-k')}${cell(`stages.${i}.from`,r.from)}${cell(`stages.${i}.to`,r.to)}${cell(`stages.${i}.date`,r.date,'wr-c')}${x(`stages.${i}`)}</tr>`).join('');
   const nx=d.next.map((r,i)=>`<tr><td class="sk-no">${i+1}</td>${cell(`next.${i}.topic`,r.topic,'sk-k')}${cell(`next.${i}.date`,r.date,'wr-c')}${cell(`next.${i}.remark`,r.remark)}${x(`next.${i}`)}</tr>`).join('');
   return `<section class="sk-page wr-page" translate="no">
-    <div class="sk-top"><span>${esc(L('Haftalık Takip Raporu'))} · ${esc(d.week)}</span><img src="/ekonix-logo.jpeg" alt="Ekonix"></div>
     <p class="sk-eyebrow">${H('Haftalık Takip Raporu')}</p>
     <h1 class="sk-title" ${wrCe} data-wp="title">${esc(d.title)}</h1>
     <table class="sk-meta"><tr><th>${H('Dönem')}</th><td ${wrCe} data-wp="period">${esc(d.period)}</td><th>${H('Hazırlayan')}</th><td ${wrCe} data-wp="preparedBy">${esc(d.preparedBy)}</td></tr></table>
