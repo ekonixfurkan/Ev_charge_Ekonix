@@ -55,7 +55,7 @@ tr.dp-row,.dp-card{cursor:pointer}
 .dp-form .w2{grid-column:span 2}.dp-form .w4{grid-column:span 4}
 .dp-items{margin:14px 0 10px;display:grid;gap:8px;justify-items:start}
 .dp-item{display:grid;grid-template-columns:minmax(0,2fr) 90px minmax(0,1.6fr) auto;gap:10px;align-items:end;width:100%}
-.dp-item textarea{resize:vertical;min-height:36px}
+.dp-item textarea{resize:vertical;min-height:36px}.dp-item .s select{display:block;width:100%;margin-bottom:6px}
 .dp-note{margin-bottom:10px!important}
 .dp-docs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px}
 .dp-doc{display:inline-flex;gap:6px;align-items:center}

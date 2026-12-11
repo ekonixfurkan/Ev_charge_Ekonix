@@ -44,6 +44,15 @@ function dpArt(model){
 const dpPic=model=>dp.images[model]?`<img src="/api/files?download=${dp.images[model]}&dep=img&inline=1" alt="" loading="lazy">`:dpArt(model);
 const dpImei=sn=>{for(const r of dp.incoming)for(const v of r.devices||[])if(v.sn===sn)return v.imei||'';return '';};
 const dpSerials=i=>(i.serials||[]).map(sn=>{const im=dpImei(sn);return `<span class="dp-sn" translate="no">${esc(sn)}${im?` <i>IMEI ${esc(im)}</i>`:''}</span>`;}).join('');
+// Depodaki (girişi yapılmış) cihazlardan, bu üründe başka kayıtta ya da bu formda kullanılmamış olanlar.
+function dpSnFree(model){
+  const used=new Set();
+  for(const m of dp.moves)if(String(m.id)!==String(dp.form&&dp.form.id))for(const i of m.items||[])(i.serials||[]).forEach(v=>used.add(v));
+  for(const i of (dp.form&&dp.form.items)||[])String(i.serials||'').split(/[\n,;]+/).map(v=>v.trim()).filter(Boolean).forEach(v=>used.add(v));
+  return dp.incoming.filter(r=>r.in&&r.model===model).flatMap(r=>(r.devices||[]).filter(v=>v.sn&&!used.has(v.sn)));
+}
+const dpSnPick=it=>{const l=it.model?dpSnFree(it.model):[];
+  return `<select data-dpsn aria-label="Depodaki cihazlardan seç"><option value="">${it.model?(l.length?`Depodaki cihazlardan seç (${l.length})…`:'Depoda seçilebilir cihaz yok'):'Önce ürünü seçin'}</option>${l.map(v=>`<option value="${esc(v.sn)}">${esc(v.sn+(v.imei?' · '+v.imei:''))}</option>`).join('')}</select>`;};
 const dpItems=m=>(m.items||[]).map(i=>`<span class="dp-chip"><span class="dp-thumb">${dpPic(i.model)}</span><span translate="no">${esc(i.model)}</span> <b>× ${nf.format(i.qty)}</b> ${dpUnit}${(i.serials||[]).length?`<span class="dp-sns">${dpSerials(i)}</span>`:''}</span>`).join('');
 const dpBadge=k=>`<span class="badge" style="--c:${DP_ST[k][1]}">${esc(DP_ST[k][0])}</span>`;
 const dpFileLinks=m=>(m.files||[]).map(f=>`<a href="/api/files?download=${f.id}&dep=1&inline=1" target="_blank" rel="noopener" translate="no" data-dpstop>${esc(f.name)}</a>`).join('');
@@ -132,7 +141,7 @@ function dpFormPaint(){
   <div class="dp-items">${f.items.map((it,i)=>`<div class="dp-item" data-dpi="${i}">
       <label class="m">Ürün<select data-dpit="model" ${dis}>${dpModels(it.model)}</select></label>
       <label class="n">Adet<input type="number" min="1" step="1" data-dpit="qty" value="${esc(it.qty)}" ${dis}></label>
-      <label class="s">Seri No (isteğe bağlı)<textarea rows="1" data-dpit="serials" placeholder="Her satıra bir seri no" ${dis}>${esc(it.serials)}</textarea></label>
+      <div class="s"><label>Seri No (isteğe bağlı)${ro?'':dpSnPick(it)}<textarea rows="${Math.min(6,Math.max(1,String(it.serials||'').split('\n').filter(Boolean).length))}" data-dpit="serials" placeholder="Listeden seçin ya da her satıra bir seri no yazın" ${dis}>${esc(it.serials)}</textarea></label></div>
       ${ro||f.items.length<2?'':'<button type="button" class="ghost" data-dpdelit aria-label="Satırı Sil">✕</button>'}</div>`).join('')}
     ${ro?'':'<button type="button" class="ghost" data-dpaddit>+ Ürün Ekle</button>'}</div>
   <label class="dp-note">Not<textarea rows="2" maxlength="1000" data-dpf="note" ${dis}>${esc(f.note)}</textarea></label>
@@ -221,6 +230,8 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset.dpsn!==undefined&&t.closest('#dpDlg')&&dp.form){const it=dp.form.items[+t.closest('[data-dpi]').dataset.dpi];if(t.value){it.serials=String(it.serials||'').split('\n').filter(v=>v.trim()).concat(t.value).join('\n');const n=it.serials.split('\n').length;if(!(+it.qty>=n))it.qty=n;const files=$('dpFile')?.files;dpFormPaint();if(files&&$('dpFile'))$('dpFile').files=files;}return;}
+  if(t.dataset.dpit==='model'&&t.closest('#dpDlg')&&dp.form){const files=$('dpFile')?.files;dpFormPaint();if(files&&$('dpFile'))$('dpFile').files=files;return;}
   if(t.dataset.dpimg!==undefined){const f=t.files[0];if(f)dpImage(t.dataset.dpimg,f);return;}
   if(!t.closest('#dpDlg')||!dp.form||t.dataset.dpf!=='status')return;
   dp.form.status=t.value;
