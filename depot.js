@@ -42,7 +42,9 @@ function dpArt(model){
   return `<svg class="dp-art" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DP_ART[k]}</svg>`;
 }
 const dpPic=model=>dp.images[model]?`<img src="/api/files?download=${dp.images[model]}&dep=img&inline=1" alt="" loading="lazy">`:dpArt(model);
-const dpItems=m=>(m.items||[]).map(i=>`<span class="dp-chip"><span class="dp-thumb">${dpPic(i.model)}</span><span translate="no">${esc(i.model)}</span> <b>× ${nf.format(i.qty)}</b> ${dpUnit}</span>`).join('');
+const dpImei=sn=>{for(const r of dp.incoming)for(const v of r.devices||[])if(v.sn===sn)return v.imei||'';return '';};
+const dpSerials=i=>(i.serials||[]).map(sn=>{const im=dpImei(sn);return `<span class="dp-sn" translate="no">${esc(sn)}${im?` <i>IMEI ${esc(im)}</i>`:''}</span>`;}).join('');
+const dpItems=m=>(m.items||[]).map(i=>`<span class="dp-chip"><span class="dp-thumb">${dpPic(i.model)}</span><span translate="no">${esc(i.model)}</span> <b>× ${nf.format(i.qty)}</b> ${dpUnit}${(i.serials||[]).length?`<span class="dp-sns">${dpSerials(i)}</span>`:''}</span>`).join('');
 const dpBadge=k=>`<span class="badge" style="--c:${DP_ST[k][1]}">${esc(DP_ST[k][0])}</span>`;
 const dpFileLinks=m=>(m.files||[]).map(f=>`<a href="/api/files?download=${f.id}&dep=1&inline=1" target="_blank" rel="noopener" translate="no" data-dpstop>${esc(f.name)}</a>`).join('');
 
@@ -55,7 +57,7 @@ function dpPaint(){
   w.innerHTML=head+`<section class="box" id="dpBody">${body}</section>`;
 }
 const dpHit=(...v)=>!dp.q.trim()||norm(v.join(' ')).includes(norm(dp.q.trim()));
-const dpMoveHay=m=>[m.code,dpDest(m),m.address,m.waybill,m.note,...(m.items||[]).flatMap(i=>[i.model,...(i.serials||[])])].join(' ');
+const dpMoveHay=m=>[m.code,dpDest(m),m.address,m.waybill,m.note,...(m.items||[]).flatMap(i=>[i.model,...(i.serials||[]),...(i.serials||[]).map(dpImei)])].join(' ');
 const dpEmpty=t=>`<p class="note dp-empty">${t}</p>`;
 
 function dpStockHtml(){
