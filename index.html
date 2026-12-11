@@ -5070,6 +5070,7 @@ document.addEventListener('change',async e=>{
   const v=e.target.value.trim();
   if(f==='title'&&!v){e.target.value=c.title;return;}
   if(await wkRun(null,()=>wkApi('PATCH','item&id='+c.id,{[f]:v}))){wkPaintTop();toast('Kaydedildi.');
+    if(f==='due'){const n=wkCur(),sm=document.querySelector('.wk-facts h3 small');if(n&&sm)sm.textContent=wkRel(n.due);}
     const a=document.activeElement;if(!(a&&a.closest&&a.closest('#wkMain')&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))wkPaint();}
 });
 document.addEventListener('keydown',e=>{
