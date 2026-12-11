@@ -65,3 +65,4 @@ tr.dp-row,.dp-card{cursor:pointer}
   .dp-item{grid-template-columns:1fr}
   .dp-top input[type=search]{margin-left:0;max-width:none}
 }
+.dp-dh{margin:10px 0 4px;font-size:12.5px}.dp-dh small{margin-left:6px;color:var(--muted);font-weight:600}.dp-dtbl{width:100%;margin-bottom:10px;border-collapse:collapse}.dp-dtbl th{padding:5px 10px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--hair-strong)}.dp-dtbl td{padding:5px 10px;font-size:12.5px;border-bottom:1px solid var(--hair)}

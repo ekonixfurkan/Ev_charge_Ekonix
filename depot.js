@@ -77,7 +77,9 @@ function dpModelHtml(x){
     ...dp.moves.filter(m=>(m.items||[]).some(i=>i.model===x.model)).map(m=>{const q=m.items.filter(i=>i.model===x.model).reduce((a,i)=>a+i.qty,0);
       return {d:m.date,html:`<span class="${m.status==='planlandi'?'dp-pl':'dp-out'}">${m.status==='planlandi'?'Planlandı':'Çıkış'}</span><b class="num">−${nf.format(q)}</b>${dpUnit}<button type="button" class="dp-link" data-dpedit="${m.id}" translate="no">${esc([m.code,m.waybill].filter(Boolean).join(' · '))}</button><span translate="no">${esc(dpDest(m))}</span>`};}),
   ].sort((a,b)=>String(b.d).localeCompare(String(a.d)));
-  return (hist.map(h=>`<div class="dp-h"><span>${h.d?esc(fmtDay(h.d)):'—'}</span>${h.html}</div>`).join('')||dpEmpty('Henüz hareket yok.'));
+  const dv=dp.incoming.filter(r=>r.model===x.model&&r.in).flatMap(r=>(r.devices||[]).map(v=>({...v,code:r.code}))),
+    devHtml=dv.length?`<h5 class="dp-dh">Cihazlar <small>${nf.format(dv.length)} kayıt</small></h5><table class="dp-dtbl"><thead><tr><th>Seri No</th><th>IMEI</th><th>Sevkiyat</th></tr></thead><tbody>${dv.map(v=>`<tr><td translate="no">${esc(v.sn||'—')}</td><td translate="no">${esc(v.imei||'—')}</td><td translate="no">${esc(v.code||'')}</td></tr>`).join('')}</tbody></table>`:'';
+  return devHtml+(hist.map(h=>`<div class="dp-h"><span>${h.d?esc(fmtDay(h.d)):'—'}</span>${h.html}</div>`).join('')||dpEmpty('Henüz hareket yok.'));
 }
 function dpPlanHtml(){
   const today=todayStr(),rows=dp.moves.filter(m=>m.status==='planlandi'&&dpHit(dpMoveHay(m))).sort((a,b)=>String(a.date).localeCompare(String(b.date)));

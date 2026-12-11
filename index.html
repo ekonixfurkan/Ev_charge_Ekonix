@@ -1536,7 +1536,8 @@ table.yearly.sh-sum{width:100%;min-width:100%;display:table}.sh-sum th,.sh-sum t
 .sh-h2{margin:22px 0 10px;font-size:14px;font-weight:700;color:var(--ink)}
 .sh-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:16px;align-items:start}
 .sh-main .box,.sh-side{margin-bottom:12px}.sh-side{position:sticky;top:12px}
-.sh-item{padding:14px 18px}
+.sh-item{padding:14px 18px}.sh-dev{margin-top:12px;border-top:1px solid var(--hair);padding-top:10px}.sh-dev summary{cursor:pointer;font-size:12.5px;font-weight:700}.sh-dev summary small{margin-left:6px;font-weight:600;color:var(--muted)}.sh-dev summary small.sh-over{color:var(--no)}.sh-dev textarea{display:block;width:100%;margin-top:8px;font:12.5px/1.6 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.sh-dtbl{width:100%;margin-top:8px;border-collapse:collapse}.sh-dtbl th{padding:5px 10px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--hair-strong)}.sh-dtbl td{padding:5px 10px;font-size:12.5px;border-bottom:1px solid var(--hair)}.sh-dtbl td:first-child{width:36px;color:var(--muted)}
 .sh-ih{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .sh-ico{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:var(--navy-soft);color:var(--navy)}
 .sh-model{flex:1;min-width:0;font-size:14px;font-weight:700}
@@ -5526,6 +5527,7 @@ async function shLoad(){
   if(view==='ships')renderShips();else if(view==='ship')renderShip();else if(view==='hub')renderHubStats();
 }
 const shGet=id=>sh.list.find(x=>x.id===id);
+const shDevTable=dv=>`<table class="sh-dtbl"><thead><tr><th>#</th><th>Seri No</th><th>IMEI</th></tr></thead><tbody>${dv.map((v,i)=>`<tr><td>${i+1}</td><td translate="no">${esc(v.sn||'—')}</td><td translate="no">${esc(v.imei||'—')}</td></tr>`).join('')}</tbody></table>`;
 const shTot=x=>{const it=x.items||[];const q=it.reduce((a,i)=>a+(+i.qty||0),0),a=it.reduce((n,i)=>n+(i.alloc||[]).reduce((m,l)=>m+(l.site?+l.qty||0:0),0),0);return {q,a,free:q-a,over:it.some(i=>(i.alloc||[]).reduce((m,l)=>m+(+l.qty||0),0)>(+i.qty||0))};};
 const shSiteLabel=id=>{const s=db.sites.find(x=>x.id===id);return s?[s.code,s.name].filter(Boolean).join(' · '):'(silinmiş proje)';};
 const shRO=()=>isRO();
@@ -5674,7 +5676,10 @@ function shUrunHtml(x){
       ?`<div class="sh-chips">${al.filter(l=>l.site&&+l.qty>0).map(l=>shChip(shSiteLabel(l.site),l.qty)).join('')}${free>0?shChip('Atanmamış',free,'free'):''}${free<0?shChip('Fazla atanmış',-free,'over'):''}${!al.length&&free<=0?'<span class="note">—</span>':''}</div>`
       :`<div class="sh-alg">${al.map((l,j)=>`<div class="sh-al" data-shal="${j}"><select data-shsite aria-label="Proje"><option value="">Proje seçin…</option>${sites.map(v=>`<option value="${esc(v.id)}" ${v.id===l.site?'selected':''}>${esc([v.code,v.name].filter(Boolean).join(' · '))}</option>`).join('')}${l.site&&!db.sites.some(v=>v.id===l.site)?`<option value="${esc(l.site)}" selected>${esc(shSiteLabel(l.site))}</option>`:''}</select><input data-shalqty type="number" min="1" step="1" value="${esc(l.qty)}" aria-label="Adet"><button type="button" class="ghost" data-shaldel title="Atamayı kaldır">×</button></div>`).join('')}</div>
         <div class="sh-acts"><button type="button" class="ghost" data-shaladd>+ Projeye Ata</button><button type="button" class="ghost danger" data-shitdel>Kalemi Sil</button></div>`;
-    return `<section class="box sh-item" data-shit="${i}">${head}${bar}${body}</section>`;}).join('');
+    const dv=it.devices||[],dvOver=q&&dv.length>q;
+    const dev=lock?(dv.length?`<details class="sh-dev"><summary>Cihaz Bilgileri <small>${nf.format(dv.length)} cihaz</small></summary>${shDevTable(dv)}</details>`:'')
+      :`<details class="sh-dev"${dv.length?' open':''}><summary>Cihaz Bilgileri <small class="${dvOver?'sh-over':''}">${nf.format(dv.length)} / ${nf.format(q)} cihaz</small></summary><textarea data-shdev rows="${Math.min(12,Math.max(4,dv.length+1))}" spellcheck="false" placeholder="Her satıra bir cihaz: Seri No, boşluk ya da Tab, IMEI (Excel'den yapıştırılabilir; ikisi de isteğe bağlı, sonradan tamamlanabilir)">${esc(dv.map(v=>[v.sn,v.imei].filter(Boolean).join('\t')).join('\n'))}</textarea></details>`;
+    return `<section class="box sh-item" data-shit="${i}">${head}${bar}${body}${dev}</section>`;}).join('');
   // sağ sütun: projelere göre
   const by=new Map();items.forEach(it=>(it.alloc||[]).forEach(l=>{if(!l.site||!(+l.qty>0))return;if(!by.has(l.site))by.set(l.site,[]);by.get(l.site).push([it.model||'Ürün seçilmedi',+l.qty]);}));
   const prow=[...by].sort((a,b)=>shSiteLabel(a[0]).localeCompare(shSiteLabel(b[0]),'tr')).map(([id,l])=>`<div class="sh-prow"><div class="sh-pn"><b>${esc(shSiteLabel(id))}</b><span>${nf.format(l.reduce((m,v)=>m+v[1],0))}</span></div><div class="sh-chips">${l.map(([m,q])=>shChip(m,q)).join('')}</div></div>`).join('');
@@ -5807,6 +5812,7 @@ document.addEventListener('change',async e=>{
   if(card){const it=(x.items||[])[+card.dataset.shit];if(!it)return;
     if(el.matches('[data-shmodel]')){const tx=card.querySelector('[data-shmodeltxt]');if(el.value==='__other'){tx.hidden=false;tx.focus();return;}tx.hidden=true;it.model=el.value;tx.value=el.value;shTouch(x);return;}
     if(el.matches('[data-shmodeltxt]')){it.model=el.value.trim();shTouch(x);return;}
+    if(el.matches('[data-shdev]')){it.devices=el.value.split('\n').map(l=>l.trim().split(/[\s,;]+/).filter(Boolean)).filter(p=>p.length).map(p=>({sn:p[0],imei:p[1]||''}));shTouch(x);const sm=card.querySelector('.sh-dev summary small'),q=+it.qty||0;if(sm){sm.textContent=`${nf.format(it.devices.length)} / ${nf.format(q)} cihaz`;sm.className=q&&it.devices.length>q?'sh-over':'';}return;}
     if(el.matches('[data-shqty]')){it.qty=Math.max(1,Math.floor(+el.value)||1);shTouch(x);renderShip();return;}
     const al=el.closest('[data-shal]');
     if(al){const l=it.alloc[+al.dataset.shal];if(!l)return;if(el.matches('[data-shsite]'))l.site=el.value;else if(el.matches('[data-shalqty]'))l.qty=Math.max(1,Math.floor(+el.value)||1);shTouch(x);renderShip();return;}}
