@@ -607,6 +607,7 @@ ms-pick .ms-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
 .wk-tbl th{padding:9px 14px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);white-space:nowrap;border-bottom:1px solid var(--hair-strong)}
 .wk-tbl td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--hair);font-size:12.5px;vertical-align:middle;overflow-wrap:anywhere}
+.wk-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:14px;align-items:start}.wk-col{border:1px solid var(--hair);border-radius:var(--radius);overflow:hidden;background:var(--card)}.wk-col .wk-tbl tbody tr:last-child td{border-bottom:0}
 .wk-tbl tbody tr{cursor:pointer}.wk-tbl tbody tr:hover{background:var(--navy-soft)}
 .wk-tbl tr:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
 .wk-tbl td b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:13px;font-weight:600;line-height:1.4}
@@ -4885,16 +4886,26 @@ function wkRows(){
       <td><span class="wk-who"><span class="wk-avs">${(c.ownerName||'').split(', ').map(wkAv).join('')}</span>${c.ownerName?`<span translate="no">${esc(c.ownerName)}</span>`:'<span>Atanmamış</span>'}</span></td>
       <td class="wk-when ${done?'':wkTone(c.due)}">${day?`<span>${esc(day)}</span>`:''}<small>${done?'Tamamlandı':wkRel(c.due)||'Tarihsiz'}</small></td>
       <td><span class="badge" style="--c:${col[2]}">${col[1]}</span>${c.col==='bekle'&&c.wait?`<small translate="no">${esc(c.wait)}</small>`:''}</td></tr>`;};
-  let rows;
+  const ents=[];   // {h:başlık satırı mı, html}
   if(wk.topic==='@me'&&wk.show!=='done'){   // kimden ne bekleniyorsa o ismin altında; birden çok isimliyse hepsinde görünür
     const groups=new Map(),rest=[];
     list.forEach(c=>{const names=String(c.wait||'').split(',').map(x=>x.trim()).filter(Boolean);
       if(!names.length)rest.push(c);else names.forEach(n=>{if(!groups.has(n))groups.set(n,[]);groups.get(n).push(c);});});
-    const head=(label,name,n)=>`<tr class="wk-gr"><td colspan="4"><span>${label}</span>${name?`<b translate="no">${esc(name)}</b>`:''}<i>${n}</i></td></tr>`;
-    rows=[...groups].map(([n,l])=>head('Dönüş Beklenen',n,l.length)+l.map(row).join('')).join('')
-      +(rest.length?(groups.size?head('Dönüş Beklenmeyen','',rest.length):'')+rest.map(row).join(''):'');
-  }else rows=list.map(row).join('');
-  return `<table class="wk-tbl"><colgroup><col style="width:50%"><col style="width:20%"><col style="width:16%"><col style="width:14%"></colgroup><thead><tr><th>Görev</th><th>Sorumlu</th><th>Son Tarih</th><th>Durum</th></tr></thead><tbody>${rows}</tbody></table>`;
+    const head=(label,name,n)=>({h:1,html:`<tr class="wk-gr"><td colspan="4"><span>${label}</span>${name?`<b translate="no">${esc(name)}</b>`:''}<i>${n}</i></td></tr>`});
+    [...groups].forEach(([n,l])=>{ents.push(head('Dönüş Beklenen',n,l.length));l.forEach(c=>ents.push({html:row(c)}));});
+    if(rest.length){if(groups.size)ents.push(head('Dönüş Beklenmeyen','',rest.length));rest.forEach(c=>ents.push({html:row(c)}));}
+  }else list.forEach(c=>ents.push({html:row(c)}));
+  const tbl=(b,w)=>`<table class="wk-tbl"><colgroup>${(w?[40,22,19,19]:[50,20,16,14]).map(x=>`<col style="width:${x}%">`).join('')}</colgroup><thead><tr><th>Görev</th><th>Sorumlu</th><th>Son Tarih</th><th>Durum</th></tr></thead><tbody>${b}</tbody></table>`;
+  // Geniş ekranda (Fırsat Listesi gibi) yan yana iki ayrı kutu; başlık satırı kutunun altında yalnız kalmaz, bölünen grubun başlığı sağda tekrarlanır.
+  if(innerWidth>=1500&&ents.length>=6){
+    let k=Math.ceil(ents.length/2);
+    if(ents[k-1].h)k--;
+    let lastHead='';for(let x=0;x<k;x++)if(ents[x].h)lastHead=ents[x].html;
+    const L=ents.slice(0,k).map(e=>e.html).join(''),Rest=ents.slice(k);
+    const R=(Rest[0]&&!Rest[0].h&&lastHead?lastHead:'')+Rest.map(e=>e.html).join('');
+    return `<div class="wk-two"><div class="wk-col">${tbl(L,1)}</div><div class="wk-col">${tbl(R,1)}</div></div>`;
+  }
+  return tbl(ents.map(e=>e.html).join(''));
 }
 function wkList(){
   const owners=[...new Map(wk.items.filter(c=>c.owner).flatMap(c=>{const e=c.owner.split(','),n=(c.ownerName||'').split(', ');return e.map((v,i)=>{const p=people.find(x=>x.email===v);return [v,(p&&p.name)||(e.length===n.length&&n[i])||v];});})).entries()].sort((a,b)=>a[1].localeCompare(b[1],'tr'));
@@ -5017,6 +5028,7 @@ async function wkDlgClick(e){
   }
 }
 // Konu sıralama (yalnızca sahip): kutu sürüklenip başka bir kutunun yerine bırakılır; "Konuları Düzenle"deki oklar telefonda da çalışır.
+let wkWide=innerWidth>=1500;addEventListener('resize',()=>{const w=innerWidth>=1500;if(w!==wkWide){wkWide=w;if(view==='work'&&wk.hub==='konu'&&!wk.open&&$('wkRows'))$('wkRows').innerHTML=wkRows();}});
 let wkDrag='';
 document.addEventListener('dragstart',e=>{const t=e.target.closest&&e.target.closest('.wk-topic[draggable]');if(!t||!wk.owner)return;wkDrag=t.dataset.wktopic;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',wkDrag);});
 document.addEventListener('dragover',e=>{if(wkDrag&&e.target.closest&&e.target.closest('.wk-topic[draggable]'))e.preventDefault();});
